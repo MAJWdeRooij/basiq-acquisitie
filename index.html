@@ -410,6 +410,7 @@ td.red{color:var(--rood)}
 .ft.win .v{color:var(--db)}:root[data-theme=dark] .ft.win .v{color:var(--bb)}
 .ft.act.ok .v>span{color:inherit}.ft.act.ok .prog span{background:var(--bb)}
 .tr2{display:flex;gap:8px}.tr2 input{flex:1 1 50%}.ask small{opacity:.7;font-size:12px}
+.wie{font-style:normal;font-size:12px;font-weight:600;opacity:.65;margin-left:4px}.wie::before{content:"· "}.sync .who{margin-left:auto;opacity:.7;white-space:nowrap}@media(max-width:700px){.sync .who{display:none}}
 </style>
 </head>
 <body>
@@ -427,7 +428,7 @@ td.red{color:var(--rood)}
   </nav>
 </header>
 <div class="accent"></div>
-<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
+<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <section class="view" id="v-vandaag">
     <div class="focus" aria-live="polite">
@@ -573,6 +574,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const opts=(el,arr,first)=>{el.innerHTML=(first?`<option value="">${esc(first)}</option>`:"")+arr.map(a=>typeof a==="string"?`<option>${esc(a)}</option>`:`<option value="${a.id}">${esc(a.n)}</option>`).join("")};
 opts($("branche"),BRANCHES,"Kies branche");opts($("bron"),BRONNEN,"Kies");opts($("status"),STATUS);opts($("dienst"),T.filter(t=>!["opvolg","offerte"].includes(t.id)),"Kies reiniging");opts($("tplSel"),T);
 opts($("fStatus"),STATUS,"Alle statussen");opts($("fDienst"),T.filter(t=>!["opvolg","offerte"].includes(t.id)),"Alle reinigingen");
+let USER="";const me=()=>USER||($("wie").value||"").trim();
 try{$("wie").value=localStorage.getItem("acq_wie")||""}catch(e){}
 
 /* ---------- datums ---------- */
@@ -662,7 +664,7 @@ const scriptFor=at=>{for(const k in SCRIPT)if((at||"").startsWith(k))return SCRI
 let toastT=0;function toast(t){const m=$("vMsg");m.textContent=t;m.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>m.classList.remove("show"),6000)}
 async function applyOutcome(id,key,val,note){
   const r=rows.find(x=>x.id===id);if(!r)return;const o=OUT[key];const ch=o.f(r,val);
-  const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:o.l+(val&&o.need!=="later"?": "+(o.need==="terug"?fmtD(val.split("|")[0])+(val.split("|")[1]?" om "+val.split("|")[1]:""):val):""),n:note||"",w:($("wie").value||"").trim()});
+  const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:o.l+(val&&o.need!=="later"?": "+(o.need==="terug"?fmtD(val.split("|")[0])+(val.split("|")[1]?" om "+val.split("|")[1]:""):val):""),n:note||"",w:me()});
   Object.assign(r,ch,{log,updatedAt:new Date().toISOString()});if(note)r.notitie=note;
   await persist();toast(`${r.bedrijf}: ${o.l}. Volgende actie ${fmtD(r.actie)}: ${r.actieType}.`);
 }
@@ -677,6 +679,7 @@ const GROUPS=[
   {k:"opname",t:"Opnames en afspraken",s:"",m:r=>r.status==="Afspraak opname"},
   {k:"acq",t:"Acquisitie: bellen en mailen",s:"Nieuwe bedrijven en opvolging.",m:()=>true}];
 const groupOf=r=>(GROUPS.find(g=>g.m(r))||GROUPS[4]).k;
+const wieL=l=>l.w?` <em class="wie">${esc(l.w==="Automatisch"?"automatisch":String(l.w).split(" ")[0])}</em>`:"";
 function card(r,cls,gk){
   const b=buttonsFor(r),t=today(),lateN=r.actie&&r.actie<t?wdBetween(r.actie,t):0;
   const log=(r.log||[]).slice().reverse(),last=log[0],tel=(r.tel||"").replace(/\s/g,""),sc=scriptFor(r.actieType);
@@ -684,13 +687,13 @@ function card(r,cls,gk){
   return `<article class="todo ${cls} g-${gk||groupOf(r)}${/verl/i.test(r.actieType||"")?" verl":""}" data-id="${esc(r.id)}">
    <div class="th"><div><h3>${esc(r.bedrijf)}</h3><div class="meta">${esc([r.contact,r.functie,r.plaats].filter(Boolean).join(" · "))}</div></div>${eur(r.bedrag)?`<div class="amt">${fmtE(eur(r.bedrag))}</div>`:""}</div>
    <div class="tags"><span class="pill act">${esc(r.actieType||ACTIE[r.status]||"Opvolgen")}</span>${lateN?`<span class="pill red">${lateN} werkdag${lateN>1?"en":""} te laat</span>`:cls==="soon"?`<span class="pill">${esc(fmtD(r.actie))}</span>`:""}<span class="pill soft">${esc(tplById(r.dienst).n)}</span>${r.offerteNr?`<span class="pill soft">${esc(r.offerteNr)}</span>`:""}</div>
-   ${last?`<div class="last"><span>${dd(last.d)}</span> ${esc(last.t)}${last.n?" · "+esc(last.n):""}</div>`:""}
+   ${last?`<div class="last"><span>${dd(last.d)}</span> ${esc(last.t)}${last.n?" · "+esc(last.n):""}${wieL(last)}</div>`:""}
    <div class="quick">${tel?`<a class="btn call" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nophone">Geen telefoonnummer</span>`}<button class="btn ghost mb" type="button" data-o="_mail">${ICON.mail}<span>Mail</span></button></div>
    <div class="outs"><div class="ol">Uitkomst vastleggen</div><input class="nt" placeholder="Notitie (optioneel)" aria-label="Notitie"><div class="btns">${b.map(k=>`<button class="btn sm ${k==="akkoord"||k==="afspraak"||k==="ingepland"?"alt":"ghost"}" data-o="${k}">${esc(OUT[k].l)}</button>`).join("")}</div></div>
    <div class="ask" hidden></div>
    <details><summary>${sc?"Wat zeg je · ":""}Notitie en historie</summary>
     ${sc?`<p class="script">${esc(sc)}</p>`:""}${r.notitie?`<p><b>Notitie:</b> ${esc(r.notitie)}</p>`:""}${r.email?`<p><b>E-mail:</b> ${esc(r.email)}</p>`:""}
-    ${log.length>1?`<ul class="hist">${log.slice(1,8).map(l=>`<li><span>${dd(l.d)}</span> ${esc(l.t)}${l.n?" · "+esc(l.n):""}</li>`).join("")}</ul>`:""}
+    ${log.length>1?`<ul class="hist">${log.slice(1,12).map(l=>`<li><span>${dd(l.d)}</span> ${esc(l.t)}${l.n?" · "+esc(l.n):""}${wieL(l)}</li>`).join("")}</ul>`:""}
    </details></article>`;
 }
 function renderToday(){
@@ -730,7 +733,7 @@ async function inboxAct(a,id){
   const m=INBOX.find(x=>x.id===id);if(!m)return;seen.add(id);INBOX=INBOX.filter(x=>x.id!==id);saveSeen();
   if(a==="skip"){await persist();return}
   const now=new Date().toISOString(),dom=m.van.split("@")[1]||"",bed=VRIJ2.test(dom)?"":dom.split(".").slice(-2,-1)[0].replace(/^./,c=>c.toUpperCase());
-  const r={id:"i"+hash(id),bedrijf:bed||m.van,contact:"",functie:"",email:m.van,tel:"",plaats:"",branche:bed?"":"Particulier",dienst:guessDienst(m.ond+" "+m.txt),bron:"Mail info@",status:"Nieuw",actie:today(),actieType:"Bellen binnen 4 uur",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:($("wie").value||"").trim(),notitie:[m.ond,m.txt.slice(0,300)].filter(Boolean).join(" · "),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Aanvraag per mail op info@",n:m.ond,w:"Automatisch"}],pogingen:0};
+  const r={id:"i"+hash(id),bedrijf:bed||m.van,contact:"",functie:"",email:m.van,tel:"",plaats:"",branche:bed?"":"Particulier",dienst:guessDienst(m.ond+" "+m.txt),bron:"Mail info@",status:"Nieuw",actie:today(),actieType:"Bellen binnen 4 uur",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:me(),notitie:[m.ond,m.txt.slice(0,300)].filter(Boolean).join(" · "),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Aanvraag per mail op info@",n:m.ond,w:"Automatisch"}],pogingen:0};
   rows=[r,...rows.filter(x=>x.id!==r.id)];await persist();
   editing=r.id;setForm(r);$("fTitle").textContent="Aanvraag per mail: vul aan";$("save").textContent="Wijzigingen opslaan";view("nieuw");scrollTo({top:0,behavior:"smooth"});
   $("fMsg").textContent="Aangemaakt. Vul contactpersoon en telefoon aan als die in de mail staan.";
@@ -741,14 +744,14 @@ $("telBtn").addEventListener("click",()=>telOpen($("telForm").hidden));$("telX")
 $("telForm").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim();const miss=[];if(!v("tNaam"))miss.push("naam");if(!v("tTel"))miss.push("telefoon");if(!v("tDienst"))miss.push("wat de klant wil");
   if(miss.length){$("tMsg").className="msg err";$("tMsg").textContent="Nog nodig: "+miss.join(", ")+".";return}
   const now=new Date().toISOString(),bed=v("tBedrijf");
-  const r={id:"t"+Date.now().toString(36),bedrijf:bed||v("tNaam"),contact:v("tNaam"),functie:"",email:v("tMail"),tel:v("tTel"),plaats:v("tPlaats"),branche:bed?"":"Particulier",dienst:v("tDienst"),bron:"Telefonische aanvraag",status:"Nieuw",actie:today(),actieType:"Afspraak opname plannen",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:($("wie").value||"").trim(),notitie:v("tNot"),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Telefonische aanvraag",n:v("tNot"),w:($("wie").value||"").trim()}],pogingen:0};
+  const r={id:"t"+Date.now().toString(36),bedrijf:bed||v("tNaam"),contact:v("tNaam"),functie:"",email:v("tMail"),tel:v("tTel"),plaats:v("tPlaats"),branche:bed?"":"Particulier",dienst:v("tDienst"),bron:"Telefonische aanvraag",status:"Nieuw",actie:today(),actieType:"Afspraak opname plannen",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:me(),notitie:v("tNot"),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Telefonische aanvraag",n:v("tNot"),w:me()}],pogingen:0};
   rows=[r,...rows];sortRows();await persist();telOpen(false);toast(`${r.bedrijf} staat bij Direct reageren: plan de opname.`)});
 
 /* ---------- formulier ---------- */
 const F=["bedrijf","contact","functie","email","tel","plaats","branche","dienst","bron","status","actie","offerteNr","bedrag","wie","notitie"];
 function readForm(){const o={};F.forEach(k=>o[k]=$(k).value.trim());return o}
 function setForm(o){F.forEach(k=>$(k).value=o[k]??"");if(!o.status)$("status").value="Nieuw"}
-function resetForm(){editing=null;setForm({});try{$("wie").value=localStorage.getItem("acq_wie")||""}catch(e){}$("fTitle").textContent="Nieuw bedrijf";$("save").textContent="Opslaan en mail klaarzetten"}
+function resetForm(){editing=null;setForm({});try{$("wie").value=USER||localStorage.getItem("acq_wie")||""}catch(e){}$("fTitle").textContent="Nieuw bedrijf";$("save").textContent="Opslaan en mail klaarzetten"}
 $("reset").addEventListener("click",()=>{resetForm();$("fMsg").textContent=""});
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();const o=readForm();const m=$("fMsg");m.className="msg";
@@ -776,7 +779,7 @@ $("form").addEventListener("submit",async e=>{
 });
 $("markSent").addEventListener("click",async()=>{if(!current)return;const r=rows.find(x=>x.id===current.id);if(!r)return;
   const key=(r.actieType||"").startsWith("Opvolgmail")?"opvolgmail":"mail";
-  if(r.status==="Offerte verstuurd"){const l=(r.log||[]).slice();l.push({d:new Date().toISOString(),t:"Opvolgmail offerte gestuurd",n:"",w:$("wie").value});r.log=l;r.updatedAt=new Date().toISOString();await persist();$("mMsg").textContent="Vastgelegd.";return}
+  if(r.status==="Offerte verstuurd"){const l=(r.log||[]).slice();l.push({d:new Date().toISOString(),t:"Opvolgmail offerte gestuurd",n:"",w:me()});r.log=l;r.updatedAt=new Date().toISOString();await persist();$("mMsg").textContent="Vastgelegd.";return}
   await applyOutcome(r.id,key,"","");$("mMsg").textContent=$("vMsg").textContent});
 
 /* ---------- tabs ---------- */
@@ -986,7 +989,11 @@ function renderInzicht(){
     <div class="card"><h2>Contactmomenten per week</h2>${act.map(([w,n])=>`<div class="fun"><div class="fl">wk van ${esc(fmtD(w))}</div><div class="fb"><span style="width:${Math.max(n?3:0,100*n/amax)}%"></span></div><div class="fn">${n}</div></div>`).join("")}
      <p class="note">Telt elke knop die Bobby na een gesprek of mail aanklikt.</p></div></div>
    <div class="grid">${tbl("Per reiniging",grp(r=>tplById(r.dienst).n))}${tbl("Per bron",grp(r=>r.bron))}</div>
-   ${tbl("Per branche",grp(r=>r.branche))}`;
+   ${tbl("Per branche",grp(r=>r.branche))}
+   ${(()=>{const wk=d=>{const x=new Date(d.slice(0,10)+"T12:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};const w0=wk(today()),w1=addDays(-7,w0),P={};
+     rows.forEach(r=>(r.log||[]).forEach(l=>{if(!l.w||l.w==="Automatisch"||l.t==="Aangemaakt"||!l.d)return;const p=P[l.w]=P[l.w]||{w0:0,w1:0,af:0,ak:0,tot:0};const d=l.d.slice(0,10);p.tot++;if(d>=w0)p.w0++;else if(d>=w1)p.w1++;if(/^Afspraak opname/.test(l.t))p.af++;if(/^Akkoord/.test(l.t))p.ak++}));
+     const k=Object.keys(P).sort((a,b)=>P[b].w0-P[a].w0||P[b].tot-P[a].tot);
+     return `<div class="card" style="margin-top:24px"><h2>Wie deed wat</h2><p class="sub">Vastgelegde uitkomsten per persoon (gebeld, gemaild, afspraak, offerte, akkoord), op basis van de Microsoft-login.</p><div class="scroll"><table><thead><tr><th>Persoon</th><th class="num">Deze week</th><th class="num">Vorige week</th><th class="num">Afspraken opname</th><th class="num">Akkoord</th><th class="num">Totaal</th></tr></thead><tbody>${k.length?k.map(n=>`<tr><td>${esc(n)}</td><td class="num">${P[n].w0}</td><td class="num">${P[n].w1}</td><td class="num">${P[n].af}</td><td class="num">${P[n].ak}</td><td class="num">${P[n].tot}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">Nog geen vastgelegde acties.</td></tr>`}</tbody></table></div></div>`})()}`;
 }
 $("iPer").addEventListener("change",renderInzicht);
 let lastSync=Date.now();
@@ -1011,7 +1018,7 @@ async function webStart(){
   let acc=null;try{const res=await pca.handleRedirectPromise();acc=res&&res.account}catch(e){bar("Inloggen lukte niet: "+(e.errorMessage||e.message||e),true,"Opnieuw inloggen");return}
   acc=acc||pca.getAllAccounts()[0];
   if(!acc){bar("Log één keer in met je Basiq-account. Daarna blijf je ingelogd.",true,"Inloggen met Microsoft");return}
-  pca.setActiveAccount(acc);
+  pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";
   const token=async()=>{try{return(await pca.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError){await pca.acquireTokenRedirect({scopes:SCOPES,account:acc});return new Promise(()=>{})}throw e}};
   const item=n=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+(CFG.map+"/"+n).split("/").map(encodeURIComponent).join("/");
   const fail=(r,t)=>{const e=new Error(t+" ("+r.status+")");if(r.status===404)e.name="NotFoundError";if(r.status===401||r.status===403)e.name="NotAllowedError";return e};

@@ -409,6 +409,7 @@ td.red{color:var(--rood)}
 .g-uitvoer>.vh .sum{color:var(--db)}:root[data-theme=dark] .g-uitvoer>.vh .sum{color:var(--bb)}
 .ft.win .v{color:var(--db)}:root[data-theme=dark] .ft.win .v{color:var(--bb)}
 .ft.act.ok .v>span{color:inherit}.ft.act.ok .prog span{background:var(--bb)}
+.tr2{display:flex;gap:8px}.tr2 input{flex:1 1 50%}.ask small{opacity:.7;font-size:12px}
 </style>
 </head>
 <body>
@@ -611,6 +612,7 @@ const OUT={
   later:{l:"Later opnieuw",need:"later",f:(r,v)=>({status:"Later opnieuw",actie:v==="s"?seizoen(r.dienst):addMonths(+v),actieType:"Opnieuw benaderen",pogingen:0})},
   nee:{l:"Geen interesse",need:"text",q:"Reden",f:(r,v)=>({status:"Geen interesse",actie:addMonths(12),actieType:"Opnieuw benaderen",reden:v,pogingen:0})},
   opname:{l:"Opname gedaan",f:r=>({status:"Offerte maken",actie:addWd(2),actieType:"Offerte maken"})},
+  terug:{l:"Terugbelafspraak",need:"terug",q:"Wanneer wil de klant teruggebeld worden?",f:(r,v)=>{const[d,tm]=v.split("|");return{actie:d,actieType:"Terugbellen"+(tm?" om "+tm:"")+" (afgesproken)",pogingen:0,status:r.status==="Nieuw"?"Gebeld":r.status}}},
   verzet:{l:"Verzet",need:"date",q:"Nieuwe datum",f:(r,v)=>({actie:v})},
   offerte:{l:"Offerte verstuurd",need:"text",q:"Offertenummer",f:(r,v)=>({status:"Offerte verstuurd",offerteNr:v,offerteDatum:today(),actie:addWd(2),actieType:"Offerte nabellen (dag 2)",pogingen:0})},
   besprek:{l:"Gesproken, beslist nog",f:r=>offerteNext(r,r.pogingen||0)},
@@ -633,19 +635,20 @@ function offerteNext(r,p){
 function buttonsFor(r){
   const at=r.actieType||"";
   if(at.startsWith("Opvolgmail"))return["opvolgmail","later","nee"];
-  if(at.startsWith("Eerste mail"))return["mail","afspraak","later","nee"];
+  if(at.startsWith("Eerste mail"))return["mail","afspraak","terug","later","nee"];
   switch(r.status){
-    case"Nieuw":case"Gemaild":case"Gebeld":case"Later opnieuw":case"Geen interesse":return["nogehoor","afspraak","later","nee","mail"];
+    case"Nieuw":case"Gemaild":case"Gebeld":case"Later opnieuw":case"Geen interesse":return["nogehoor","afspraak","terug","later","nee","mail"];
     case"Afspraak opname":return["opname","verzet","nee"];
     case"Offerte maken":return["offerte","verzet"];
-    case"Offerte verstuurd":return["nogehoor","besprek","akkoord","afgewezen"];
+    case"Offerte verstuurd":return["nogehoor","besprek","terug","akkoord","afgewezen"];
     case"Akkoord":return["ingepland","verzet"];
     case"Ingepland":return at.startsWith("Morgen")?["check","verzet"]:["uitgevoerd","verzet"];
     case"Uitgevoerd":return["werkbon"];
-    case"Klant":return["contact","afspraak","later"];
+    case"Klant":return["contact","afspraak","terug","later"];
   }return["nogehoor","afspraak","later","nee"];
 }
 const SCRIPT={
+  "Terugbellen":"Afspraak met de klant: bel op het afgesproken moment. Verwijs naar het vorige gesprek (zie historie) en stel een opname of datum voor.",
   "Bellen":"Stel jezelf voor, verwijs naar de mail. Stel de 5 vragen: wat en hoe groot, waar, wanneer, wie beslist, vraagt u ook bij anderen een offerte? Noem een prijsindicatie en stel een opname voor.",
   "Offerte nabellen":"\"Heeft u de offerte binnen? Zal ik hem met u doorlopen? Zullen we een datum vastleggen?\" Korting alleen in overleg met Mathijs.",
   "Offerte verloopt":"\"De offerte loopt bijna af. Zal ik u inplannen op [datum]?\" Leg altijd een uitkomst vast: akkoord of afgewezen met reden.",
@@ -659,7 +662,7 @@ const scriptFor=at=>{for(const k in SCRIPT)if((at||"").startsWith(k))return SCRI
 let toastT=0;function toast(t){const m=$("vMsg");m.textContent=t;m.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>m.classList.remove("show"),6000)}
 async function applyOutcome(id,key,val,note){
   const r=rows.find(x=>x.id===id);if(!r)return;const o=OUT[key];const ch=o.f(r,val);
-  const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:o.l+(val&&o.need!=="later"?": "+val:""),n:note||"",w:($("wie").value||"").trim()});
+  const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:o.l+(val&&o.need!=="later"?": "+(o.need==="terug"?fmtD(val.split("|")[0])+(val.split("|")[1]?" om "+val.split("|")[1]:""):val):""),n:note||"",w:($("wie").value||"").trim()});
   Object.assign(r,ch,{log,updatedAt:new Date().toISOString()});if(note)r.notitie=note;
   await persist();toast(`${r.bedrijf}: ${o.l}. Volgende actie ${fmtD(r.actie)}: ${r.actieType}.`);
 }
@@ -712,11 +715,11 @@ $("today").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||!b.closest(".todo"))return;const c=b.closest(".todo");const id=c.dataset.id;const r=rows.find(x=>x.id===id);if(!r)return;
   const note=c.querySelector(".nt").value.trim();const ask=c.querySelector(".ask");
   if(b.dataset.o==="_mail"){const tid=(r.actieType||"").startsWith("Opvolgmail")?"opvolg":r.status==="Offerte verstuurd"?"offerte":r.dienst;openMail(r,tid);return}
-  if(b.dataset.go){const k=b.dataset.go;const inp=ask.querySelector("input,select");const v=inp?inp.value.trim():"";if(OUT[k].need&&!v){inp.focus();return}await applyOutcome(id,k,v,note);return}
+  if(b.dataset.go){const k=b.dataset.go;const inp=ask.querySelector("input,select");let v=inp?inp.value.trim():"";if(OUT[k].need==="terug"&&v){const tm=ask.querySelector(".tt");v+="|"+(tm&&tm.value||"")}if(OUT[k].need&&!v){inp.focus();return}await applyOutcome(id,k,v,note);return}
   if(b.dataset.x){ask.hidden=true;return}
   const k=b.dataset.o,o=OUT[k];if(!o)return;
   if(!o.need){await applyOutcome(id,k,"",note);return}
-  const field=o.need==="date"?`<input type="date" value="${addWd(1)}">`:o.need==="later"?`<select><option value="1">Over 1 maand</option><option value="3">Over 3 maanden</option><option value="6">Over 6 maanden</option><option value="s" selected>Seizoen van deze dienst (${esc(fmtD(seizoen(r.dienst)))})</option></select>`:`<input type="text" placeholder="${esc(o.q)}">`;
+  const field=o.need==="terug"?`<div class="tr2"><input type="date" value="${addWd(5)}" min="${today()}" aria-label="Datum"><input type="time" class="tt" step="900" aria-label="Tijd (optioneel)"></div><small>Tijd is optioneel.</small>`:o.need==="date"?`<input type="date" value="${addWd(1)}">`:o.need==="later"?`<select><option value="1">Over 1 maand</option><option value="3">Over 3 maanden</option><option value="6">Over 6 maanden</option><option value="s" selected>Seizoen van deze dienst (${esc(fmtD(seizoen(r.dienst)))})</option></select>`:`<input type="text" placeholder="${esc(o.q)}">`;
   ask.innerHTML=`<label>${esc(o.q||o.l)}</label>${field}<div class="btns"><button class="btn sm" data-go="${k}">Bevestig</button><button class="btn sm ghost" data-x="1">Annuleer</button></div>`;ask.hidden=false;ask.querySelector("input,select").focus();
 });
 

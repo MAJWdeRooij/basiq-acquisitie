@@ -415,6 +415,8 @@ td.red{color:var(--rood)}
 .dlg::backdrop{background:rgba(18,33,61,.45)}
 .dlgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .dlg .todo{box-shadow:none}
+.sync .acc{min-height:28px;padding:2px 10px;font-size:12px}
+@media(max-width:700px){.sync .who{display:inline;font-size:12px}.sync:not(.warn){flex-wrap:wrap}.sync .who{margin-left:0}}
 </style>
 </head>
 <body>
@@ -432,7 +434,7 @@ td.red{color:var(--rood)}
   </nav>
 </header>
 <div class="accent"></div>
-<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
+<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <section class="view" id="v-vandaag">
     <div class="focus" aria-live="polite">
@@ -1027,7 +1029,7 @@ async function webStart(){
   let acc=null;try{const res=await pca.handleRedirectPromise();acc=res&&res.account}catch(e){bar("Inloggen lukte niet: "+(e.errorMessage||e.message||e),true,"Opnieuw inloggen");return}
   acc=acc||pca.getAllAccounts()[0];
   if(!acc){bar("Log één keer in met je Basiq-account. Daarna blijf je ingelogd.",true,"Inloggen met Microsoft");return}
-  pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";
+  pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";$("accBtn").hidden=false;$("accBtn").onclick=async()=>{try{await pca.clearCache()}catch(e){}pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})};
   const token=async()=>{try{return(await pca.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError){await pca.acquireTokenRedirect({scopes:SCOPES,account:acc});return new Promise(()=>{})}throw e}};
   const item=n=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+(CFG.map+"/"+n).split("/").map(encodeURIComponent).join("/");
   const fail=(r,t)=>{const e=new Error(t+" ("+r.status+")");if(r.status===404)e.name="NotFoundError";if(r.status===401||r.status===403)e.name="NotAllowedError";return e};

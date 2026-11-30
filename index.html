@@ -402,6 +402,13 @@ td.red{color:var(--rood)}
 .im p{margin:6px 0 10px;font-size:14px;opacity:.85}
 @media(max-width:700px){.tg{grid-template-columns:minmax(0,1fr)}.quickadd .btn{flex:1 1 100%}.quickadd .hint{display:none}.g-inbox>.vh .skipall{margin-left:0}}
 .telf{display:block}.telf[hidden]{display:none}
+/* groen alleen als streep links bij aangenomen opdrachten; knoppen in huisstijl-lichtblauw */
+.outs .btn.sm[data-o=akkoord],.g-uitvoer .outs .btn.sm.alt{background:var(--bb);border-color:var(--bb);color:var(--db)}
+.todo.g-uitvoer .pill.act{box-shadow:inset 0 0 0 1.5px var(--bb);color:var(--db)}
+:root[data-theme=dark] .todo.g-uitvoer .pill.act{color:var(--bb)}
+.g-uitvoer>.vh .sum{color:var(--db)}:root[data-theme=dark] .g-uitvoer>.vh .sum{color:var(--bb)}
+.ft.win .v{color:var(--db)}:root[data-theme=dark] .ft.win .v{color:var(--bb)}
+.ft.act.ok .v>span{color:inherit}.ft.act.ok .prog span{background:var(--bb)}
 </style>
 </head>
 <body>

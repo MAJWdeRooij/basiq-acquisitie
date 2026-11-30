@@ -104,7 +104,6 @@ h1,h2,h3{font-family:"Flounder",Impact,sans-serif;font-weight:normal;text-transf
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:min(100%,460px)}
 .stat{background:rgba(255,255,255,.07);padding:10px 12px}
 .stat .v{font-family:"Flounder";font-size:28px;color:var(--bb);line-height:1}
-#sLate{color:#ff8a80}
 .stat .t{font-size:13px;opacity:.9}
 .tabs{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
 .tab{background:transparent;color:#fff;border:0;padding:12px 18px;font:600 15px "Acumin";cursor:pointer;border-bottom:4px solid transparent;min-height:44px;white-space:nowrap}
@@ -130,7 +129,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.tab:focus-visible{ou
 .btn.alt{background:var(--bb);color:var(--db)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.f.btns{flex-direction:row}
-.msg{font-size:14px;min-height:20px}.err{color:#d33}
+.msg{font-size:14px;min-height:20px}.err{color:var(--ink);font-weight:600}
 .mail{background:var(--soft);padding:14px;white-space:pre-wrap;font-size:15px;line-height:1.5;border-left:4px solid var(--bb);max-height:420px;overflow:auto}
 .subj{font-weight:600;margin:10px 0 6px}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -150,22 +149,22 @@ td select{min-height:36px;padding:4px 8px;font-size:14px}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 
 .accent{height:6px;background:var(--bb)}
-.sync{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px max(5vw,16px);background:var(--soft);font-size:14px;text-align:center}.sync.warn{background:#fff3cd;color:#12213D}
+.sync{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px max(5vw,16px);background:var(--soft);font-size:14px;text-align:center}.sync.warn{background:var(--soft);color:#12213D}
 .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;background:var(--bb);color:var(--db);border-radius:10px;font-size:12px;line-height:20px;text-align:center}.badge:empty{display:none}
 .vh{font-size:24px;margin:22px 0 10px;display:flex;gap:10px;align-items:baseline}.vh small{font-family:"Acumin";font-weight:600;font-size:15px;color:var(--bb)}
 .todos{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
 @media(max-width:600px){.todos{grid-template-columns:minmax(0,1fr)}}
 .todo{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--bb);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.todo.late{border-left-color:#e5484d}.todo.soon{border-left-color:var(--gr)}
+.todo.late{border-left-color:var(--db)}.todo.soon{border-left-color:var(--gr)}
 .todo .th{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .todo h3{font-size:19px}.todo .meta{font-size:14px;opacity:.8}
-.todo .when{font-weight:600;font-size:13px;white-space:nowrap}.todo.late .when{color:#e5484d}
+.todo .when{font-weight:600;font-size:13px;white-space:nowrap}.todo.late .when{color:var(--db)}
 .todo .what{font-size:15px}.todo .contact{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}.todo .contact a{font-weight:600;color:inherit}
 .todo .last{font-size:13px;opacity:.8;border-left:3px solid var(--line);padding-left:8px}
 .todo details{font-size:14px}.todo summary{cursor:pointer;font-weight:600;color:var(--bb)}.todo details p{margin:6px 0 0}
 .todo .nt{min-height:38px;font-size:14px;padding:6px 10px}
 .ask{display:flex;flex-direction:column;gap:6px;background:var(--soft);padding:10px}.ask[hidden]{display:none}
-td.red{color:#e5484d;font-weight:600}
+td.red{color:var(--db);font-weight:600}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .empty{opacity:.75}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
@@ -186,8 +185,8 @@ th.num,td.num{text-align:right;white-space:nowrap}
 .tab{display:inline-flex;align-items:center;gap:8px;position:relative}
 .tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sync{justify-content:flex-start;padding:6px max(4vw,16px);font-size:13px;text-align:left;gap:8px;background:transparent;border-bottom:1px solid var(--line)}
-.sync .dot{width:8px;height:8px;border-radius:50%;background:#2fb36b;flex:none}
-.sync.warn{background:#fff3cd;color:#12213D;padding:12px max(4vw,16px);font-size:15px;border:0}.sync.warn .dot{background:#e5484d}
+.sync .dot{width:8px;height:8px;border-radius:50%;background:var(--bb);flex:none}
+.sync.warn{background:var(--soft);color:#12213D;padding:12px max(4vw,16px);font-size:15px;border:0}.sync.warn .dot{background:var(--db)}
 main{padding:20px max(4vw,16px) 48px}
 /* tellers */
 .focus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}
@@ -195,19 +194,19 @@ main{padding:20px max(4vw,16px) 48px}
 .ft .v{font-family:"Flounder";font-size:40px;line-height:1;color:var(--bb)}
 .ft .t{font-size:14px;margin-top:2px}.ft .t b{display:block;color:var(--bb)}
 .sync:not(.warn){flex-wrap:nowrap}.ft.late #sLate{color:#fff}.ft.late.zero #sLate{color:var(--bb)}
-.ft.late{background:#e5484d}.ft.late .v{color:#fff}.ft.late.zero{background:var(--db)}.ft.late.zero .v{color:var(--bb)}
+.ft.late{background:var(--db)}.ft.late .v{color:#fff}.ft.late.zero{background:var(--db)}.ft.late.zero .v{color:var(--bb)}
 /* groepen */
 .grp{margin-top:26px}
 .vh{font-size:26px;margin:0 0 2px;flex-wrap:wrap}
-.vh small em{font-style:normal;color:#e5484d}
+.vh small em{font-style:normal;color:var(--db)}
 .vh .sum{margin-left:auto;font-family:"Flounder";font-size:24px;color:var(--ink)}
 .gs{margin:0 0 12px;font-size:14px;opacity:.75}
-.g-direct>.vh{color:#e5484d}
-.done{background:var(--soft);border-left:6px solid #2fb36b;padding:14px 16px;margin-top:20px}
+.g-direct>.vh{color:var(--db)}
+.done{background:var(--soft);border-left:6px solid var(--bb);padding:14px 16px;margin-top:20px}
 /* kaart */
 .todos{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
 .todo{gap:10px;padding:16px 18px;border-left-width:6px}
-.todo.g-direct{border-left-color:#e5484d}.todo.g-uitvoer{border-left-color:#2fb36b}.todo.g-offerte{border-left-color:var(--bb)}.todo.g-opname{border-left-color:#8b5cf6}.todo.g-acq{border-left-color:var(--db)}
+.todo.g-direct{border-left-color:var(--db)}.todo.g-uitvoer{border-left-color:var(--bb)}.todo.g-offerte{border-left-color:var(--bb)}.todo.g-opname{border-left-color:var(--gr)}.todo.g-acq{border-left-color:var(--db)}
 :root[data-theme=dark] .todo.g-acq{border-left-color:var(--gr)}
 .todo.soon{border-left-color:var(--gr)}
 .todo h3{font-size:21px}
@@ -216,13 +215,13 @@ main{padding:20px max(4vw,16px) 48px}
 .pill{font-size:13px;font-weight:600;padding:3px 9px;border:1.5px solid var(--line);line-height:1.3}
 .pill.act{background:var(--db);color:#fff;border-color:var(--db)}
 :root[data-theme=dark] .pill.act{background:var(--bb);color:var(--db);border-color:var(--bb)}
-.g-direct .pill.act{background:#e5484d;border-color:#e5484d;color:#fff}
-.pill.red{color:#e5484d;border-color:#e5484d}.pill.soft{font-weight:300;opacity:.85}
+.g-direct .pill.act{background:var(--db);border-color:var(--db);color:#fff}
+.pill.red{color:var(--db);border-color:var(--db)}.pill.soft{font-weight:300;opacity:.85}
 .todo .last{font-size:14px;opacity:.85;border-left:3px solid var(--bb);padding-left:8px}.todo .last span{font-weight:600}
 .quick{display:flex;gap:8px;flex-wrap:wrap}
 .quick .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .quick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.btn.call{background:#2fb36b;color:#fff;font-size:16px}
+.btn.call{background:var(--bb);color:#fff;font-size:16px}
 .nophone{font-size:14px;opacity:.7;align-self:center}
 .outs{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .outs .ol{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
@@ -237,7 +236,7 @@ main{padding:20px max(4vw,16px) 48px}
 .srow .d{font-weight:600}.srow .a{opacity:.8}.srow .amt{text-align:right;font-weight:600}
 .sexp{padding:10px}
 /* melding */
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--db);color:#fff;padding:12px 18px;max-width:min(92vw,560px);box-shadow:0 6px 24px rgba(0,0,0,.25);transition:.25s;z-index:20;border-left:5px solid #2fb36b}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--db);color:#fff;padding:12px 18px;max-width:min(92vw,560px);box-shadow:0 6px 24px rgba(0,0,0,.25);transition:.25s;z-index:20;border-left:5px solid var(--bb)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .tools{margin-top:28px;opacity:.85}
 /* ---------- telefoon ---------- */
@@ -250,7 +249,7 @@ main{padding:20px max(4vw,16px) 48px}
   .tab{flex-direction:column;gap:2px;font-size:11px;padding:7px 2px 6px;min-height:56px;border-bottom:0;justify-content:center}
   .tab svg{width:23px;height:23px}
   .tab[aria-selected=true]{background:rgba(82,188,247,.18);color:var(--bb)}
-  .tab .badge{position:absolute;top:3px;left:calc(50% + 6px);margin:0;font-size:11px;line-height:18px;min-width:18px;padding:0 5px;background:#e5484d;color:#fff}
+  .tab .badge{position:absolute;top:3px;left:calc(50% + 6px);margin:0;font-size:11px;line-height:18px;min-width:18px;padding:0 5px;background:var(--db);color:#fff}
   main{padding:12px 12px 24px}
   .focus{gap:6px}.ft{padding:8px 8px}.ft .v{font-size:28px}.ft .t{font-size:11px;line-height:1.25}.ft .t b{font-size:12px}
   .grp{margin-top:20px}.vh{font-size:21px}.vh .sum{font-size:19px}
@@ -277,9 +276,132 @@ main{padding:20px max(4vw,16px) 48px}
   .stack td[data-l=Status],.stack td[data-l="Volgende actie"]{flex:1 1 45%}
   .stack td[data-l=Status]::before,.stack td[data-l="Volgende actie"]::before{display:block;float:none;width:auto;margin:6px 0 0;font-size:11px;text-transform:uppercase;opacity:.65}
   .stack td .btns{margin-top:8px}
-  .stack tr:has(td.red){border-left-color:#e5484d}
+  .stack tr:has(td.red){border-left-color:var(--db)}
 }
 @media(max-width:700px){#exp,#cpTab{display:none}#v-lijst .toolbar select{flex:1 1 40%}}
+
+/* ---------- v4: huisstijl als accent, zachtere vormen ---------- */
+:root{--r:10px;--rs:8px;--line2:light-dark(#e4e8ee,#2c3d5e);--tint:light-dark(#eaf6fe,#172a4d);--shadow:0 1px 2px rgba(18,33,61,.06),0 4px 14px rgba(18,33,61,.06)}
+body{background:light-dark(#f6f8fb,#0d1830)}
+input,select,textarea{border-radius:var(--rs);border:1.5px solid var(--line2);background:var(--card)}
+.btn{border-radius:var(--rs);transition:background .15s,border-color .15s,transform .05s}.btn:active{transform:translateY(1px)}
+.btn.ghost{border:1.5px solid var(--line2);background:var(--card)}.btn.ghost:hover{border-color:var(--bb)}
+.card{border:1px solid var(--line2);border-top:4px solid var(--bb);border-radius:var(--r);box-shadow:var(--shadow)}
+.card.b{border-top-color:var(--db)}
+th{background:transparent;color:var(--ink);border-bottom:2px solid var(--db);text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.mail{border-radius:var(--rs)}
+/* kop */
+.tab{border-radius:var(--rs) var(--rs) 0 0}
+.tab[aria-selected=true]{background:rgba(255,255,255,.06)}
+.badge{background:var(--bb);color:var(--db)}
+/* status-regel */
+.sync{border-bottom:0;background:transparent}
+.sync .dot{background:var(--bb)}
+.sync.warn{background:var(--tint);color:var(--ink);border-left:4px solid var(--bb)}.sync.warn .dot{background:var(--db)}
+/* tellers */
+.focus{gap:12px}
+.ft{border-radius:var(--r);background:var(--card);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ft::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
+.ft .v{color:var(--db)}:root[data-theme=dark] .ft .v{color:var(--bb)}
+.ft .t b{color:var(--bb)}
+.ft.late #sLate,.ft.late.zero #sLate{color:inherit}
+.ft.late{background:var(--db);color:#fff;border-color:var(--db)}.ft.late::before{background:var(--bb)}.ft.late .v{color:var(--bb)!important}
+.ft.late.zero{background:var(--card);color:var(--ink);border-color:var(--line2)}.ft.late.zero::before{background:var(--line2)}.ft.late.zero .v{color:var(--db)!important}
+/* groepen */
+.vh{font-size:24px}.g-direct>.vh{color:var(--ink)}
+.g-direct>.vh::after{content:"Eerst";order:-1;font:600 11px "Acumin";letter-spacing:.06em;text-transform:uppercase;background:var(--bb);color:var(--db);padding:3px 8px;border-radius:999px;align-self:center}
+.vh small em{color:var(--ink);font-style:normal;font-weight:600}
+.vh .sum{font-size:22px;color:var(--db)}:root[data-theme=dark] .vh .sum{color:var(--bb)}
+.done{border-radius:var(--r);border-left:4px solid var(--bb);background:var(--card);box-shadow:var(--shadow)}
+/* kaart */
+.todo{border:1px solid var(--line2);border-left:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);position:relative;overflow:hidden;padding:16px 18px 14px 20px}
+.todo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
+.todo.g-direct::before,.todo.late::before{background:var(--bb)}
+.todo.g-uitvoer::before{background:var(--db)}
+.todo.g-direct,.todo.g-uitvoer,.todo.g-offerte,.todo.g-opname,.todo.g-acq,.todo.late,.todo.soon{border-left-color:var(--line2)}
+.todo h3{font-size:20px}
+.todo .amt{font-size:22px;color:var(--db)}:root[data-theme=dark] .todo .amt{color:var(--bb)}
+.pill{border-radius:999px;border:0;background:var(--tint);color:var(--ink);font-weight:600;padding:3px 10px}
+.pill.act,.g-direct .pill.act{background:transparent;color:var(--db);box-shadow:inset 0 0 0 1.5px var(--bb)}
+:root[data-theme=dark] .pill.act{color:var(--bb)}
+.pill.red{background:var(--db);color:#fff}
+.pill.soft{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);font-weight:300}
+.todo .last{border-left:0;padding:8px 10px;background:light-dark(#f6f8fb,#172a4d);border-radius:var(--rs);opacity:1;font-size:14px}
+.btn.call{background:var(--db);color:#fff}.btn.call svg{stroke:var(--bb)}
+:root[data-theme=dark] .btn.call{background:var(--bb);color:var(--db)}:root[data-theme=dark] .btn.call svg{stroke:var(--db)}
+.btn.mb svg{stroke:var(--bb)}
+.outs{border-top:1px solid var(--line2)}
+.outs .btn.sm{background:light-dark(#f6f8fb,#172a4d);border:1px solid var(--line2);font-weight:600}
+.outs .btn.sm:hover{border-color:var(--bb)}
+.outs .btn.sm.alt{background:var(--bb);border-color:var(--bb);color:var(--db)}
+.ask{border-radius:var(--rs);background:var(--tint)}
+.todo summary{color:var(--ink);opacity:.8;font-weight:600}.todo summary::marker{color:var(--bb)}
+/* komende dagen */
+.soonlist{border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.sitem+.sitem{border-top:1px solid var(--line2)}
+.srow:hover,.srow[aria-expanded=true]{background:var(--tint)}
+.toast{border-radius:var(--r);border-left:4px solid var(--bb)}
+/* inzicht */
+.kpi2{border-radius:var(--r)}
+.fb{border-radius:999px;overflow:hidden}.fb span{border-radius:999px}
+/* telefoon */
+@media(max-width:700px){
+  .tabs{border-top:0;box-shadow:0 -2px 12px rgba(18,33,61,.18)}
+  .tab{border-radius:var(--rs)}
+  .tab[aria-selected=true]{background:rgba(82,188,247,.16);color:var(--bb)}
+  .tab .badge{background:var(--bb);color:var(--db)}
+  .stack tr{border-left:0;border:1px solid var(--line2);border-radius:var(--r);padding:12px 14px;background:var(--card);box-shadow:var(--shadow)}
+  .stack tr:has(td.red){box-shadow:inset 4px 0 0 var(--bb),var(--shadow)}
+  #v-lijst .card{border:0;box-shadow:none;background:transparent;padding:4px 0}
+  .ft{padding:10px 10px}
+}
+td.red{color:var(--db);font-weight:600}:root[data-theme=dark] td.red{color:var(--bb)}
+
+/* signaalkleuren, alleen als accent: rood = te laat/verlopen, groen = akkoord */
+:root{--rood:#D64545;--groen:#2E9E62;--roodt:light-dark(#fdf0f0,#3a1f2a);--groent:light-dark(#eef8f2,#1a3a30)}
+.todo.late::before,.todo.verl::before{background:var(--rood)}
+.pill.red{background:var(--roodt);color:var(--rood)}
+.todo.verl .pill.act{box-shadow:inset 0 0 0 1.5px var(--rood);color:var(--rood)}
+.todo.g-uitvoer::before{background:var(--groen)}
+.todo.g-uitvoer .pill.act{box-shadow:inset 0 0 0 1.5px var(--groen);color:var(--groen)}
+.g-uitvoer .outs .btn.sm.alt{background:var(--groen);border-color:var(--groen);color:#fff}
+.g-uitvoer>.vh .sum{color:var(--groen)}
+.ft.late,.ft.late.zero{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.ft.late::before{background:var(--rood)}.ft.late .v{color:var(--rood)!important}
+.ft.late.zero::before{background:var(--line2)}.ft.late.zero .v{color:var(--db)!important}
+.ft.win::before{background:var(--groen)}.ft.win .v{color:var(--groen)}
+.ft.win.zero::before{background:var(--line2)}.ft.win.zero .v{color:var(--db)}
+:root[data-theme=dark] .ft.late.zero .v,:root[data-theme=dark] .ft.win.zero .v{color:var(--bb)!important}
+td.red{color:var(--rood)}
+@media(max-width:700px){.stack tr:has(td.red){box-shadow:inset 4px 0 0 var(--rood),var(--shadow)}}
+.vh small em{color:var(--rood)}
+.outs .btn.sm[data-o=akkoord]{background:var(--groen);border-color:var(--groen);color:#fff}
+/* tellers v5 */
+.ft .v small{font-size:.5em;opacity:.5;margin-left:4px}
+.ft .t b{display:block;font-weight:600;color:var(--ink);opacity:.75}
+.ft.late .v{color:var(--db)!important}:root[data-theme=dark] .ft.late .v{color:var(--bb)!important}
+.ft.late .t b{color:var(--rood);opacity:1}.ft.late.zero .t b{color:var(--ink);opacity:.6}
+.ft.open::before{background:var(--rood)}.ft.open .v{color:var(--rood)}
+.ft.open.zero::before{background:var(--line2)}.ft.open.zero .v{color:var(--db)}
+.ft.win .v{white-space:nowrap}
+.ft.act::before{background:var(--bb)}
+.prog{height:6px;border-radius:999px;background:var(--tint);margin-top:8px;overflow:hidden}.prog span{display:block;height:100%;background:var(--bb);border-radius:999px;transition:width .4s}
+.ft.act.ok::before,.ft.act.ok .prog span{background:var(--groen)}.ft.act.ok .v>span{color:var(--groen)}
+@media(max-width:700px){.ft .v{font-size:24px}.ft .t b{font-size:11px}.prog{height:4px;margin-top:5px}}
+@media(max-width:700px){.focus{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ft{padding:10px 12px}.ft .t{font-size:12px}}
+/* snelknop en mails beoordelen */
+.quickadd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 0}
+.quickadd .hint{font-size:14px;opacity:.7}
+.telf{margin-top:12px}.telf h2{font-size:22px;margin-bottom:10px}
+.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-bottom:12px}.tg .f.w{grid-column:1/-1}
+.g-inbox>.vh .skipall{margin-left:auto;font-family:"Acumin"}
+.inbox{display:grid;gap:10px}
+.im{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px 12px 20px;position:relative;overflow:hidden}
+.im::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bb)}
+.im .ih{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.im .ih span{font-size:13px;opacity:.75}
+.im p{margin:6px 0 10px;font-size:14px;opacity:.85}
+@media(max-width:700px){.tg{grid-template-columns:minmax(0,1fr)}.quickadd .btn{flex:1 1 100%}.quickadd .hint{display:none}.g-inbox>.vh .skipall{margin-left:0}}
+.telf{display:block}.telf[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -301,11 +423,25 @@ main{padding:20px max(4vw,16px) 48px}
 <main>
   <section class="view" id="v-vandaag">
     <div class="focus" aria-live="polite">
-      <div class="ft late"><div class="v" id="sLate">0</div><div class="t">te laat</div></div>
-      <div class="ft"><div class="v" id="sToday">0</div><div class="t">vandaag</div></div>
-      <div class="ft"><div class="v" id="sOff">0</div><div class="t">offertes open <b id="sOffE"></b></div></div>
-      <div class="ft"><div class="v" id="sWin">0</div><div class="t">akkoord deze maand</div></div>
+      <div class="ft late"><div class="v" id="sToday">0</div><div class="t">te doen vandaag<b id="sLateT"></b></div></div>
+      <div class="ft act"><div class="v"><span id="sAct">0</span><small>/ <span id="sActDoel"></span></small></div><div class="t">contactmomenten deze week</div><div class="prog"><span id="sActBar"></span></div></div>
+      <div class="ft open"><div class="v" id="sOff">0</div><div class="t">offertes zonder uitkomst<b id="sOffE"></b></div></div>
+      <div class="ft win"><div class="v" id="sWin">€ 0</div><div class="t">akkoord deze maand<b id="sWinN"></b></div></div>
     </div>
+    <div class="quickadd"><button class="btn" id="telBtn" type="button" aria-expanded="false">+ Telefonische aanvraag</button><span class="hint">Belt er iemand? Leg het hier in 20 seconden vast.</span></div>
+    <form id="telForm" class="card telf" hidden novalidate>
+      <h2>Telefonische aanvraag</h2>
+      <div class="tg">
+        <div class="f"><label for="tNaam">Naam beller <i>*</i></label><input id="tNaam" autocomplete="off"></div>
+        <div class="f"><label for="tTel">Telefoon <i>*</i></label><input id="tTel" type="tel" inputmode="tel"></div>
+        <div class="f"><label for="tBedrijf">Bedrijf (leeg = particulier)</label><input id="tBedrijf"></div>
+        <div class="f"><label for="tPlaats">Plaats</label><input id="tPlaats"></div>
+        <div class="f"><label for="tMail">E-mail</label><input id="tMail" type="email" inputmode="email"></div>
+        <div class="f"><label for="tDienst">Wat wil de klant? <i>*</i></label><select id="tDienst"></select></div>
+        <div class="f w"><label for="tNot">Wat is er besproken?</label><textarea id="tNot" placeholder="Bijv. dak 120 m², mos, wil voor april. Opname kan di of do."></textarea></div>
+      </div>
+      <div class="btns"><button class="btn alt" type="submit">Opslaan</button><button class="btn ghost" type="button" id="telX">Annuleer</button><span class="msg" id="tMsg" role="status"></span></div>
+    </form>
     <div id="today"></div>
     <div class="toolbar tools">
       <button class="btn ghost sm" id="ics" type="button">Zet deze week in mijn agenda</button>
@@ -416,11 +552,12 @@ T.push(
 {id:"offerte",n:"Opvolgmail offerte",for:"Offerte verstuurd, klant niet bereikt",s:"Uw offerte van Basiq Cleaning",b:"[Aanhef],\n\nOnlangs stuurde ik u onze offerte [Offerte]. Ik heb u net geprobeerd te bellen om hem kort met u door te nemen.\n\nHeeft u nog vragen, of wilt u iets aangepast zien? Dan hoor ik het graag. Bij akkoord kunt u de offerte online ondertekenen, en plannen we het werk direct in.\n\nIk bel u binnenkort nog even."}
 );
 const BRANCHES=["Horeca","Retail en winkels","Food, koel- en vriesopslag","Logistiek en transport","Industrie en productie","Bouw en vastgoed","VvE en woningcorporatie","Gemeente en overheid","Zorg en onderwijs","Agrarisch","Recreatie en sport","Particulier","Overig"];
-const BRONNEN=["Eigen netwerk","Aanvraag website / offertetool","Telefonische aanvraag","Bestaande klant","LinkedIn","Google / website","Langsgereden","Beurs of evenement","Doorverwezen","Anders"];
+const BRONNEN=["Eigen netwerk","Aanvraag website / offertetool","Telefonische aanvraag","Mail info@","Bestaande klant","LinkedIn","Google / website","Langsgereden","Beurs of evenement","Doorverwezen","Anders"];
 const STATUS=["Nieuw","Gemaild","Gebeld","Later opnieuw","Afspraak opname","Offerte maken","Offerte verstuurd","Akkoord","Ingepland","Uitgevoerd","Klant","Geen interesse"];
 const ACTIE={"Nieuw":"Eerste mail sturen","Gemaild":"Bellen","Gebeld":"Bellen","Later opnieuw":"Opnieuw benaderen","Afspraak opname":"Opname","Offerte maken":"Offerte maken","Offerte verstuurd":"Offerte nabellen","Akkoord":"Inplannen in Shiftbase","Ingepland":"Uitvoering","Uitgevoerd":"Werkbon naar Mariska","Klant":"Vervolgvoorstel / onderhoud","Geen interesse":"Opnieuw benaderen"};
 /* seizoen per dienst: maand (0=jan) waarin we bellen; null = over 6 maanden */
 const SEIZOEN={luifel:1,dak:2,gevel:2,zomer:2,graffiti:null,koel:null};
+const DOEL_WEEK=30; /* contactmomenten per week (werkplan: 25-30) */
 const SIG="\n\nMet vriendelijke groet,\n\nBobby van Haaren\nBasiq Cleaning\n013 88 99 029 | info@basiq-cleaning.nl\nwww.basiq-cleaning.nl";
 const PS="\n\nPS: We love the job you hate.";
 const $=id=>document.getElementById(id);
@@ -524,7 +661,7 @@ async function applyOutcome(id,key,val,note){
 function bucket(){const t=today(),wk=addDays(7);const open=rows.filter(r=>r.actie);return{late:open.filter(r=>r.actie<t),now:open.filter(r=>r.actie===t),soon:open.filter(r=>r.actie>t&&r.actie<=wk)}}
 const ICON={tel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-1.9 1.3a12 12 0 0 0 6.6 6.6l1.3-1.9 4 1.3v2.6c0 1-.8 1.8-1.8 1.8C10.5 19.2 4.8 13.5 4.8 5.3c0-1 .8-1.8 1.8-1.8z"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'};
 const GROUPS=[
-  {k:"direct",t:"Direct reageren",s:"Websiteaanvragen en klanten die op een mail reageerden. Binnen 4 uur bellen.",m:r=>/^(Reactie op mail|Bellen binnen 4 uur)/.test(r.actieType||"")},
+  {k:"direct",t:"Direct reageren",s:"Websiteaanvragen en klanten die op een mail reageerden. Binnen 4 uur bellen.",m:r=>/^(Reactie op mail|Bellen binnen 4 uur|Afspraak opname plannen)/.test(r.actieType||"")},
   {k:"uitvoer",t:"Akkoord: inplannen en uitvoeren",s:"Getekende opdrachten. Hier zit de omzet.",m:r=>["Akkoord","Ingepland","Uitgevoerd"].includes(r.status)},
   {k:"offerte",t:"Offertes opvolgen",s:"Grootste bedrag bovenaan.",m:r=>["Offerte verstuurd","Offerte maken"].includes(r.status)},
   {k:"opname",t:"Opnames en afspraken",s:"",m:r=>r.status==="Afspraak opname"},
@@ -534,7 +671,7 @@ function card(r,cls,gk){
   const b=buttonsFor(r),t=today(),lateN=r.actie&&r.actie<t?wdBetween(r.actie,t):0;
   const log=(r.log||[]).slice().reverse(),last=log[0],tel=(r.tel||"").replace(/\s/g,""),sc=scriptFor(r.actieType);
   const dd=d=>esc(new Date(d).toLocaleDateString("nl-NL",{day:"numeric",month:"short"}));
-  return `<article class="todo ${cls} g-${gk||groupOf(r)}" data-id="${esc(r.id)}">
+  return `<article class="todo ${cls} g-${gk||groupOf(r)}${/verl/i.test(r.actieType||"")?" verl":""}" data-id="${esc(r.id)}">
    <div class="th"><div><h3>${esc(r.bedrijf)}</h3><div class="meta">${esc([r.contact,r.functie,r.plaats].filter(Boolean).join(" · "))}</div></div>${eur(r.bedrag)?`<div class="amt">${fmtE(eur(r.bedrag))}</div>`:""}</div>
    <div class="tags"><span class="pill act">${esc(r.actieType||ACTIE[r.status]||"Opvolgen")}</span>${lateN?`<span class="pill red">${lateN} werkdag${lateN>1?"en":""} te laat</span>`:cls==="soon"?`<span class="pill">${esc(fmtD(r.actie))}</span>`:""}<span class="pill soft">${esc(tplById(r.dienst).n)}</span>${r.offerteNr?`<span class="pill soft">${esc(r.offerteNr)}</span>`:""}</div>
    ${last?`<div class="last"><span>${dd(last.d)}</span> ${esc(last.t)}${last.n?" · "+esc(last.n):""}</div>`:""}
@@ -550,7 +687,8 @@ function renderToday(){
   const {late,now,soon}=bucket(),t=today(),due=[...late,...now];
   $("bVandaag").textContent=due.length||"";
   if(!rows.length){$("today").innerHTML=`<p class="empty">Nog geen bedrijven. Begin bij <b>Nieuw</b>.</p>`;return}
-  let h=due.length?"":`<div class="done"><b>Alles voor vandaag is gedaan.</b> Goed bezig. Hieronder staat wat er de komende dagen aankomt.</div>`;
+  let h=INBOX.length?`<section class="grp g-inbox"><h2 class="vh">Mails op info@ beoordelen <small>${INBOX.length}</small><button class="btn sm ghost skipall" type="button" data-ib="all">Alles: geen aanvraag</button></h2><p class="gs">Mails van afzenders die nog niet in de lijst staan. Is het een aanvraag? Maak er met één tik een klant van.</p><div class="inbox">${INBOX.map(m=>`<div class="im"><div class="ih"><b>${esc(m.ond||"(geen onderwerp)")}</b><span>${esc(m.van)} · ${esc(fmtD(m.dat.slice(0,10)))} ${esc(m.dat.slice(11,16))}</span></div>${m.txt?`<p>${esc(m.txt.slice(0,220))}${m.txt.length>220?"…":""}</p>`:""}<div class="btns"><button class="btn sm alt" type="button" data-ib="make" data-iid="${esc(m.id)}">Maak aanvraag</button><button class="btn sm ghost" type="button" data-ib="skip" data-iid="${esc(m.id)}">Geen aanvraag</button></div></div>`).join("")}</div></section>`:"";
+  h+=due.length?"":`<div class="done"><b>Alles voor vandaag is gedaan.</b> Goed bezig. Hieronder staat wat er de komende dagen aankomt.</div>`;
   const used=new Set();
   for(const g of GROUPS){
     const list=due.filter(r=>!used.has(r.id)&&g.m(r));list.forEach(r=>used.add(r.id));if(!list.length)continue;
@@ -562,6 +700,7 @@ function renderToday(){
   $("today").innerHTML=h;
 }
 $("today").addEventListener("click",async e=>{
+  const ib=e.target.closest("[data-ib]");if(ib){await inboxAct(ib.dataset.ib,ib.dataset.iid);return}
   const sr=e.target.closest(".srow");if(sr){const x=sr.nextElementSibling,open=x.hidden;x.hidden=!open;sr.setAttribute("aria-expanded",open);if(open){const r=rows.find(y=>y.id===sr.dataset.sid);x.innerHTML=r?card(r,"soon"):""}return}
   const b=e.target.closest("button");if(!b||!b.closest(".todo"))return;const c=b.closest(".todo");const id=c.dataset.id;const r=rows.find(x=>x.id===id);if(!r)return;
   const note=c.querySelector(".nt").value.trim();const ask=c.querySelector(".ask");
@@ -573,6 +712,27 @@ $("today").addEventListener("click",async e=>{
   const field=o.need==="date"?`<input type="date" value="${addWd(1)}">`:o.need==="later"?`<select><option value="1">Over 1 maand</option><option value="3">Over 3 maanden</option><option value="6">Over 6 maanden</option><option value="s" selected>Seizoen van deze dienst (${esc(fmtD(seizoen(r.dienst)))})</option></select>`:`<input type="text" placeholder="${esc(o.q)}">`;
   ask.innerHTML=`<label>${esc(o.q||o.l)}</label>${field}<div class="btns"><button class="btn sm" data-go="${k}">Bevestig</button><button class="btn sm ghost" data-x="1">Annuleer</button></div>`;ask.hidden=false;ask.querySelector("input,select").focus();
 });
+
+/* ---------- mails beoordelen en telefonische aanvraag ---------- */
+const VRIJ2=/^(gmail|googlemail|hotmail|outlook|live|msn|icloud|me|yahoo|ziggo|kpnmail|kpnplanet|planet|home|hetnet|xs4all|casema|chello|upcmail|telfort|tele2|online|zeelandnet|quicknet|caiway|solcon|gmx|proton|protonmail|aol|12move)\./;
+async function inboxAct(a,id){
+  if(a==="all"){INBOX.forEach(m=>seen.add(m.id));INBOX=[];saveSeen();await persist();toast("Alle mails gemarkeerd als geen aanvraag.");return}
+  const m=INBOX.find(x=>x.id===id);if(!m)return;seen.add(id);INBOX=INBOX.filter(x=>x.id!==id);saveSeen();
+  if(a==="skip"){await persist();return}
+  const now=new Date().toISOString(),dom=m.van.split("@")[1]||"",bed=VRIJ2.test(dom)?"":dom.split(".").slice(-2,-1)[0].replace(/^./,c=>c.toUpperCase());
+  const r={id:"i"+hash(id),bedrijf:bed||m.van,contact:"",functie:"",email:m.van,tel:"",plaats:"",branche:bed?"":"Particulier",dienst:guessDienst(m.ond+" "+m.txt),bron:"Mail info@",status:"Nieuw",actie:today(),actieType:"Bellen binnen 4 uur",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:($("wie").value||"").trim(),notitie:[m.ond,m.txt.slice(0,300)].filter(Boolean).join(" · "),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Aanvraag per mail op info@",n:m.ond,w:"Automatisch"}],pogingen:0};
+  rows=[r,...rows.filter(x=>x.id!==r.id)];await persist();
+  editing=r.id;setForm(r);$("fTitle").textContent="Aanvraag per mail: vul aan";$("save").textContent="Wijzigingen opslaan";view("nieuw");scrollTo({top:0,behavior:"smooth"});
+  $("fMsg").textContent="Aangemaakt. Vul contactpersoon en telefoon aan als die in de mail staan.";
+}
+opts($("tDienst"),T.filter(t=>!["opvolg","offerte"].includes(t.id)),"Kies reiniging");
+const telOpen=o=>{$("telForm").hidden=!o;$("telBtn").setAttribute("aria-expanded",o);if(o){$("telForm").reset();$("tMsg").textContent="";$("tNaam").focus()}};
+$("telBtn").addEventListener("click",()=>telOpen($("telForm").hidden));$("telX").addEventListener("click",()=>telOpen(false));
+$("telForm").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim();const miss=[];if(!v("tNaam"))miss.push("naam");if(!v("tTel"))miss.push("telefoon");if(!v("tDienst"))miss.push("wat de klant wil");
+  if(miss.length){$("tMsg").className="msg err";$("tMsg").textContent="Nog nodig: "+miss.join(", ")+".";return}
+  const now=new Date().toISOString(),bed=v("tBedrijf");
+  const r={id:"t"+Date.now().toString(36),bedrijf:bed||v("tNaam"),contact:v("tNaam"),functie:"",email:v("tMail"),tel:v("tTel"),plaats:v("tPlaats"),branche:bed?"":"Particulier",dienst:v("tDienst"),bron:"Telefonische aanvraag",status:"Nieuw",actie:today(),actieType:"Afspraak opname plannen",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:($("wie").value||"").trim(),notitie:v("tNot"),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Telefonische aanvraag",n:v("tNot"),w:($("wie").value||"").trim()}],pogingen:0};
+  rows=[r,...rows];sortRows();await persist();telOpen(false);toast(`${r.bedrijf} staat bij Direct reageren: plan de opname.`)});
 
 /* ---------- formulier ---------- */
 const F=["bedrijf","contact","functie","email","tel","plaats","branche","dienst","bron","status","actie","offerteNr","bedrag","wie","notitie"];
@@ -618,9 +778,15 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>view
 /* ---------- lijst ---------- */
 function render(){
   const q=$("q").value.toLowerCase(),fs=$("fStatus").value,fd=$("fDienst").value,t=today(),m=t.slice(0,7);
-  $("sLate").textContent=rows.filter(r=>r.actie&&r.actie<t).length;$("sToday").textContent=rows.filter(r=>r.actie===t).length;
-  {const of=rows.filter(r=>r.status==="Offerte verstuurd");$("sOff").textContent=of.length;$("sOffE").textContent=fmtE(of.reduce((x,r)=>x+eur(r.bedrag),0))}$("sLate").parentElement.classList.toggle("zero",!rows.some(r=>r.actie&&r.actie<t));
-  $("sWin").textContent=rows.filter(r=>(r.log||[]).some(l=>l.t==="Akkoord"&&l.d.slice(0,7)===m)).length;
+  {const late=rows.filter(r=>r.actie&&r.actie<t).length,now=rows.filter(r=>r.actie===t).length;
+   $("sToday").textContent=late+now;$("sLateT").textContent=late?`waarvan ${late} te laat`:"niets te laat";$("sToday").closest(".ft").classList.toggle("zero",!late);
+   const wk=(()=>{const d=new Date(t+"T12:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();let n=0;
+   rows.forEach(r=>(r.log||[]).forEach(l=>{const d=(l.d||"").slice(0,10);if(d>=wk&&d<=t&&l.w!=="Automatisch"&&l.t!=="Aangemaakt")n++}));
+   $("sAct").textContent=n;$("sActDoel").textContent=DOEL_WEEK;$("sActBar").style.width=Math.min(100,100*n/DOEL_WEEK)+"%";$("sAct").closest(".ft").classList.toggle("ok",n>=DOEL_WEEK);
+   const zu=rows.filter(r=>r.status==="Offerte verstuurd"&&(/verl/i.test(r.actieType||"")||(r.offerteDatum&&wdBetween(r.offerteDatum,t)>10)));
+   $("sOff").textContent=zu.length;$("sOffE").textContent=zu.length?fmtE(zu.reduce((x,r)=>x+eur(r.bedrag),0)):"alles opgevolgd";$("sOff").closest(".ft").classList.toggle("zero",!zu.length);
+   const ak=rows.filter(r=>(r.log||[]).some(l=>/^Akkoord/.test(l.t||"")&&(l.d||"").slice(0,7)===m));
+   $("sWin").textContent=fmtE(ak.reduce((x,r)=>x+eur(r.bedrag),0));$("sWinN").textContent=ak.length+" opdracht"+(ak.length===1?"":"en");$("sWin").closest(".ft").classList.toggle("zero",!ak.length);}
   renderToday();renderInzicht();
   const list=rows.filter(r=>(!fs||r.status===fs)&&(!fd||r.dienst===fd)&&(!q||[r.bedrijf,r.contact,r.plaats,r.email,r.branche].join(" ").toLowerCase().includes(q)));
   if(!list.length){$("rows").innerHTML=`<tr><td colspan="7" class="empty">${rows.length?"Niets gevonden met deze filters.":"Nog geen bedrijven."}</td></tr>`;return}
@@ -711,9 +877,13 @@ async function readFileRows(){try{const f=await (await dir.getFileHandle(FILE)).
 async function connect(h){dir=h;rows=merge(await readFileRows(),rows);sortRows();const n=await runImports();await persist();if(n)bar(n+" Opgeslagen om "+hhmm()+".");notifyNow()}
 /* ---------- fase 3: websiteleads en Moneybird ---------- */
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return(h>>>0).toString(36)};
-const guessDienst=t=>{t=(t||"").toLowerCase();if(/verdamp|koel|condens/.test(t))return"koel";if(/luifel|markies|parasol/.test(t))return"luifel";if(/dak|mos|zonnepan|serre|goot/.test(t))return"dak";if(/graffiti/.test(t))return"graffiti";if(/industri|droogijs|stoomrein|zandstra|productie|container|gladheid/.test(t))return"industrie";if(/gevel|stralen/.test(t))return"gevel";if(/bestrat|terras|onkruid|kauwgom/.test(t))return"bestrating";if(/parkeer/.test(t))return"parkeer";if(/olie|brand|roet|lekk|calamit|riool/.test(t))return"calamiteit";if(/vloer|beton/.test(t))return"vloer";if(/oplever|bezem/.test(t))return"oplevering";if(/laaddock|hal\b|logist/.test(t))return"logistiek";if(/zwembad/.test(t))return"zomer";return"algemeen"};
+const guessDienst=t=>{t=(t||"").toLowerCase();if(/verdamp|koel|condens/.test(t))return"koel";if(/luifel|markies|parasol/.test(t))return"luifel";if(/dak|mos|zonnepan|serre|goot/.test(t))return"dak";if(/graffiti/.test(t))return"graffiti";if(/industri|droogijs|stoomrein|zandstra|productie|container|gladheid/.test(t))return"industrie";if(/gevel|stralen/.test(t))return"gevel";if(/bestrat|terras|onkruid|kauwgom/.test(t))return"bestrating";if(/parkeer/.test(t))return"parkeer";if(/olie|brand|roet|lekk|calamit|riool/.test(t))return"calamiteit";if(/vloer|beton/.test(t))return"vloer";if(/oplever|bezem/.test(t))return"oplevering";if(/laaddock|hal\b|logist/.test(t))return"logistiek";if(/zwembad/.test(t))return"zomer";if(/voertuig|truck|wagenpark|vrachtwagen|bus\b/.test(t))return"voertuig";return"algemeen"};
 async function readText(name){try{const f=await (await dir.getFileHandle(name)).getFile();return f}catch(e){return null}}
 function logPush(r,t,n){const l=Array.isArray(r.log)?r.log.slice():[];l.push({d:new Date().toISOString(),t,n:n||"",w:"Automatisch"});r.log=l;r.updatedAt=new Date().toISOString()}
+const RUIS=(van,ond)=>/no-?reply|noreply|do-?not-?reply|mailer-daemon|postmaster|bounce|notification|notificatie|nieuwsbrief|newsletter|marketing|news@|billing|facturen|invoice|moneybird|shiftbase|microsoft|linkedin|google|wolfs/i.test(van)||/^(re: )?nieuwe lead offerte|factuur|invoice|betaling|payment|herinnering|aanmaning|nieuwsbrief|newsletter|unsubscribe|afmelden|out of office|afwezig|automatisch antwoord|automatic reply|delivery|onbestelbaar|bestelling|order|abonnement|wachtwoord|password|beveiligingscode|verificatie/i.test(ond);
+const KOPPEL=["Nieuw","Gemaild","Gebeld","Later opnieuw","Afspraak opname","Offerte maken"];
+const normB=t=>String(t||"").toLowerCase().replace(/\b(b\.?v\.?|v\.?o\.?f\.?|holding|groep|nederland)\b/g,"").replace(/[^a-z0-9]/g,"");
+let INBOX=[];
 async function runImports(){
   if(!dir)return"";let newLeads=0,mbNew=0,mbAk=0,mbAf=0,reNew=0;const now=new Date().toISOString();
   const lf=await readText(LEADS);
@@ -721,11 +891,14 @@ async function runImports(){
     const g=(r,...ns)=>{for(const n of ns){const i=h.indexOf(n);if(i>=0&&r[i])return String(r[i]).trim()}return""};
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;const naam=g(r,"naam","contactpersoon"),bedrijf=g(r,"bedrijf","bedrijfsnaam"),tel=g(r,"telefoon","telefoonnummer"),mail=g(r,"e-mail","email"),dat=g(r,"datum","ontvangen");
       const id="w"+hash([dat,tel,mail,bedrijf,naam].join("|"));if(seen.has(id)||rows.some(x=>x.id===id))continue;seen.add(id);
+      {const tn=tel.replace(/\D/g,"").slice(-9),ml=mail.toLowerCase();if(rows.some(x=>x.bron==="Aanvraag website / offertetool"&&(x.createdAt||"")>=addDays(-2)&&((tn&&String(x.tel||"").replace(/\D/g,"").slice(-9)===tn)||(ml&&String(x.email||"").toLowerCase()===ml))))continue}
       const dienstT=g(r,"dienst","reiniging","soort");const telN=/^\d{9}$/.test(tel.replace(/\s/g,""))?"0"+tel.replace(/\s/g,""):tel;rows.push({id,bedrijf:bedrijf||naam,contact:naam,email:mail,tel:telN,plaats:g(r,"plaats","woonplaats"),branche:bedrijf?"":"Particulier",dienst:guessDienst(dienstT),bron:"Aanvraag website / offertetool",status:"Nieuw",actie:today(),actieType:"Bellen binnen 4 uur",notitie:[dienstT,g(r,"bericht","omschrijving")].filter(Boolean).join(" · "),createdAt:now,updatedAt:now,wie:"Automatisch",log:[{d:now,t:"Websiteaanvraag binnengekomen",n:dienstT,w:"Automatisch"}],pogingen:0});newLeads++}
   }catch(e){}}
   const mf=await readText(MB);
   if(mf){try{const data=JSON.parse(await mf.text());const list=Array.isArray(data)?data:(data.offertes||[]);
-    for(const o of list){const nr=String(o.nummer||"").trim();if(!nr)continue;const st=String(o.status||"").toLowerCase();const r=rows.find(x=>(x.offerteNr||"").trim()===nr);
+    for(const o of list){const nr=String(o.nummer||"").trim();if(!nr)continue;const st=String(o.status||"").toLowerCase();let r=rows.find(x=>(x.offerteNr||"").trim()===nr);
+      if(!r&&["open","late","accepted"].includes(st)){const em=String(o.email||"").toLowerCase(),bn=normB(o.bedrijf);r=rows.find(x=>!(x.offerteNr||"").trim()&&KOPPEL.includes(x.status)&&((em&&String(x.email||"").toLowerCase().includes(em))||(bn&&normB(x.bedrijf)===bn)));
+        if(r){Object.assign(r,{offerteNr:nr,status:"Offerte verstuurd",offerteDatum:o.datum||today(),pogingen:0},offerteNext({offerteDatum:o.datum||today()},0));logPush(r,"Offerte gekoppeld uit Moneybird: "+nr,o.kenmerk||"");if(st==="open")continue}}
       if(r){if(o.bedrag&&!r.bedrag)r.bedrag=String(o.bedrag);
         if(st==="accepted"&&["Offerte maken","Offerte verstuurd","Gemaild","Gebeld","Afspraak opname","Later opnieuw","Nieuw"].includes(r.status)){Object.assign(r,{status:"Akkoord",actie:today(),actieType:"Inplannen in Shiftbase",pogingen:0});logPush(r,"Akkoord (getekend in Moneybird)");mbAk++}
         else if(st==="rejected"&&r.status==="Offerte verstuurd"){Object.assign(r,{status:"Geen interesse",actie:today(),actieType:"Nabellen: reden afwijzing vragen",reden:r.reden||"Afgewezen in Moneybird"});logPush(r,"Afgewezen in Moneybird");mbAf++}
@@ -746,7 +919,7 @@ async function runImports(){
         log:[{d:now,t:"Verlopen offerte uit Moneybird: "+nr,n,w:"Automatisch"}],pogingen:0,actie:addWd(Math.floor(i/2),today()),actieType:"Nabellen: verlopen offerte, nog actueel?"});mbNew++});
   }catch(e){}}
   /* ---------- fase 5: reacties op mail (Power Automate zet elke mail op info@ in Reacties.xlsx) ---------- */
-  const rf=await readText(REAC);
+  const rf=await readText(REAC);INBOX=[];
   if(rf){try{const wb=XLSX.read(await rf.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase());
     const g=(r,n)=>{const i=h.indexOf(n);return i>=0?String(r[i]??"").trim():""};
     const VRIJ=/^(gmail|googlemail|hotmail|outlook|live|msn|icloud|me|yahoo|ziggo|kpnmail|kpnplanet|planet|home|hetnet|xs4all|casema|chello|upcmail|telfort|tele2|online|zeelandnet|quicknet|caiway|solcon|gmx|proton|protonmail|aol|12move)\./;
@@ -754,13 +927,13 @@ async function runImports(){
     const grens=addDays(-14);
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;
       const dat=g(r,"datum"),van=adr(g(r,"van"))[0]||"",ond=g(r,"onderwerp"),txt=g(r,"tekst");
-      const id="r"+hash([dat,van,ond].join("|"));if(seen.has(id))continue;seen.add(id);
-      if(!van||/basiq|heessels/.test(van)||(dat&&dat.slice(0,10)<grens))continue;
+      const id="r"+hash([dat,van,ond].join("|"));if(seen.has(id))continue;
+      if(!van||/basiq|heessels/.test(van)||(dat&&dat.slice(0,10)<grens)){seen.add(id);continue}
       const dom=van.split("@")[1];
       let hit=rows.filter(x=>adr(x.email).includes(van));
       if(!hit.length&&!VRIJ.test(dom))hit=rows.filter(x=>adr(x.email).some(e=>e.split("@")[1]===dom));
-      if(!hit.length)continue;
-      const k=hit.sort((x,y)=>(y.updatedAt||"").localeCompare(x.updatedAt||""))[0];
+      if(!hit.length){if(!RUIS(van,ond)&&dat.slice(0,10)>=addDays(-7))INBOX.push({id,dat,van,ond,txt});continue}
+      seen.add(id);const k=hit.sort((x,y)=>(y.updatedAt||"").localeCompare(x.updatedAt||""))[0];
       Object.assign(k,{actie:today(),actieType:"Reactie op mail: lezen en reageren"});
       logPush(k,"Mail ontvangen van "+van+(ond?": "+ond:""),txt.slice(0,300));reNew++}
   }catch(e){}}

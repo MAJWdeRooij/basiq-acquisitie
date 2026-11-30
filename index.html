@@ -474,6 +474,8 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
 .coff textarea{min-height:120px;font-size:15px}
 .oreg{margin:10px 0}.oreg table{font-size:14px}.oreg td{padding:6px 8px}.oreg tfoot td{border-top:2px solid var(--db)}
 .hint2{font-size:12px;opacity:.65}
+.cadr{margin-bottom:20px;padding:14px 18px}.cag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}.cag .w2{grid-column:span 2}
+@media(max-width:900px){.cag{grid-template-columns:1fr 1fr}.cag .w2{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -537,6 +539,8 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
           <div class="f"><label for="functie">Functie</label><input id="functie" placeholder="Bijv. facilitair manager"></div>
           <div class="f"><label for="email">E-mail</label><input id="email" type="email" inputmode="email"></div>
           <div class="f"><label for="tel">Telefoon</label><input id="tel" type="tel" inputmode="tel"></div>
+          <div class="f"><label for="adres">Adres (straat en huisnummer)</label><input id="adres" autocomplete="street-address"></div>
+          <div class="f"><label for="postcode">Postcode</label><input id="postcode" autocomplete="postal-code" placeholder="1234 AB"></div>
           <div class="f"><label for="plaats">Plaats</label><input id="plaats"></div>
           <div class="f"><label for="branche">Branche</label><select id="branche"></select></div>
           <div class="f w"><label for="dienst">Welke reiniging past bij dit bedrijf? <i>*</i></label><select id="dienst"></select></div>
@@ -596,6 +600,14 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
       <div class="f"><label for="cKlant">Klant</label><input id="cKlant" list="cKlanten" placeholder="Zoek klant uit de lijst of typ een naam" autocomplete="off"><datalist id="cKlanten"></datalist></div>
       <div class="btns"><button class="btn ghost sm" id="cNieuw" type="button">Nieuwe calculatie</button><span class="msg" id="cInfo"></span></div>
     </div>
+    <div class="card cadr"><div class="cag">
+      <div class="f"><label for="kContact">Contactpersoon</label><input id="kContact" data-kk="contact" autocomplete="off"></div>
+      <div class="f"><label for="kMail">E-mail</label><input id="kMail" data-kk="email" type="email" inputmode="email" autocomplete="off"></div>
+      <div class="f"><label for="kTel">Telefoon</label><input id="kTel" data-kk="tel" type="tel" inputmode="tel" autocomplete="off"></div>
+      <div class="f w2"><label for="kAdres">Adres opname (straat en huisnummer)</label><input id="kAdres" data-kk="adres" autocomplete="off"></div>
+      <div class="f"><label for="kPc">Postcode</label><input id="kPc" data-kk="postcode" autocomplete="off" placeholder="1234 AB"></div>
+      <div class="f"><label for="kPl">Plaats</label><input id="kPl" data-kk="plaats" autocomplete="off"></div>
+    </div><p class="hint2">Deze gegevens gaan mee naar de klant in de lijst en naar het contact in Moneybird.</p></div>
     <div class="calc-grid">
       <div>
         <div class="card cobj">
@@ -859,7 +871,7 @@ $("telForm").addEventListener("submit",async e=>{e.preventDefault();const v=id=>
   rows=[r,...rows];sortRows();await persist();telOpen(false);toast(`${r.bedrijf} staat bij Direct reageren: plan de opname.`)});
 
 /* ---------- formulier ---------- */
-const F=["bedrijf","contact","functie","email","tel","plaats","branche","dienst","bron","status","actie","offerteNr","bedrag","wie","notitie"];
+const F=["bedrijf","contact","functie","email","tel","adres","postcode","plaats","branche","dienst","bron","status","actie","offerteNr","bedrag","wie","notitie"];
 function readForm(){const o={};F.forEach(k=>o[k]=$(k).value.trim());return o}
 function setForm(o){F.forEach(k=>$(k).value=o[k]??"");if(!o.status)$("status").value="Nieuw"}
 function resetForm(){editing=null;setForm({});try{$("wie").value=USER||localStorage.getItem("acq_wie")||""}catch(e){}$("fTitle").textContent="Nieuw bedrijf";$("save").textContent="Opslaan en mail klaarzetten"}
@@ -932,8 +944,8 @@ $("rows").addEventListener("click",async e=>{const b=e.target.closest("button");
   if(b.dataset.a==="edit"){editing=id;setForm(r);$("fTitle").textContent="Bewerk: "+r.bedrijf;$("save").textContent="Wijzigingen opslaan";view("nieuw");scrollTo({top:0,behavior:"smooth"})}
   if(b.dataset.a==="del"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Zeker?";setTimeout(()=>{b.dataset.c="";b.textContent="Verwijder"},3000);return}seen.add("del:"+id);saveSeen();rows=rows.filter(x=>x.id!==id);await persist()}
 });
-const HEAD=["Bedrijf","Contactpersoon","Functie","E-mail","Telefoon","Plaats","Branche","Reiniging","Hoe binnengekomen","Status","Volgende actie","Actie","Offertenummer","Offertedatum","Offertebedrag","Uitvoerdatum","Ingevuld door","Notitie","Reden","Contactgeschiedenis","Aangemaakt","Bijgewerkt","ID","Log"];
-const line=r=>[r.bedrijf,r.contact,r.functie,r.email,r.tel,r.plaats,r.branche,tplById(r.dienst).n,r.bron,r.status,r.actie,r.actieType,r.offerteNr,r.offerteDatum,r.bedrag,r.uitvoer,r.wie,r.notitie,r.reden,(r.log||[]).map(l=>l.d.slice(0,10)+" "+l.t+(l.n?" ("+l.n+")":"")).join(" | "),(r.createdAt||"").slice(0,16).replace("T"," "),(r.updatedAt||"").slice(0,16).replace("T"," "),r.id,JSON.stringify({log:r.log||[],pogingen:r.pogingen||0})].map(v=>v??"");
+const HEAD=["Bedrijf","Contactpersoon","Functie","E-mail","Telefoon","Adres","Postcode","Plaats","Branche","Reiniging","Hoe binnengekomen","Status","Volgende actie","Actie","Offertenummer","Offertedatum","Offertebedrag","Uitvoerdatum","Ingevuld door","Notitie","Reden","Contactgeschiedenis","Aangemaakt","Bijgewerkt","ID","Log"];
+const line=r=>[r.bedrijf,r.contact,r.functie,r.email,r.tel,r.adres,r.postcode,r.plaats,r.branche,tplById(r.dienst).n,r.bron,r.status,r.actie,r.actieType,r.offerteNr,r.offerteDatum,r.bedrag,r.uitvoer,r.wie,r.notitie,r.reden,(r.log||[]).map(l=>l.d.slice(0,10)+" "+l.t+(l.n?" ("+l.n+")":"")).join(" | "),(r.createdAt||"").slice(0,16).replace("T"," "),(r.updatedAt||"").slice(0,16).replace("T"," "),r.id,JSON.stringify({log:r.log||[],pogingen:r.pogingen||0})].map(v=>v??"");
 $("cpTab").addEventListener("click",()=>copy([HEAD.slice(0,20),...rows.map(r=>line(r).slice(0,20))].map(a=>a.map(v=>String(v).replace(/[\t\n]/g," ")).join("\t")).join("\n"),$("lMsg")));
 const dlBlob=(blob,name)=>{const u=URL.createObjectURL(blob);const l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 $("exp").addEventListener("click",()=>{try{dlBlob(new Blob([toXlsx()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"Acquisitielijst-"+today()+".xlsx")}catch(e){$("lMsg").textContent="Download lukte niet."}});
@@ -970,7 +982,7 @@ const saveSeen=()=>{try{localStorage.setItem("acq_seen",JSON.stringify([...seen]
 let dir=null,writing=Promise.resolve();
 function sortRows(){rows.sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""))}
 function toXlsx(){
-  const ws=XLSX.utils.aoa_to_sheet([HEAD,...rows.map(line)]);ws["!cols"]=[28,22,18,26,14,14,18,30,20,16,13,30,14,13,12,13,12,40,30,60,16,16,12,10].map(w=>({wch:w}));ws["!autofilter"]={ref:"A1:X1"};
+  const ws=XLSX.utils.aoa_to_sheet([HEAD,...rows.map(line)]);ws["!cols"]=[28,22,18,26,14,26,10,14,18,30,20,16,13,30,14,13,12,13,12,40,30,60,16,16,12,10].map(w=>({wch:w}));ws["!autofilter"]={ref:"A1:Z1"};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Acquisitie");XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["Geimporteerd (niet wijzigen)"],...[...seen].map(x=>[x])]),"_import");return XLSX.write(wb,{bookType:"xlsx",type:"array"});
 }
 function fromXlsx(buf){
@@ -979,7 +991,7 @@ function fromXlsx(buf){
   const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});const h=a[0]||[];
   return a.slice(1).filter(r=>r.some(v=>v!=="")).map(r=>{const g=n=>{const i=h.indexOf(n);return i<0?"":String(r[i]??"")};const t=T.find(x=>x.n===g("Reiniging"));let ex={};try{ex=JSON.parse(g("Log")||"{}")}catch(e){}
     const c=g("Aangemaakt"),u=g("Bijgewerkt");
-    return{bedrijf:g("Bedrijf"),contact:g("Contactpersoon"),functie:g("Functie"),email:g("E-mail"),tel:g("Telefoon"),plaats:g("Plaats"),branche:g("Branche"),dienst:t?t.id:"algemeen",bron:g("Hoe binnengekomen")||g("Hoe gevonden"),status:g("Status")||"Nieuw",actie:g("Volgende actie"),actieType:g("Actie"),offerteNr:g("Offertenummer"),offerteDatum:g("Offertedatum"),bedrag:g("Offertebedrag"),uitvoer:g("Uitvoerdatum"),wie:g("Ingevuld door"),notitie:g("Notitie"),reden:g("Reden"),createdAt:c?c.replace(" ","T"):"",updatedAt:u?u.replace(" ","T"):"",id:g("ID")||("x"+Math.random().toString(36).slice(2,9)),log:ex.log||[],pogingen:ex.pogingen||0}});
+    return{bedrijf:g("Bedrijf"),contact:g("Contactpersoon"),functie:g("Functie"),email:g("E-mail"),tel:g("Telefoon"),adres:g("Adres"),postcode:g("Postcode"),plaats:g("Plaats"),branche:g("Branche"),dienst:t?t.id:"algemeen",bron:g("Hoe binnengekomen")||g("Hoe gevonden"),status:g("Status")||"Nieuw",actie:g("Volgende actie"),actieType:g("Actie"),offerteNr:g("Offertenummer"),offerteDatum:g("Offertedatum"),bedrag:g("Offertebedrag"),uitvoer:g("Uitvoerdatum"),wie:g("Ingevuld door"),notitie:g("Notitie"),reden:g("Reden"),createdAt:c?c.replace(" ","T"):"",updatedAt:u?u.replace(" ","T"):"",id:g("ID")||("x"+Math.random().toString(36).slice(2,9)),log:ex.log||[],pogingen:ex.pogingen||0}});
 }
 function planJson(){const t=today(),wk=addDays(7);return JSON.stringify({gemaakt:new Date().toISOString(),voor:"Bobby van Haaren",items:rows.filter(r=>r.actie&&r.status!=="Geen interesse"||r.actie&&r.actie<=wk).sort((a,b)=>a.actie.localeCompare(b.actie)).map(r=>({wanneer:r.actie,teLaat:r.actie<t,vandaag:r.actie===t,actie:r.actieType||"",bedrijf:r.bedrijf,contact:r.contact,telefoon:r.tel||"",email:r.email||"",reiniging:tplById(r.dienst).n,status:r.status,offerte:r.offerteNr||""}))},null,1)}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(rows))}catch(e){}}
@@ -1231,7 +1243,8 @@ function normBerekening(){
   $("cNormMsg").textContent=Object.keys(add).length?("Berekend uit normen. "+(msg.length?"Let op: "+msg.join("; ")+".":"Controleer de uren.")):(msg.length?"Niets berekend: "+msg.join("; ")+". Vul de uren zelf in of vul de normen in het prijsbestand.":"");
   renderCalc();
 }
-function kiesKlant(naam){cMsgTxt="";if(CALC&&CALC.klant===naam&&$("cKlant").value===naam)return;const k=rows.find(r=>r.bedrijf===naam);const leeg=!CALC||(!CALC.regels.length&&!CALC.objecten.some(x=>x.m2||x.oms));if(leeg){CALC=nieuweCalc(k||null);if(!k)CALC.klant=naam}else{readObjs();CALC.klant=naam;CALC.klantId=k?k.id:""}$("cKlant").value=naam;$("cInfo").textContent=k?`${k.contact||""} · ${k.plaats||""} · ${k.status}`:"Nieuwe klant (nog niet in de lijst)";renderCalc()}
+function vulKlantVelden(){const k=rows.find(r=>r.id===CALC.klantId)||{};const d=CALC.klantData=Object.assign({contact:k.contact||"",email:k.email||"",tel:k.tel||"",adres:k.adres||"",postcode:k.postcode||"",plaats:k.plaats||""},CALC.klantData||{});document.querySelectorAll("[data-kk]").forEach(i=>i.value=d[i.dataset.kk]||"")}
+function kiesKlant(naam){cMsgTxt="";if(CALC&&CALC.klant===naam&&$("cKlant").value===naam)return;const k=rows.find(r=>r.bedrijf===naam);const leeg=!CALC||(!CALC.regels.length&&!CALC.objecten.some(x=>x.m2||x.oms));if(leeg){CALC=nieuweCalc(k||null);if(!k)CALC.klant=naam}else{readObjs();CALC.klant=naam;CALC.klantId=k?k.id:""}$("cKlant").value=naam;$("cInfo").textContent=k?k.status:"Nieuwe klant (nog niet in de lijst)";CALC.klantData=null;vulKlantVelden();renderCalc()}
 async function openCalc(r){view("calc");try{await laadPrijzen()}catch(e){$("cInfo").textContent=e.message}if(r)kiesKlant(r.bedrijf);else renderCalc()}
 async function bewaarCalc(){
   readObjs();const t=totalen(CALC);if(!CALC.klant){cmsg("Kies eerst een klant.");return}
@@ -1246,6 +1259,7 @@ async function bewaarCalc(){
     let k=rows.find(r=>r.id===CALC.klantId)||rows.find(r=>r.bedrijf===CALC.klant);
     if(!k){const now=new Date().toISOString();k={id:"k"+Date.now().toString(36),bedrijf:CALC.klant,contact:"",email:"",tel:"",plaats:"",branche:"",dienst:CALC.objecten[0].dienst,bron:"Anders",status:"Nieuw",createdAt:now,updatedAt:now,log:[],pogingen:0};rows.unshift(k)}
     CALC.klantId=k.id;k.bedrag=String(CALC.totaal.excl).replace(".",",");
+    if(CALC.klantData){let ch=false;for(const[x,v]of Object.entries(CALC.klantData)){if(v&&v!==k[x]){k[x]=v;ch=true}}if(ch)k.updatedAt=new Date().toISOString()}
     if(["Nieuw","Gemaild","Gebeld","Later opnieuw","Afspraak opname"].includes(k.status))Object.assign(k,{status:"Offerte maken",actie:today(),actieType:"Offerte maken in Moneybird"});
     logPush(k,"Calculatie opgeslagen: "+eur2(CALC.totaal.excl)+" excl. btw ("+CALC.totaal.pct+"% marge)",map+" › "+CALC.bestand+".xlsx");k.log[k.log.length-1].w=me();
     await persist();cmsg(`Opgeslagen in Calculatie 2026 › ${map} › ${CALC.bestand}.xlsx.${ovzOk?"":" Overzicht calculaties niet bijgewerkt (staat het open in Excel?)."} Klant staat op Offerte maken.`);
@@ -1260,7 +1274,7 @@ function klantweergave(){readObjs();const t=totalen(CALC),b=t.band/100,lo=Math.f
 }
 function calcXlsx(){dlBlob(calcXlsxBlob(),(CALC.bestand||"Calculatie "+veilig(CALC.klant)+" "+CALC.datum)+".xlsx")}
 $("cKlant").addEventListener("change",e=>kiesKlant(e.target.value.trim()));
-$("cNieuw").addEventListener("click",()=>{CALC=nieuweCalc(null);$("cKlant").value="";$("cInfo").textContent="";$("cNormMsg").textContent="";renderCalc()});
+$("cNieuw").addEventListener("click",()=>{CALC=nieuweCalc(null);document.querySelectorAll("[data-kk]").forEach(i=>i.value="");$("cKlant").value="";$("cInfo").textContent="";$("cNormMsg").textContent="";renderCalc()});
 $("cObjAdd").addEventListener("click",()=>{readObjs();CALC.objecten.push({dienst:CALC.objecten[0].dienst,werk:"",m2:"",vuil:"normaal",oms:""});renderCalc()});
 $("cNorm").addEventListener("click",normBerekening);
 $("cObjs").addEventListener("change",e=>{if(e.target.dataset.k==="dienst"){readObjs();CALC.objecten[+e.target.closest(".obj").dataset.i].werk="";renderCalc()}else{readObjs();renderOfferte()}});
@@ -1310,7 +1324,7 @@ async function schrijfOvz(c,t){const l=await laadOvz(true);const rij={"Datum":c.
   const i=l.findIndex(x=>x.ID===c.id);if(i>=0)l[i]=rij;else l.unshift(rij);l.sort((a,b)=>String(b.Datum).localeCompare(String(a.Datum)));
   const ws=XLSX.utils.json_to_sheet(l,{header:OVZH});ws["!cols"]=[12,28,32,8,14,12,9,22,18,28,44,12].map(w=>({wch:w}));ws["!autofilter"]={ref:"A1:L1"};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Calculaties");
   await GF.write(OVZF,new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})]));OVZ=l;OVZT=Date.now()}
-async function openBestaand(id){const l=await laadOvz();const r=l.find(x=>x.ID===id);if(!r)return;try{await laadPrijzen();const b=await GF.read(`${CALCMAP}/${r.Klantmap}/${String(r.Bestand).replace(/\.xlsx$/,"")} (app-gegevens).json`);if(!b)throw new Error("Gegevensbestand niet gevonden");CALC=JSON.parse(new TextDecoder().decode(b));cMsgTxt="Geopend: "+r.Bestand;view("calc");$("cKlant").value=CALC.klant;renderCalc();mbStatus()}catch(e){toast("Openen lukte niet: "+(e.message||e))}}
+async function openBestaand(id){const l=await laadOvz();const r=l.find(x=>x.ID===id);if(!r)return;try{await laadPrijzen();const b=await GF.read(`${CALCMAP}/${r.Klantmap}/${String(r.Bestand).replace(/\.xlsx$/,"")} (app-gegevens).json`);if(!b)throw new Error("Gegevensbestand niet gevonden");CALC=JSON.parse(new TextDecoder().decode(b));cMsgTxt="Geopend: "+r.Bestand;view("calc");$("cKlant").value=CALC.klant;vulKlantVelden();renderCalc();mbStatus()}catch(e){toast("Openen lukte niet: "+(e.message||e))}}
 function kaartKort(r,knoppen){const tel=(r.tel||"").replace(/\s/g,""),adr=[r.bedrijf,r.plaats].filter(Boolean).join(" ");return`<article class="kk"><div class="kkh"><div><b>${esc(r.bedrijf)}</b><small>${esc([r.contact,r.plaats].filter(Boolean).join(" · "))}</small></div>${eur(r.bedrag)?`<span class="amt">${fmtE(eur(r.bedrag))}</span>`:""}</div>
   <div class="tags"><span class="pill act">${esc(r.actieType||r.status)}</span><span class="pill${r.actie&&r.actie<today()?" red":""}">${esc(fmtD(r.actie))}</span><span class="pill soft">${esc(tplById(r.dienst).n)}</span>${r.offerteNr?`<span class="pill soft">${esc(r.offerteNr)}</span>`:""}</div>
   <div class="btns">${knoppen}${tel?`<a class="btn sm ghost" href="tel:${esc(tel)}">Bel</a>`:""}${r.plaats?`<a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adr)}">Route</a>`:""}</div></article>`}
@@ -1329,7 +1343,7 @@ async function renderOffertes(){const t=today();const maak=rows.filter(r=>r.stat
 const OTXTF=CALCMAP+"/Offerteteksten 2026.xlsx",WACHTRIJ=CALCMAP+"/Wachtrij Moneybird";let OTXT=null;
 async function laadTeksten(){if(OTXT)return OTXT;OTXT={};try{const b=await GF.read(OTXTF);if(b)XLSX.utils.sheet_to_json(XLSX.read(b,{type:"array"}).Sheets["Offerteteksten"]||{},{defval:""}).forEach(r=>{if(r.Dienst)OTXT[r.Dienst]={w:String(r.Werkzaamheden||""),u:String(r.Uitsluitingen||"")}})}catch(e){}return OTXT}
 function vulIn(t,k){const tt=totalen(CALC),ins=PR.ins;return String(t||"").replaceAll("[Bedrijf]",CALC.klant||"").replaceAll("[Plaats]",(k&&k.plaats)||"").replaceAll("[Contact]",(k&&k.contact)||"").replaceAll("[Datum opname]",fmtD(CALC.datum)).replaceAll("[Aanbetaling%]",(ins["Aanbetaling %"]||0)+"%").replaceAll("[Aanbetaling]",eur2(tt.aanbet)).replace(/ in \./g,".")}
-function maakTekst(){const k=rows.find(r=>r.id===CALC.klantId);const naam=(k&&k.contact&&!/^(heer|mevrouw|dhr|mevr)/i.test(k.contact))?k.contact.trim():"";
+function maakTekst(){const k=Object.assign({},rows.find(r=>r.id===CALC.klantId)||{},CALC.klantData||{});const naam=(k&&k.contact&&!/^(heer|mevrouw|dhr|mevr)/i.test(k.contact))?k.contact.trim():"";
   const T0=d=>OTXT[d]||{w:"",u:""},lijn=t=>String(t||"").split(/\n+/).map(x=>x.trim().replace(/^[-•]\s*/,"")).filter(Boolean);
   const obj=CALC.objecten.filter(o=>o.m2||o.oms),dn=[...new Set(CALC.objecten.map(o=>o.dienst))];
   const werk=[...obj.map(o=>`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?", circa "+o.m2+" m²":""}${o.oms?": "+o.oms:""}.`),...dn.flatMap(d=>lijn(T0(d).w))];
@@ -1355,7 +1369,7 @@ async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("o
   if(CALC.moneybird&&!confirm("Er is al een concept aangevraagd voor deze calculatie. Nog een concept maken?"))return;
   $("oMsg").textContent="Calculatie opslaan…";await bewaarCalc();if(!CALC.bestand){$("oMsg").textContent="Opslaan lukte niet, probeer opnieuw.";return}
   const k=rows.find(r=>r.id===CALC.klantId)||{};const naam=`${CALC.datum} ${veilig(CALC.klant)} ${CALC.id.slice(-4)}.json`;
-  const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",plaats:k.plaats||"",particulier:k.branche==="Particulier"},
+  const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",adres:k.adres||"",postcode:k.postcode||"",plaats:k.plaats||"",particulier:k.branche==="Particulier"},
     referentie:`${dienstenTxt(CALC)} – ${CALC.klant}`,pre_text:o.pre,post_text:o.post,btw:num(PR.ins["Btw %"]??21),regels:offerteRegels(),fotos:CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)),
     calculatie:`${CALCMAP}/${CALC.map}/${CALC.bestand}.xlsx`,calculatieData:`${CALCMAP}/${CALC.map}/${CALC.bestand} (app-gegevens).json`,klantId:CALC.klantId,status:"wachtrij"};
   try{await GF.write(`${WACHTRIJ}/${naam}`,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}));
@@ -1370,6 +1384,7 @@ $("oPre").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offert
 $("oPost").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offerte.post=e.target.value;CALC.offerte.handmatig=true});
 $("oOpnieuw").addEventListener("click",async()=>{await laadTeksten();readObjs();const m=(CALC.offerte||{}).modus;CALC.offerte={modus:m||"werk"};maakTekst();renderOfferte()});
 $("oMb").addEventListener("click",conceptMoneybird);
+document.querySelector(".cadr").addEventListener("input",e=>{const k=e.target.dataset.kk;if(!k||!CALC)return;CALC.klantData=CALC.klantData||{};CALC.klantData[k]=e.target.value.trim();if(k==="contact"||k==="plaats")renderOfferte()});
 
 rows=loadLocal();sortRows();showMail();render();
 document.querySelectorAll(".wp button").forEach(b=>b.addEventListener("click",()=>werkplek(b.dataset.w)));

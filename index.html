@@ -468,6 +468,12 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
 .tab[hidden]{display:none!important}
 @media(max-width:700px){.rg{grid-template-columns:minmax(0,1fr) auto}.ro{grid-column:1;grid-row:1}.rt{grid-column:2;grid-row:1;min-width:92px}.rq{grid-column:1;grid-row:2}.rx{grid-column:2;grid-row:2;justify-self:end}
  .top .bar{gap:8px 12px}.wp button{min-height:32px;padding:5px 10px}}
+.seg{display:inline-flex;border:1.5px solid var(--line2);border-radius:var(--rs);overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);font:600 14px "Acumin";padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bb);color:var(--db)}
+.coff textarea{min-height:120px;font-size:15px}
+.oreg{margin:10px 0}.oreg table{font-size:14px}.oreg td{padding:6px 8px}.oreg tfoot td{border-top:2px solid var(--db)}
+.hint2{font-size:12px;opacity:.65}
 </style>
 </head>
 <body>
@@ -606,6 +612,17 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
           <div id="cRegels"></div>
           <div class="cadd"><input id="cZoek" list="cItems" placeholder="+ Regel toevoegen: zoek machine of product" autocomplete="off"><datalist id="cItems"></datalist></div>
         </div>
+        <div class="card coff">
+          <h2>4. Offerte</h2>
+          <p class="sub">Tekst en regels voor Moneybird. Pas gerust aan: dit is wat de klant leest.</p>
+          <div class="f"><label>Regels in de offerte</label><div class="seg" id="oModus"><button type="button" data-m="werk" aria-pressed="true">Per werkzaamheid</button><button type="button" data-m="calc" aria-pressed="false">Zoals calculatie</button></div></div>
+          <div class="f"><label for="oPre">Tekst boven de regels</label><textarea id="oPre" rows="7"></textarea></div>
+          <div id="oRegels" class="oreg"></div>
+          <div class="f"><label for="oPost">Tekst onder de regels</label><textarea id="oPost" rows="6"></textarea></div>
+          <div class="btns"><button class="btn ghost sm" id="oOpnieuw" type="button">Tekst opnieuw maken</button><span class="hint2">De tekst past zich aan de calculatie aan, tot je hem zelf wijzigt.</span><button class="btn alt" id="oMb" type="button">Concept maken in Moneybird</button></div>
+          <p class="msg" id="oMsg"></p>
+        </div>
+
       </div>
       <aside class="card ctot" id="cTot"></aside>
     </div>
@@ -1145,7 +1162,7 @@ async function laadPrijzen(force){
   const items=js("Prijzen").filter(r=>r.Code).map(r=>({code:String(r.Code),cat:r.Categorie,oms:r.Omschrijving,eenh:r.Eenheid||"uur",prijs:num(r.Verkoopprijs),kost:r.Kostprijs===""?null:num(r.Kostprijs)}));
   const normen=js("Normen").filter(r=>r.Dienst&&r.Werkzaamheid).map(r=>({dienst:r.Dienst,werk:r.Werkzaamheid,licht:num(r["m² per manuur licht"]),normaal:num(r["m² per manuur normaal"]),zwaar:num(r["m² per manuur zwaar"]),pers:num(r.Personen)||2,mach:String(r["Machines (codes)"]||"").split(/[;,\s]+/).filter(Boolean),prod:String(r["Product (code)"]||"").trim(),verbr:num(r["Verbruik per m²"])}));
   const ins={};js("Instellingen").forEach(r=>{if(r.Instelling)ins[r.Instelling]=r.Waarde===""?null:num(r.Waarde)});
-  PR={items,normen,ins};return PR;
+  PR={items,normen,ins};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
 }
 const itemBy=c=>PR.items.find(i=>i.code===c);
 const regelQty=r=>r.eenh==="uur"?num(r.pers)*num(r.dagen)*num(r.uren):r.eenh==="dag"?num(r.pers)*num(r.dagen):num(r.pers);
@@ -1177,9 +1194,10 @@ function renderCalc(){
   $("cRegels").innerHTML=CALC.regels.length?cats.map(cat=>{const rs=CALC.regels.map((r,i)=>[r,i]).filter(([r])=>r.cat===cat);if(!rs.length)return"";return`<h3 class="ch">${cat}</h3>${rs.map(([r,i])=>{const q=regelQty(r);return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b><small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
       <div class="rq">${r.eenh==="uur"?`<label>Pers.<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label><label>Uur/dag<input data-q="uren" inputmode="decimal" value="${esc(r.uren)}"></label>`:r.eenh==="dag"?`<label>Aantal<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label>`:`<label>${esc(r.eenh)}<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label>`}</div>
       <div class="rt"><b>${eur2(q*num(r.prijs))}</b><small>${r.eenh==="uur"?q+" uur":""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`}).join("")}`}).join(""):`<p class="empty">Nog geen regels. Kies <b>Bereken uit normen</b> of voeg hieronder een regel toe. Tip: begin met "P01 · Specialistisch reiniger".</p>`;
-  renderTot();laadThumbs();
+  renderTot();laadThumbs();renderOfferte();
 }
 function renderTot(){
+  if($("oRegels"))setTimeout(renderOfferte,0);
   const t=totalen(CALC),ins=PR.ins,pctTxt=Math.round(t.pct*100)+"%";
   $("cTot").innerHTML=`<h2>3. Prijs</h2>
    <div class="tl"><span>Totaal calculatie</span><b>${eur2(t.v-t.rk)}</b></div>
@@ -1245,7 +1263,7 @@ $("cKlant").addEventListener("change",e=>kiesKlant(e.target.value.trim()));
 $("cNieuw").addEventListener("click",()=>{CALC=nieuweCalc(null);$("cKlant").value="";$("cInfo").textContent="";$("cNormMsg").textContent="";renderCalc()});
 $("cObjAdd").addEventListener("click",()=>{readObjs();CALC.objecten.push({dienst:CALC.objecten[0].dienst,werk:"",m2:"",vuil:"normaal",oms:""});renderCalc()});
 $("cNorm").addEventListener("click",normBerekening);
-$("cObjs").addEventListener("change",e=>{if(e.target.dataset.k==="dienst"){readObjs();CALC.objecten[+e.target.closest(".obj").dataset.i].werk="";renderCalc()}else readObjs()});
+$("cObjs").addEventListener("change",e=>{if(e.target.dataset.k==="dienst"){readObjs();CALC.objecten[+e.target.closest(".obj").dataset.i].werk="";renderCalc()}else{readObjs();renderOfferte()}});
 $("cObjs").addEventListener("change",e=>{const f=e.target.closest("[data-foto]");if(f&&f.files.length){fotosToevoegen(+f.dataset.foto,[...f.files]);f.value=""}});
 $("cObjs").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const[i,j]=x.dataset.fx.split(":").map(Number);readObjs();CALC.objecten[i].fotos.splice(j,1);renderCalc();return}const d=e.target.closest("[data-del]");if(d){readObjs();CALC.objecten.splice(+d.dataset.del,1);renderCalc()}});
 $("cRegels").addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}</small>`;renderTot()});
@@ -1292,7 +1310,7 @@ async function schrijfOvz(c,t){const l=await laadOvz(true);const rij={"Datum":c.
   const i=l.findIndex(x=>x.ID===c.id);if(i>=0)l[i]=rij;else l.unshift(rij);l.sort((a,b)=>String(b.Datum).localeCompare(String(a.Datum)));
   const ws=XLSX.utils.json_to_sheet(l,{header:OVZH});ws["!cols"]=[12,28,32,8,14,12,9,22,18,28,44,12].map(w=>({wch:w}));ws["!autofilter"]={ref:"A1:L1"};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Calculaties");
   await GF.write(OVZF,new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})]));OVZ=l;OVZT=Date.now()}
-async function openBestaand(id){const l=await laadOvz();const r=l.find(x=>x.ID===id);if(!r)return;try{await laadPrijzen();const b=await GF.read(`${CALCMAP}/${r.Klantmap}/${String(r.Bestand).replace(/\.xlsx$/,"")} (app-gegevens).json`);if(!b)throw new Error("Gegevensbestand niet gevonden");CALC=JSON.parse(new TextDecoder().decode(b));cMsgTxt="Geopend: "+r.Bestand;view("calc");$("cKlant").value=CALC.klant;renderCalc()}catch(e){toast("Openen lukte niet: "+(e.message||e))}}
+async function openBestaand(id){const l=await laadOvz();const r=l.find(x=>x.ID===id);if(!r)return;try{await laadPrijzen();const b=await GF.read(`${CALCMAP}/${r.Klantmap}/${String(r.Bestand).replace(/\.xlsx$/,"")} (app-gegevens).json`);if(!b)throw new Error("Gegevensbestand niet gevonden");CALC=JSON.parse(new TextDecoder().decode(b));cMsgTxt="Geopend: "+r.Bestand;view("calc");$("cKlant").value=CALC.klant;renderCalc();mbStatus()}catch(e){toast("Openen lukte niet: "+(e.message||e))}}
 function kaartKort(r,knoppen){const tel=(r.tel||"").replace(/\s/g,""),adr=[r.bedrijf,r.plaats].filter(Boolean).join(" ");return`<article class="kk"><div class="kkh"><div><b>${esc(r.bedrijf)}</b><small>${esc([r.contact,r.plaats].filter(Boolean).join(" · "))}</small></div>${eur(r.bedrag)?`<span class="amt">${fmtE(eur(r.bedrag))}</span>`:""}</div>
   <div class="tags"><span class="pill act">${esc(r.actieType||r.status)}</span><span class="pill${r.actie&&r.actie<today()?" red":""}">${esc(fmtD(r.actie))}</span><span class="pill soft">${esc(tplById(r.dienst).n)}</span>${r.offerteNr?`<span class="pill soft">${esc(r.offerteNr)}</span>`:""}</div>
   <div class="btns">${knoppen}${tel?`<a class="btn sm ghost" href="tel:${esc(tel)}">Bel</a>`:""}${r.plaats?`<a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adr)}">Route</a>`:""}</div></article>`}
@@ -1307,6 +1325,51 @@ async function renderOffertes(){const t=today();const maak=rows.filter(r=>r.stat
   $("offertes").innerHTML=html(OVZ||[]);if(GF){const l=await laadOvz();if(!$("v-offertes").hidden)$("offertes").innerHTML=html(l)}}
 ["opnames","offertes"].forEach(id=>$(id).addEventListener("click",e=>{const a=e.target.closest("[data-opn]");if(a){const r=rows.find(x=>x.id===a.dataset.opn);if(r)openCalc(r);return}
   const u=e.target.closest("[data-uit]");if(u){const r=rows.find(x=>x.id===u.dataset.uit);if(r)openCard(r);return}const o=e.target.closest("[data-ovz]");if(o)openBestaand(o.dataset.ovz)}));
+/* ---------- fase 3: offerte (tekst, regels, concept in Moneybird) ---------- */
+const OTXTF=CALCMAP+"/Offerteteksten 2026.xlsx",WACHTRIJ=CALCMAP+"/Wachtrij Moneybird";let OTXT=null;
+async function laadTeksten(){if(OTXT)return OTXT;OTXT={};try{const b=await GF.read(OTXTF);if(b)XLSX.utils.sheet_to_json(XLSX.read(b,{type:"array"}).Sheets["Offerteteksten"]||{},{defval:""}).forEach(r=>{if(r.Dienst)OTXT[r.Dienst]={w:String(r.Werkzaamheden||""),u:String(r.Uitsluitingen||"")}})}catch(e){}return OTXT}
+function vulIn(t,k){const tt=totalen(CALC),ins=PR.ins;return String(t||"").replaceAll("[Bedrijf]",CALC.klant||"").replaceAll("[Plaats]",(k&&k.plaats)||"").replaceAll("[Contact]",(k&&k.contact)||"").replaceAll("[Datum opname]",fmtD(CALC.datum)).replaceAll("[Aanbetaling%]",(ins["Aanbetaling %"]||0)+"%").replaceAll("[Aanbetaling]",eur2(tt.aanbet)).replace(/ in \./g,".")}
+function maakTekst(){const k=rows.find(r=>r.id===CALC.klantId);const naam=(k&&k.contact&&!/^(heer|mevrouw|dhr|mevr)/i.test(k.contact))?k.contact.trim():"";
+  const T0=d=>OTXT[d]||{w:"",u:""},lijn=t=>String(t||"").split(/\n+/).map(x=>x.trim().replace(/^[-•]\s*/,"")).filter(Boolean);
+  const obj=CALC.objecten.filter(o=>o.m2||o.oms),dn=[...new Set(CALC.objecten.map(o=>o.dienst))];
+  const werk=[...obj.map(o=>`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?", circa "+o.m2+" m²":""}${o.oms?": "+o.oms:""}.`),...dn.flatMap(d=>lijn(T0(d).w))];
+  const uits=[...new Set(dn.flatMap(d=>lijn(T0(d).u)))];
+  const pre=[naam?`Beste ${naam},`:"Beste heer/mevrouw,","",vulIn(T0("_inleiding").w||"Hierbij ontvangt u van ons de prijsopgave voor onderstaande diensten.",k),"","Werkzaamheden:",...werk.map(x=>"- "+x),...(uits.length?["","Uitsluitingen:",...uits.map(x=>"- "+x)]:[])].join("\n");
+  CALC.offerte=Object.assign(CALC.offerte||{modus:"werk"},{pre,post:vulIn(T0("_slot").w||"We hopen u hiermee voldoende geïnformeerd te hebben.",k)});}
+function offerteRegels(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk",uit=[];const r2=x=>Math.round(x*100)/100;
+  if(m==="calc"){CALC.regels.forEach(r=>{const q=regelQty(r);if(q)uit.push({omschrijving:r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)} uur)`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
+    if(t.rk)uit.push({omschrijving:`Reiskosten (${num(CALC.km)} km)`,aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
+  else{const werkTot=t.aanb-t.rk,obj=CALC.objecten,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
+    obj.forEach((o,i)=>{const deel=i===obj.length-1?rest:r2(werkTot*(tm?num(o.m2)/tm:1/obj.length));rest=r2(rest-deel);uit.push({omschrijving:`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`,aantal:1,prijs:deel})});
+    if(t.rk)uit.push({omschrijving:`Reiskosten (${num(CALC.km)} km)`,aantal:1,prijs:r2(t.rk)})}
+  return uit}
+function renderOfferte(){if(!CALC||!$("oPre"))return;if(OTXT&&(!CALC.offerte||!CALC.offerte.handmatig))maakTekst();const o=CALC.offerte||{modus:"werk",pre:"",post:""};
+  if(document.activeElement!==$("oPre"))$("oPre").value=o.pre||"";if(document.activeElement!==$("oPost"))$("oPost").value=o.post||"";
+  $("oModus").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(o.modus||"werk")));
+  const rg=offerteRegels(),tot=rg.reduce((x,r)=>x+r.aantal*r.prijs,0);
+  $("oRegels").innerHTML=`<table><thead><tr><th>Omschrijving</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Totaal</th></tr></thead><tbody>${rg.map(r=>`<tr><td>${esc(r.omschrijving)}</td><td class="num">${String(r.aantal).replace(".",",")}</td><td class="num">${eur2(r.prijs)}</td><td class="num">${eur2(r.aantal*r.prijs)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3"><b>Totaal excl. btw</b></td><td class="num"><b>${eur2(tot)}</b></td></tr></tfoot></table>`;
+  const mb=CALC.moneybird;$("oMsg").innerHTML=mb?(mb.estimateId?`Concept staat klaar in Moneybird. <a href="https://moneybird.com/243496530102715618/estimates/${esc(mb.estimateId)}" target="_blank" rel="noopener">Open in Moneybird</a>`:`In de wachtrij sinds ${esc(new Date(mb.aangevraagd).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}. Het concept verschijnt binnen een uur in Moneybird.`):"";
+}
+async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("oPre").value;o.post=$("oPost").value;CALC.offerte=o;
+  if(!CALC.regels.length){$("oMsg").textContent="De calculatie is nog leeg.";return}
+  if(CALC.moneybird&&!confirm("Er is al een concept aangevraagd voor deze calculatie. Nog een concept maken?"))return;
+  $("oMsg").textContent="Calculatie opslaan…";await bewaarCalc();if(!CALC.bestand){$("oMsg").textContent="Opslaan lukte niet, probeer opnieuw.";return}
+  const k=rows.find(r=>r.id===CALC.klantId)||{};const naam=`${CALC.datum} ${veilig(CALC.klant)} ${CALC.id.slice(-4)}.json`;
+  const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",plaats:k.plaats||"",particulier:k.branche==="Particulier"},
+    referentie:`${dienstenTxt(CALC)} – ${CALC.klant}`,pre_text:o.pre,post_text:o.post,btw:num(PR.ins["Btw %"]??21),regels:offerteRegels(),fotos:CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)),
+    calculatie:`${CALCMAP}/${CALC.map}/${CALC.bestand}.xlsx`,calculatieData:`${CALCMAP}/${CALC.map}/${CALC.bestand} (app-gegevens).json`,klantId:CALC.klantId,status:"wachtrij"};
+  try{await GF.write(`${WACHTRIJ}/${naam}`,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}));
+    CALC.moneybird={aanvraag:`${WACHTRIJ}/${naam}`,aangevraagd:req.aangevraagd};
+    await GF.write(`${CALCMAP}/${CALC.map}/${CALC.bestand} (app-gegevens).json`,new Blob([JSON.stringify(CALC,null,1)],{type:"application/json"}));
+    const kk=rows.find(r=>r.id===CALC.klantId);if(kk){logPush(kk,"Concept-offerte aangevraagd in Moneybird",eur2(req.regels.reduce((x,r)=>x+r.aantal*r.prijs,0))+" excl. btw");kk.log[kk.log.length-1].w=me();if(kk.status==="Offerte maken")kk.actieType="Concept in Moneybird controleren en versturen";await persist()}
+    renderOfferte();toast("Concept-offerte aangevraagd. Binnen een uur staat hij in Moneybird.");
+  }catch(e){$("oMsg").textContent="Aanvragen mislukt: "+(e.message||e)}}
+async function mbStatus(){const mb=CALC&&CALC.moneybird;if(!mb||mb.estimateId||!GF)return;try{const b=await GF.read(mb.aanvraag);if(!b)return;const r=JSON.parse(new TextDecoder().decode(b));if(r.moneybird&&r.moneybird.estimateId){mb.estimateId=r.moneybird.estimateId;renderOfferte()}else if(r.fout){$("oMsg").textContent="Moneybird gaf een fout: "+r.fout}}catch(e){}}
+$("oModus").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;CALC.offerte=CALC.offerte||{};CALC.offerte.modus=b.dataset.m;renderOfferte()});
+$("oPre").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offerte.pre=e.target.value;CALC.offerte.handmatig=true});
+$("oPost").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offerte.post=e.target.value;CALC.offerte.handmatig=true});
+$("oOpnieuw").addEventListener("click",async()=>{await laadTeksten();readObjs();const m=(CALC.offerte||{}).modus;CALC.offerte={modus:m||"werk"};maakTekst();renderOfferte()});
+$("oMb").addEventListener("click",conceptMoneybird);
 
 rows=loadLocal();sortRows();showMail();render();
 document.querySelectorAll(".wp button").forEach(b=>b.addEventListener("click",()=>werkplek(b.dataset.w)));

@@ -670,7 +670,7 @@ tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
           <div class="f"><label for="oPre">Tekst boven de regels</label><textarea id="oPre" rows="7"></textarea></div>
           <div id="oRegels" class="oreg"></div>
           <div class="f"><label for="oPost">Tekst onder de regels</label><textarea id="oPost" rows="6"></textarea></div>
-          <div class="btns"><button class="btn ghost sm" id="oOpnieuw" type="button">Tekst opnieuw maken</button><span class="hint2">De tekst past zich aan de calculatie aan, tot je hem zelf wijzigt.</span><button class="btn alt" id="oMb" type="button">Concept maken in Moneybird</button></div>
+          <div class="btns"><button class="btn ghost sm" id="oOpnieuw" type="button">Tekst opnieuw maken</button><span class="hint2" id="oHint">De tekst past zich aan de calculatie aan, tot je hem zelf wijzigt.</span><button class="btn alt" id="oMb" type="button">Concept maken in Moneybird</button></div>
           <p class="msg" id="oMsg"></p>
         </div>
 
@@ -1336,6 +1336,10 @@ function kiesKlant(naam){cMsgTxt="";for(const k in FSTAT)delete FSTAT[k];if(CALC
 async function openCalc(r){view("calc");try{await laadPrijzen()}catch(e){$("cInfo").textContent=e.message}if(r)kiesKlant(r.bedrijf);else renderCalc()}
 async function bewaarCalc(){
   readObjs();const t=totalen(CALC);if(!CALC.klant){cmsg("Kies eerst een klant.");return}
+  {const k0=rows.find(r=>r.id===CALC.klantId)||rows.find(r=>r.bedrijf===CALC.klant);
+   if(k0&&CALC.klantData){const L={contact:"Contactpersoon",email:"E-mail",tel:"Telefoon",adres:"Adres",postcode:"Postcode",plaats:"Plaats",fAdres:"Factuuradres",fPostcode:"Factuur postcode",fPlaats:"Factuur plaats",kvk:"KvK-nummer",btw:"Btw-nummer",fEmail:"Factuur e-mail",po:"PO-nummer"};
+    const ch=Object.keys(L).filter(x=>(k0[x]||"")&&CALC.klantData[x]!==undefined&&(CALC.klantData[x]||"")!==k0[x]);
+    if(ch.length&&!confirm(`Let op: je wijzigt gegevens van de bestaande klant ${k0.bedrijf}:\n\n${ch.map(x=>`${L[x]}: ${k0[x]}  →  ${CALC.klantData[x]||"(leeg)"}`).join("\n")}\n\nOK = klantgegevens bijwerken\nAnnuleren = bestaande gegevens houden`)){ch.forEach(x=>CALC.klantData[x]=k0[x]);vulKlantVelden();renderOfferte()}}}
   try{cmsg("Opslaan…");const map=await zoekMap(CALC.klant);CALC.map=map;
     if(!CALC.bestand){let base=`Calculatie ${CALC.datum} ${veilig(dienstenTxt(CALC))}`;let namen=[];try{namen=(await GF.list(`${CALCMAP}/${map}`)).map(x=>x.name)}catch(e){}
       let b=base,n=2;while(namen.includes(b+".xlsx"))b=`${base} (${n++})`;CALC.bestand=b}
@@ -1449,7 +1453,10 @@ function offerteRegels(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk
     obj.forEach((o,i)=>{const deel=i===obj.length-1?rest:r2(werkTot*(tm?num(o.m2)/tm:1/obj.length));rest=r2(rest-deel);uit.push({omschrijving:`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`,aantal:1,prijs:deel})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)})}
   return uit}
-function renderOfferte(){if(!CALC||!$("oPre"))return;if(OTXT&&(!CALC.offerte||!CALC.offerte.handmatig))maakTekst();const o=CALC.offerte||{modus:"werk",pre:"",post:""};
+function locatieTxt(){const k=Object.assign({},rows.find(r=>r.id===CALC.klantId)||{},CALC.klantData||{});return k.adres||k.plaats?"Locatie: "+[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", "):""}
+function zetLocatie(){const o=CALC&&CALC.offerte;if(!o||!o.pre)return;const l=locatieTxt();if(l&&/^Locatie: .*$/m.test(o.pre))o.pre=o.pre.replace(/^Locatie: .*$/m,l)}
+function renderOfferte(){if(!CALC||!$("oPre"))return;if(OTXT&&(!CALC.offerte||!CALC.offerte.handmatig))maakTekst();else zetLocatie();
+  const hm=CALC.offerte&&CALC.offerte.handmatig,hi=$("oHint");if(hi){hi.textContent=hm?"Je hebt de tekst zelf aangepast: m², werkzaamheden en uitsluitingen worden niet meer automatisch bijgewerkt (de locatie wel). Klik op Tekst opnieuw maken om de calculatie weer over te nemen.":"De tekst past zich aan de calculatie aan, tot je hem zelf wijzigt.";hi.classList.toggle("warn",!!hm)}const o=CALC.offerte||{modus:"werk",pre:"",post:""};
   if(document.activeElement!==$("oPre"))$("oPre").value=o.pre||"";if(document.activeElement!==$("oPost"))$("oPost").value=o.post||"";
   $("oModus").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(o.modus||"werk")));
   const rg=offerteRegels(),tot=rg.reduce((x,r)=>x+r.aantal*r.prijs,0);
@@ -1460,6 +1467,7 @@ async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("o
   if(!CALC.regels.length){$("oMsg").textContent="De calculatie is nog leeg.";return}
   if(CALC.moneybird&&!confirm("Er is al een concept aangevraagd voor deze calculatie. Nog een concept maken?"))return;
   $("oMsg").textContent="Calculatie opslaan…";await bewaarCalc();if(!CALC.bestand){$("oMsg").textContent="Opslaan lukte niet, probeer opnieuw.";return}
+  zetLocatie();$("oPre").value=o.pre;
   const k=Object.assign({},rows.find(r=>r.id===CALC.klantId)||{},CALC.klantData||{});const naam=`${CALC.datum} ${veilig(CALC.klant)} ${CALC.id.slice(-4)}.json`;
   const part=k.klanttype?k.klanttype==="Particulier":k.branche==="Particulier",verl=!part&&k.verlegd==="ja";
   if(verl&&!k.btw){$("oMsg").textContent="Btw verlegd staat aan, maar het btw-nummer van de klant ontbreekt. Vul het in bij de klantgegevens.";return}

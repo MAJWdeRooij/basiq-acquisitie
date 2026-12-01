@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Acquisitie Basiq Cleaning</title>
+<title>Basiq Cleaning Office</title>
 <meta name="theme-color" content="#12213D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Acquisitie">
+<meta name="apple-mobile-web-app-title" content="BC Office">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -476,6 +476,12 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
 .hint2{font-size:12px;opacity:.65}
 .cadr{margin-bottom:20px;padding:14px 18px}.cag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}.cag .w2{grid-column:span 2}
 @media(max-width:900px){.cag{grid-template-columns:1fr 1fr}.cag .w2{grid-column:1/-1}}
+.schat{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--roodt);color:var(--rood);vertical-align:middle}
+.tl small{opacity:.7;font-size:12px}#cReis{width:70px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}.chips span{font-size:12px;font-weight:600;opacity:.7;margin-right:2px}
+.chip{border:1px dashed var(--line2);background:transparent;color:var(--ink);border-radius:999px;padding:4px 10px;font:300 13px "Acumin";cursor:pointer}.chip:hover{border-color:var(--bb);background:var(--tint)}
+.leeg2{font-size:13px;opacity:.6;margin:4px 0}
+.og{grid-template-columns:minmax(0,1.4fr) 140px}
 </style>
 </head>
 <body>
@@ -612,15 +618,14 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
       <div>
         <div class="card cobj">
           <h2>1. Opname</h2>
-          <p class="sub">Wat moet er gebeuren? Met ingevulde normen rekent de app de uren, machines en producten uit.</p>
+          <p class="sub">Wat moet er gebeuren? De reiniging bepaalt de tekst in de offerte. Maak per onderdeel foto's.</p>
           <div id="cObjs"></div>
           <button class="btn ghost sm" id="cObjAdd" type="button">+ Object toevoegen</button>
-          <button class="btn alt sm" id="cNorm" type="button">Bereken uit normen</button>
           <p class="msg" id="cNormMsg"></p>
         </div>
         <div class="card cregels">
           <h2>2. Calculatie</h2>
-          <p class="sub">Zelfde opbouw als het calculatieblad. Pas aantallen aan of voeg regels toe.</p>
+          <p class="sub">Bouw de prijs op uit manuren, materieel en producten, net als in het calculatieblad.</p>
           <div id="cRegels"></div>
           <div class="cadd"><input id="cZoek" list="cItems" placeholder="+ Regel toevoegen: zoek machine of product" autocomplete="off"><datalist id="cItems"></datalist></div>
         </div>
@@ -1173,20 +1178,36 @@ async function laadPrijzen(force){
   const wb=XLSX.read(b,{type:"array"}),js=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:""}):[];
   const items=js("Prijzen").filter(r=>r.Code).map(r=>({code:String(r.Code),cat:r.Categorie,oms:r.Omschrijving,eenh:r.Eenheid||"uur",prijs:num(r.Verkoopprijs),kost:r.Kostprijs===""?null:num(r.Kostprijs)}));
   const normen=js("Normen").filter(r=>r.Dienst&&r.Werkzaamheid).map(r=>({dienst:r.Dienst,werk:r.Werkzaamheid,licht:num(r["m² per manuur licht"]),normaal:num(r["m² per manuur normaal"]),zwaar:num(r["m² per manuur zwaar"]),pers:num(r.Personen)||2,mach:String(r["Machines (codes)"]||"").split(/[;,\s]+/).filter(Boolean),prod:String(r["Product (code)"]||"").trim(),verbr:num(r["Verbruik per m²"])}));
-  const ins={};js("Instellingen").forEach(r=>{if(r.Instelling)ins[r.Instelling]=r.Waarde===""?null:num(r.Waarde)});
-  PR={items,normen,ins};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
+  const ins={},insTxt={};js("Instellingen").forEach(r=>{if(r.Instelling){ins[r.Instelling]=r.Waarde===""?null:num(r.Waarde);insTxt[r.Instelling]=String(r.Waarde??"").trim()}});
+  PR={items,normen,ins,insTxt};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
 }
 const itemBy=c=>PR.items.find(i=>i.code===c);
-const regelQty=r=>r.eenh==="uur"?num(r.pers)*num(r.dagen)*num(r.uren):r.eenh==="dag"?num(r.pers)*num(r.dagen):num(r.pers);
+const reistijd=()=>{if(!CALC)return 0;if(CALC.reistijdHand!=null&&CALC.reistijdHand!=="")return num(CALC.reistijdHand);if(CALC.reistijdAuto)return CALC.reistijdAuto;const v=PR&&num(PR.ins["Gemiddelde snelheid km/u"]);return v&&num(CALC.km)?Math.round(2*num(CALC.km)/v*4)/4:0};
+/* afstand en reistijd: adres via PDOK (Kadaster), route via OSRM; correctie voor zwaar beladen bus */
+const VERTREK_STD="Gasthuisstraat 14, 5061 PB Oisterwijk",CORR_STD=1.15;let VERTREK=null;
+async function geo(q){const r=await fetch("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&fl=weergavenaam,centroide_ll&q="+encodeURIComponent(q));const d=(await r.json()).response.docs[0];if(!d)return null;const m=/POINT\(([\d.]+) ([\d.]+)\)/.exec(d.centroide_ll);return m?{lon:+m[1],lat:+m[2],naam:d.weergavenaam}:null}
+async function berekenAfstand(stil){const k=CALC.klantData||{};const q=[k.adres,k.postcode,k.plaats].filter(Boolean).join(" ");if(!q){if(!stil)cmsg("Vul eerst het adres of de plaats van de klant in.");return}
+  try{cmsg("Afstand berekenen…");const van=(PR.insTxt&&PR.insTxt["Vertrekadres"])||VERTREK_STD;if(!VERTREK||VERTREK.q!==van)VERTREK=Object.assign(await geo(van)||{},{q:van});const naar=await geo(q);
+    if(!VERTREK.lon||!naar){cmsg("Adres niet gevonden. Vul de afstand en reistijd zelf in.");return}
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${VERTREK.lon},${VERTREK.lat};${naar.lon},${naar.lat}?overview=false`);const j=await r.json();const rt=j.routes&&j.routes[0];if(!rt){cmsg("Route niet gevonden. Vul de afstand zelf in.");return}
+    const corr=num(PR.ins["Correctie reistijd beladen bus"])||CORR_STD,min=rt.duration/60*corr;
+    CALC.km=String(Math.round(rt.distance/1000));CALC.reistijdAuto=Math.round(2*min/60*4)/4;CALC.route={naar:naar.naam,km:Math.round(rt.distance/1000),min:Math.round(min)};
+    cmsg(`Route berekend naar ${naar.naam}: ${CALC.route.km} km, ca. ${Math.floor(CALC.route.min/60)} u ${CALC.route.min%60} min enkele reis met beladen bus.`);renderCalc()}
+  catch(e){cmsg("Afstand berekenen lukte niet (geen verbinding?). Vul hem zelf in.")}}
+const ritDagen=()=>Math.max(1,...((CALC&&CALC.regels)||[]).filter(r=>r.cat==="Personeel").map(r=>num(r.dagen)));
+const regelQty=r=>r.eenh==="uur"?num(r.pers)*num(r.dagen)*(num(r.uren)+(r.cat==="Personeel"&&num(r.uren)?reistijd():0)):r.eenh==="dag"?num(r.pers)*num(r.dagen):num(r.pers);
 function nieuweCalc(k){return{id:"c"+Date.now().toString(36),klantId:k?k.id:"",klant:k?k.bedrijf:($("cKlant").value||"").trim(),datum:today(),objecten:[{dienst:k&&k.dienst&&k.dienst!=="algemeen"?k.dienst:"gevel",werk:"",m2:"",vuil:"normaal",oms:""}],regels:[],km:"",scherp:"",wie:me(),aangemaakt:new Date().toISOString()}}
 function regelVan(code,extra){const i=itemBy(code);if(!i)return null;return Object.assign({code:i.code,cat:i.cat,oms:i.oms,eenh:i.eenh,prijs:i.prijs,kost:i.kost,pers:1,dagen:1,uren:i.eenh==="uur"?1:""},extra||{})}
 function totalen(c){
   const ins=PR.ins;let v=0,k=0,onb=0;c.regels.forEach(r=>{const q=regelQty(r);v+=q*num(r.prijs);if(r.kost==null){if(q)onb++}else k+=q*num(r.kost)});
-  const rk=num(c.km)*num(ins["Reiskosten per km €"]);v+=rk;
+  const rk=2*num(c.km)*ritDagen()*num(ins["Reiskosten per km €"]);v+=rk;
   const min=num(ins["Minimale opdracht €"]),onderMin=min&&v<min;
   const aanb=num(c.scherp)||v,marge=aanb-k,pct=aanb?marge/aanb:0,btw=num(ins["Btw %"]??21);
   return{v,k,rk,onb,min,onderMin,aanb,marge,pct,btw,incl:aanb*(1+btw/100),aanbet:aanb*(1+btw/100)*num(ins["Aanbetaling %"])/100,band:num(ins["Bandbreedte klantweergave %"]??10)};
 }
+function regelHtml(r,i){const q=regelQty(r);return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b>${r.schat?'<span class="schat">schatting, controleer</span>':""}<small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
+      <div class="rq">${r.eenh==="uur"?`<label>Pers.<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label><label>Uur/dag<input data-q="uren" inputmode="decimal" value="${esc(r.uren)}"></label>`:r.eenh==="dag"?`<label>Aantal<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label>`:`<label>${esc(r.eenh)}<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label>`}</div>
+      <div class="rt"><b>${eur2(q*num(r.prijs))}</b><small>${r.eenh==="uur"?q+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`}
 function renderCalc(){
   if(!$("v-calc")||$("v-calc").hidden)return;
   $("cKlanten").innerHTML=rows.slice().sort((a,b)=>a.bedrijf.localeCompare(b.bedrijf)).map(r=>`<option value="${esc(r.bedrijf)}">`).join("");
@@ -1196,16 +1217,17 @@ function renderCalc(){
   const D=T.filter(t=>!["opvolg","offerte","algemeen"].includes(t.id));
   $("cObjs").innerHTML=CALC.objecten.map((o,i)=>{const ws=PR.normen.filter(n=>n.dienst===o.dienst);return`<div class="obj" data-i="${i}">
     <div class="og"><div class="f"><label>Reiniging</label><select data-k="dienst">${D.map(t=>`<option value="${t.id}"${t.id===o.dienst?" selected":""}>${esc(t.n)}</option>`).join("")}</select></div>
-    <div class="f"><label>Werkzaamheid</label><select data-k="werk">${ws.length?ws.map(n=>`<option${n.werk===o.werk?" selected":""}>${esc(n.werk)}</option>`).join(""):"<option value=''>Geen norm voor deze dienst</option>"}</select></div>
-    <div class="f sm"><label>m²</label><input data-k="m2" inputmode="decimal" value="${esc(o.m2)}"></div>
-    <div class="f sm"><label>Vervuiling</label><select data-k="vuil">${["licht","normaal","zwaar"].map(v=>`<option${v===o.vuil?" selected":""}>${v}</option>`).join("")}</select></div>
+    <div class="f sm"><label>m² (optioneel)</label><input data-k="m2" inputmode="decimal" value="${esc(o.m2)}"></div>
     <div class="f w"><label>Omschrijving (komt in de offerte)</label><input data-k="oms" value="${esc(o.oms)}" placeholder="Bijv. voorgevel en zijgevel, 2 verdiepingen, baksteen"></div></div>
     <div class="fotos"><label class="btn ghost sm fbtn">Foto's toevoegen<input type="file" accept="image/*" multiple data-foto="${i}" hidden></label><div class="thumbs">${thumbsHtml(o,i)}</div></div>
     ${CALC.objecten.length>1?`<button class="btn sm ghost odel" type="button" data-del="${i}">Verwijder object</button>`:""}</div>`}).join("");
   const cats=["Personeel","Materiaal","Producten"];
-  $("cRegels").innerHTML=CALC.regels.length?cats.map(cat=>{const rs=CALC.regels.map((r,i)=>[r,i]).filter(([r])=>r.cat===cat);if(!rs.length)return"";return`<h3 class="ch">${cat}</h3>${rs.map(([r,i])=>{const q=regelQty(r);return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b><small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
+  if(!CALC.regels.length&&!CALC._start){const p=regelVan("P01",{pers:2,dagen:1,uren:8});if(p)CALC.regels.push(p);CALC._start=1}
+  const chips=cat=>{const al=new Set(CALC.regels.map(r=>r.code));const it=PR.items.filter(x=>x.cat===cat&&!al.has(x.code));return it.length?`<div class="chips"><span>+ ${cat==="Personeel"?"Personeel":cat==="Materiaal"?"Materieel":"Product"}:</span>${it.map(x=>`<button type="button" class="chip" data-add="${esc(x.code)}">${esc(x.oms.replace(/ \(.*\)$/,""))}</button>`).join("")}</div>`:""};
+  $("cRegels").innerHTML=cats.map(cat=>{const rs=CALC.regels.map((r,i)=>[r,i]).filter(([r])=>r.cat===cat);return`<h3 class="ch">${cat==="Materiaal"?"Materieel":cat}</h3>${rs.map(([r,i])=>regelHtml(r,i)).join("")||'<p class="leeg2">Nog niets.</p>'}${chips(cat)}`}).join("");
+  if(false)$("cRegels").innerHTML=CALC.regels.length?cats.map(cat=>{const rs=CALC.regels.map((r,i)=>[r,i]).filter(([r])=>r.cat===cat);if(!rs.length)return"";return`<h3 class="ch">${cat}</h3>${rs.map(([r,i])=>{const q=regelQty(r);return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b>${r.schat?'<span class="schat">schatting, controleer</span>':""}<small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
       <div class="rq">${r.eenh==="uur"?`<label>Pers.<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label><label>Uur/dag<input data-q="uren" inputmode="decimal" value="${esc(r.uren)}"></label>`:r.eenh==="dag"?`<label>Aantal<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label>`:`<label>${esc(r.eenh)}<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label>`}</div>
-      <div class="rt"><b>${eur2(q*num(r.prijs))}</b><small>${r.eenh==="uur"?q+" uur":""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`}).join("")}`}).join(""):`<p class="empty">Nog geen regels. Kies <b>Bereken uit normen</b> of voeg hieronder een regel toe. Tip: begin met "P01 · Specialistisch reiniger".</p>`;
+      <div class="rt"><b>${eur2(q*num(r.prijs))}</b><small>${r.eenh==="uur"?q+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`}).join("")}`}).join(""):`<p class="empty">Nog geen regels. Kies <b>Bereken uit normen</b> of voeg hieronder een regel toe. Tip: begin met "P01 · Specialistisch reiniger".</p>`;
   renderTot();laadThumbs();renderOfferte();
 }
 function renderTot(){
@@ -1213,7 +1235,11 @@ function renderTot(){
   const t=totalen(CALC),ins=PR.ins,pctTxt=Math.round(t.pct*100)+"%";
   $("cTot").innerHTML=`<h2>3. Prijs</h2>
    <div class="tl"><span>Totaal calculatie</span><b>${eur2(t.v-t.rk)}</b></div>
-   <div class="tl"><span>Reiskosten <input id="cKm" inputmode="decimal" value="${esc(CALC.km)}" placeholder="km" aria-label="Kilometers"></span><b>${ins["Reiskosten per km €"]?eur2(t.rk):"<small>tarief nog niet ingesteld</small>"}</b></div>
+   <div class="tl"><span>Afstand enkele reis <input id="cKm" inputmode="decimal" value="${esc(CALC.km)}" placeholder="km" aria-label="Afstand enkele reis in km"> km</span><button class="btn sm ghost" type="button" id="cRoute">Bereken</button></div>
+   ${CALC.route?`<p class="hint2">Route vanaf ${esc((PR.insTxt&&PR.insTxt["Vertrekadres"])||VERTREK_STD)}: ${CALC.route.km} km, ca. ${Math.floor(CALC.route.min/60)} u ${CALC.route.min%60} min enkele reis (personenauto-route + ${Math.round(((num(PR.ins["Correctie reistijd beladen bus"])||CORR_STD)-1)*100)}% voor beladen bus).</p>`:""}
+   <div class="tl"><span>Reistijd per dag <input id="cReis" inputmode="decimal" value="${esc(CALC.reistijdHand!=null&&CALC.reistijdHand!==""?CALC.reistijdHand:(reistijd()||""))}" placeholder="uur" aria-label="Reistijd per dag in uren"> uur</span><small>${CALC.reistijdHand!=null&&CALC.reistijdHand!==""?"handmatig":CALC.reistijdAuto||ins["Gemiddelde snelheid km/u"]?"berekend, heen en terug":"heen en terug"}</small></div>
+   <p class="hint2">Reistijd telt per persoon per dag mee in de werkuren.</p>
+   <div class="tl"><span>Reiskosten</span><b>${ins["Reiskosten per km €"]?eur2(t.rk):"<small>tarief nog niet ingesteld</small>"}</b></div>
    <div class="tl big"><span>Prijs excl. btw</span><b>${eur2(t.v)}</b></div>
    ${t.onderMin?`<p class="warn2">Onder de minimale opdracht van ${eur2(t.min)}.</p>`:""}
    <div class="f"><label for="cScherp">Scherpste aanbieding (optioneel, afgerond)</label><input id="cScherp" inputmode="decimal" value="${esc(CALC.scherp)}" placeholder="${Math.round(t.v)}"></div>
@@ -1228,23 +1254,25 @@ function renderTot(){
 function readObjs(){$("cObjs").querySelectorAll(".obj").forEach(el=>{const o=CALC.objecten[+el.dataset.i];el.querySelectorAll("[data-k]").forEach(f=>o[f.dataset.k]=f.value)})}
 function normBerekening(){
   readObjs();const uren=num(PR.ins["Werkdag uren"])||8,add={},msg=[];
-  const zet=(code,ex)=>{const r=regelVan(code);if(!r)return;const k=add[code]||(add[code]=r);if(ex.manuren){k._mu=(k._mu||0)+ex.manuren;k.pers=Math.max(num(k.pers)||0,ex.pers||1)}if(ex.machuren)k._mach=(k._mach||0)+ex.machuren;if(ex.aantal)k._aantal=(k._aantal||0)+ex.aantal};
+  const schat=[];const zet=(code,ex)=>{const r=regelVan(code);if(!r)return;const k=add[code]||(add[code]=r);if(ex.schat)k.schat=true;if(ex.leeg)k._leeg=1;if(ex.manuren){k._mu=(k._mu||0)+ex.manuren;k.pers=Math.max(num(k.pers)||0,ex.pers||1)}if(ex.machuren)k._mach=(k._mach||0)+ex.machuren;if(ex.aantal)k._aantal=(k._aantal||0)+ex.aantal};
   CALC.objecten.forEach(o=>{const n=PR.normen.find(x=>x.dienst===o.dienst&&x.werk===o.werk)||PR.normen.find(x=>x.dienst===o.dienst);const m2=num(o.m2);
     if(!n||!m2){msg.push((n?"m² ontbreekt":"geen norm")+" bij "+tplById(o.dienst).n);return}
     const prod=n[o.vuil]||n.normaal;
-    if(prod){const mu=m2/prod;zet("P01",{manuren:mu,pers:n.pers});n.mach.forEach(c=>zet(c,{machuren:mu/n.pers}))}else msg.push("norm m²/uur nog leeg voor "+n.werk);
-    if(n.prod&&n.verbr)zet(n.prod,{aantal:m2*n.verbr});else if(n.prod)zet(n.prod,{});});
+    if(prod){const mu=m2/prod;zet("P01",{manuren:mu,pers:n.pers});n.mach.forEach(c=>zet(c,{machuren:mu/n.pers}))}
+    else{const mu=n.pers*uren;zet("P01",{manuren:mu,pers:n.pers,schat:1});n.mach.forEach(c=>zet(c,{machuren:uren,schat:1}));schat.push(n.werk)}
+    if(n.prod&&n.verbr)zet(n.prod,{aantal:m2*n.verbr});else if(n.prod)zet(n.prod,{schat:1,leeg:1});});
   Object.values(add).forEach(r=>{
     if(r._mu){const p=num(r.pers)||1,tot=r._mu/p,d=Math.max(1,Math.ceil(tot/uren));Object.assign(r,{pers:p,dagen:d,uren:Math.round(tot/d*2)/2})}
     else if(r._mach){const d=Math.max(1,Math.ceil(r._mach/uren));Object.assign(r,{pers:1,dagen:d,uren:r.eenh==="uur"?Math.round(r._mach/d*2)/2:""})}
     else if(r._aantal)r.pers=Math.ceil(r._aantal*10)/10;
-    delete r._mu;delete r._mach;delete r._aantal;
+    else if(r._leeg)r.pers=0;
+    delete r._mu;delete r._mach;delete r._aantal;delete r._leeg;
     const i=CALC.regels.findIndex(x=>x.code===r.code);if(i>=0)CALC.regels[i]=r;else CALC.regels.push(r)});
-  $("cNormMsg").textContent=Object.keys(add).length?("Berekend uit normen. "+(msg.length?"Let op: "+msg.join("; ")+".":"Controleer de uren.")):(msg.length?"Niets berekend: "+msg.join("; ")+". Vul de uren zelf in of vul de normen in het prijsbestand.":"");
+  $("cNormMsg").textContent=Object.keys(add).length?((schat.length?`Geen norm ingevuld voor ${[...new Set(schat)].join(", ")}: personeel en machines staan als startpunt op 1 dag × ${uren} uur, producten op 0. Pas aantallen, dagen en uren aan (gemarkeerd als schatting).`:"Berekend uit normen. Controleer de uren.")+(msg.length?" Let op: "+msg.join("; ")+".":"")):(msg.length?"Niets berekend: "+msg.join("; ")+".":"");
   renderCalc();
 }
 function vulKlantVelden(){const k=rows.find(r=>r.id===CALC.klantId)||{};const d=CALC.klantData=Object.assign({contact:k.contact||"",email:k.email||"",tel:k.tel||"",adres:k.adres||"",postcode:k.postcode||"",plaats:k.plaats||""},CALC.klantData||{});document.querySelectorAll("[data-kk]").forEach(i=>i.value=d[i.dataset.kk]||"")}
-function kiesKlant(naam){cMsgTxt="";if(CALC&&CALC.klant===naam&&$("cKlant").value===naam)return;const k=rows.find(r=>r.bedrijf===naam);const leeg=!CALC||(!CALC.regels.length&&!CALC.objecten.some(x=>x.m2||x.oms));if(leeg){CALC=nieuweCalc(k||null);if(!k)CALC.klant=naam}else{readObjs();CALC.klant=naam;CALC.klantId=k?k.id:""}$("cKlant").value=naam;$("cInfo").textContent=k?k.status:"Nieuwe klant (nog niet in de lijst)";CALC.klantData=null;vulKlantVelden();renderCalc()}
+function kiesKlant(naam){cMsgTxt="";if(CALC&&CALC.klant===naam&&$("cKlant").value===naam)return;const k=rows.find(r=>r.bedrijf===naam);const leeg=!CALC||(!CALC.regels.length&&!CALC.objecten.some(x=>x.m2||x.oms));if(leeg){CALC=nieuweCalc(k||null);if(!k)CALC.klant=naam}else{readObjs();CALC.klant=naam;CALC.klantId=k?k.id:""}$("cKlant").value=naam;$("cInfo").textContent=k?k.status:"Nieuwe klant (nog niet in de lijst)";CALC.klantData=null;vulKlantVelden();renderCalc();if(PR&&!CALC.km&&(CALC.klantData.adres||CALC.klantData.plaats))berekenAfstand(true)}
 async function openCalc(r){view("calc");try{await laadPrijzen()}catch(e){$("cInfo").textContent=e.message}if(r)kiesKlant(r.bedrijf);else renderCalc()}
 async function bewaarCalc(){
   readObjs();const t=totalen(CALC);if(!CALC.klant){cmsg("Kies eerst een klant.");return}
@@ -1276,15 +1304,15 @@ function calcXlsx(){dlBlob(calcXlsxBlob(),(CALC.bestand||"Calculatie "+veilig(CA
 $("cKlant").addEventListener("change",e=>kiesKlant(e.target.value.trim()));
 $("cNieuw").addEventListener("click",()=>{CALC=nieuweCalc(null);document.querySelectorAll("[data-kk]").forEach(i=>i.value="");$("cKlant").value="";$("cInfo").textContent="";$("cNormMsg").textContent="";renderCalc()});
 $("cObjAdd").addEventListener("click",()=>{readObjs();CALC.objecten.push({dienst:CALC.objecten[0].dienst,werk:"",m2:"",vuil:"normaal",oms:""});renderCalc()});
-$("cNorm").addEventListener("click",normBerekening);
+
 $("cObjs").addEventListener("change",e=>{if(e.target.dataset.k==="dienst"){readObjs();CALC.objecten[+e.target.closest(".obj").dataset.i].werk="";renderCalc()}else{readObjs();renderOfferte()}});
 $("cObjs").addEventListener("change",e=>{const f=e.target.closest("[data-foto]");if(f&&f.files.length){fotosToevoegen(+f.dataset.foto,[...f.files]);f.value=""}});
 $("cObjs").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const[i,j]=x.dataset.fx.split(":").map(Number);readObjs();CALC.objecten[i].fotos.splice(j,1);renderCalc();return}const d=e.target.closest("[data-del]");if(d){readObjs();CALC.objecten.splice(+d.dataset.del,1);renderCalc()}});
-$("cRegels").addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}</small>`;renderTot()});
-$("cRegels").addEventListener("click",e=>{const x=e.target.closest("[data-rx]");if(x){CALC.regels.splice(+x.dataset.rx,1);renderCalc()}});
+$("cRegels").addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;if(CALC.regels[i].schat){CALC.regels[i].schat=false;const b=e.target.closest(".rg").querySelector(".schat");if(b)b.remove()}const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small>`;renderTot()});
+$("cRegels").addEventListener("click",e=>{const a=e.target.closest("[data-add]");if(a){const p=CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(a.dataset.add);if(r){if(r.cat==="Personeel")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=0;CALC.regels.push(r);renderCalc()}return}const x=e.target.closest("[data-rx]");if(x){CALC.regels.splice(+x.dataset.rx,1);renderCalc()}});
 $("cZoek").addEventListener("change",e=>{const code=e.target.value.split(" · ")[0].trim();const r=regelVan(code);if(r){if(r.cat==="Personeel"){r.pers=2;r.uren=8}CALC.regels.push(r);e.target.value="";renderCalc()}});
-$("cTot").addEventListener("input",e=>{if(e.target.id==="cKm"){CALC.km=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cKm");n.focus();n.setSelectionRange(p,p)}if(e.target.id==="cScherp"){CALC.scherp=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cScherp");n.focus();n.setSelectionRange(p,p)}});
-$("cTot").addEventListener("click",e=>{if(e.target.id==="cSave")bewaarCalc();if(e.target.id==="cKlantv")klantweergave();if(e.target.id==="cXls")calcXlsx()});
+$("cTot").addEventListener("input",e=>{if(e.target.id==="cReis"){CALC.reistijdHand=e.target.value;const p=e.target.selectionStart;renderCalc();const n=$("cReis");n.focus();n.setSelectionRange(p,p);return}if(e.target.id==="cKm"){CALC.km=e.target.value;CALC.route=null;CALC.reistijdAuto=0;if(PR.ins["Gemiddelde snelheid km/u"]&&(CALC.reistijdHand==null||CALC.reistijdHand==="")){const p=e.target.selectionStart;renderCalc();const n=$("cKm");n.focus();n.setSelectionRange(p,p);return}const p=e.target.selectionStart;renderTot();const n=$("cKm");n.focus();n.setSelectionRange(p,p)}if(e.target.id==="cScherp"){CALC.scherp=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cScherp");n.focus();n.setSelectionRange(p,p)}});
+$("cTot").addEventListener("click",e=>{if(e.target.id==="cRoute"){CALC.reistijdHand=null;berekenAfstand();return}if(e.target.id==="cSave")bewaarCalc();if(e.target.id==="cKlantv")klantweergave();if(e.target.id==="cXls")calcXlsx()});
 document.querySelector('.tab[data-v=calc]').addEventListener("click",()=>openCalc(null));
 /* ---------- werkplek Opname & offerte: mappen, foto's, overzicht ---------- */
 const OVZF=CALCMAP+"/Overzicht calculaties.xlsx",THUMBS={};let OVZ=null,OVZT=0;
@@ -1314,7 +1342,7 @@ function thumbsHtml(o,i){return(o.fotos||[]).map((f,j)=>`<figure class="th1"><im
 function laadThumbs(){document.querySelectorAll("img[data-tp]").forEach(async im=>{const p=im.dataset.tp;if(im.getAttribute("src"))return;try{const u=await GF.thumb(p);if(u){THUMBS[p]=u;im.src=u}}catch(e){}})}
 function calcXlsxBlob(){readObjs();const t=totalen(CALC);const a=[["Klantnaam:",CALC.klant],["Datum:",CALC.datum],["Door:",CALC.wie||""],[],["Omschrijving","Prijs","Aantal personen","Aantal dagen","Uren per dag","Totaal","Totaal prijs","Kostprijs eenheid","Totale kostprijs"]];
   ["Personeel","Materiaal","Producten"].forEach(cat=>{a.push([cat]);CALC.regels.filter(r=>r.cat===cat).forEach(r=>{const q=regelQty(r);a.push([r.oms,r.prijs,num(r.pers),r.eenh==="uur"||r.eenh==="dag"?num(r.dagen):"",r.eenh==="uur"?num(r.uren):"",q,Math.round(q*r.prijs*100)/100,r.kost??"",r.kost==null?"":Math.round(q*r.kost*100)/100])})});
-  a.push([],["Reiskosten",Math.round(t.rk*100)/100],["Totaal prijs ex btw",Math.round(t.v*100)/100],["Scherpste aanbieding",Math.round(t.aanb*100)/100],["Totaal kostprijs ex btw",Math.round(t.k*100)/100],["Brutomarge",Math.round(t.marge*100)/100],["Brutomarge %",Math.round(t.pct*1000)/10],["Regels zonder kostprijs",t.onb]);
+  a.push([],["Afstand enkele reis (km)",num(CALC.km)],["Reistijd per dag (uur, in werkuren personeel)",reistijd()],["Reiskosten",Math.round(t.rk*100)/100],["Totaal prijs ex btw",Math.round(t.v*100)/100],["Scherpste aanbieding",Math.round(t.aanb*100)/100],["Totaal kostprijs ex btw",Math.round(t.k*100)/100],["Brutomarge",Math.round(t.marge*100)/100],["Brutomarge %",Math.round(t.pct*1000)/10],["Regels zonder kostprijs",t.onb]);
   a.push([],["Opname"],["Reiniging","Werkzaamheid","m²","Vervuiling","Omschrijving","Foto's"],...CALC.objecten.map(o=>[tplById(o.dienst).n,o.werk,o.m2,o.vuil,o.oms,(o.fotos||[]).map(f=>f.naam).join(", ")]));
   const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=[{wch:46},{wch:12},{wch:14},{wch:12},{wch:40},{wch:30},{wch:13},{wch:15},{wch:15}];XLSX.utils.book_append_sheet(wb,ws,"Calculatie");
   return new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
@@ -1351,11 +1379,11 @@ function maakTekst(){const k=Object.assign({},rows.find(r=>r.id===CALC.klantId)|
   const pre=[naam?`Beste ${naam},`:"Beste heer/mevrouw,","",vulIn(T0("_inleiding").w||"Hierbij ontvangt u van ons de prijsopgave voor onderstaande diensten.",k),"","Werkzaamheden:",...werk.map(x=>"- "+x),...(uits.length?["","Uitsluitingen:",...uits.map(x=>"- "+x)]:[])].join("\n");
   CALC.offerte=Object.assign(CALC.offerte||{modus:"werk"},{pre,post:vulIn(T0("_slot").w||"We hopen u hiermee voldoende geïnformeerd te hebben.",k)});}
 function offerteRegels(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk",uit=[];const r2=x=>Math.round(x*100)/100;
-  if(m==="calc"){CALC.regels.forEach(r=>{const q=regelQty(r);if(q)uit.push({omschrijving:r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)} uur)`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
-    if(t.rk)uit.push({omschrijving:`Reiskosten (${num(CALC.km)} km)`,aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
+  if(m==="calc"){CALC.regels.forEach(r=>{const q=regelQty(r);if(q)uit.push({omschrijving:r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
+    if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
   else{const werkTot=t.aanb-t.rk,obj=CALC.objecten,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
     obj.forEach((o,i)=>{const deel=i===obj.length-1?rest:r2(werkTot*(tm?num(o.m2)/tm:1/obj.length));rest=r2(rest-deel);uit.push({omschrijving:`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`,aantal:1,prijs:deel})});
-    if(t.rk)uit.push({omschrijving:`Reiskosten (${num(CALC.km)} km)`,aantal:1,prijs:r2(t.rk)})}
+    if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)})}
   return uit}
 function renderOfferte(){if(!CALC||!$("oPre"))return;if(OTXT&&(!CALC.offerte||!CALC.offerte.handmatig))maakTekst();const o=CALC.offerte||{modus:"werk",pre:"",post:""};
   if(document.activeElement!==$("oPre"))$("oPre").value=o.pre||"";if(document.activeElement!==$("oPost"))$("oPost").value=o.post||"";
@@ -1384,6 +1412,7 @@ $("oPre").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offert
 $("oPost").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offerte.post=e.target.value;CALC.offerte.handmatig=true});
 $("oOpnieuw").addEventListener("click",async()=>{await laadTeksten();readObjs();const m=(CALC.offerte||{}).modus;CALC.offerte={modus:m||"werk"};maakTekst();renderOfferte()});
 $("oMb").addEventListener("click",conceptMoneybird);
+document.querySelector(".cadr").addEventListener("change",e=>{if(["adres","postcode","plaats"].includes(e.target.dataset.kk)&&CALC&&(!CALC.km||CALC.route))berekenAfstand(true)});
 document.querySelector(".cadr").addEventListener("input",e=>{const k=e.target.dataset.kk;if(!k||!CALC)return;CALC.klantData=CALC.klantData||{};CALC.klantData[k]=e.target.value.trim();if(k==="contact"||k==="plaats")renderOfferte()});
 
 rows=loadLocal();sortRows();showMail();render();

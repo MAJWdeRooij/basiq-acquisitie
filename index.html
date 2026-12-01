@@ -1452,6 +1452,9 @@ function offerteRegels(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk
   if(m==="calc"){CALC.regels.forEach(r=>{const q=regelQty(r);if(q)uit.push({omschrijving:r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
   else{const werkTot=t.aanb-t.rk,obj=CALC.objecten,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
+    const naamO=o=>`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`;
+    /* niet elk onderdeel heeft m²: dan kunnen we de prijs niet eerlijk verdelen -> één regel met alle werkzaamheden */
+    if(obj.length>1&&obj.some(o=>!num(o.m2))){uit.push({omschrijving:obj.map(naamO).join(" + ").slice(0,900),aantal:1,prijs:r2(werkTot)});if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});return uit}
     obj.forEach((o,i)=>{const deel=i===obj.length-1?rest:r2(werkTot*(tm?num(o.m2)/tm:1/obj.length));rest=r2(rest-deel);uit.push({omschrijving:`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`,aantal:1,prijs:deel})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)})}
   return uit}
@@ -1463,7 +1466,7 @@ function renderOfferte(){if(!CALC||!$("oPre"))return;if(OTXT&&(!CALC.offerte||!C
   $("oModus").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(o.modus||"werk")));
   const rg=offerteRegels(),tot=rg.reduce((x,r)=>x+r.aantal*r.prijs,0);
   $("oRegels").innerHTML=`<table><thead><tr><th>Omschrijving</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Totaal</th></tr></thead><tbody>${rg.map(r=>`<tr><td>${esc(r.omschrijving)}</td><td class="num">${String(r.aantal).replace(".",",")}</td><td class="num">${eur2(r.prijs)}</td><td class="num">${eur2(r.aantal*r.prijs)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3"><b>Totaal excl. btw</b></td><td class="num"><b>${eur2(tot)}</b></td></tr></tfoot></table>`;
-  const mb=CALC.moneybird;$("oMsg").innerHTML=mb?(mb.estimateId?`Concept staat klaar in Moneybird. <a href="https://moneybird.com/243496530102715618/estimates/${esc(mb.estimateId)}" target="_blank" rel="noopener">Open in Moneybird</a>`:`In de wachtrij sinds ${esc(new Date(mb.aangevraagd).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}. Het concept verschijnt binnen een kwartier in Moneybird.`):"";
+  const mb=CALC.moneybird;$("oMsg").innerHTML=mb?(mb.estimateId?`Concept staat klaar in Moneybird. <a href="https://moneybird.com/243496530102715618/estimates/${esc(mb.estimateId)}" target="_blank" rel="noopener">Open in Moneybird</a>${mb.waarschuwing?`<br><b>Let op:</b> ${esc(mb.waarschuwing)}`:""}`:`In de wachtrij sinds ${esc(new Date(mb.aangevraagd).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}. Het concept verschijnt binnen een kwartier in Moneybird.`):"";
 }
 async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("oPre").value;o.post=$("oPost").value;CALC.offerte=o;
   if(!CALC.regels.length){$("oMsg").textContent="De calculatie is nog leeg.";return}
@@ -1484,7 +1487,7 @@ async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("o
     const kk=rows.find(r=>r.id===CALC.klantId);if(kk){logPush(kk,"Concept-offerte aangevraagd in Moneybird",eur2(req.regels.reduce((x,r)=>x+r.aantal*r.prijs,0))+" excl. btw");kk.log[kk.log.length-1].w=me();if(kk.status==="Offerte maken")kk.actieType="Concept in Moneybird controleren en versturen";await persist()}
     renderOfferte();toast("Concept-offerte aangevraagd. Binnen een uur staat hij in Moneybird.");
   }catch(e){$("oMsg").textContent="Aanvragen mislukt: "+(e.message||e)}}
-async function mbStatus(){const mb=CALC&&CALC.moneybird;if(!mb||mb.estimateId||!GF)return;try{const b=await GF.read(mb.aanvraag);if(!b)return;const r=JSON.parse(new TextDecoder().decode(b));if(r.moneybird&&r.moneybird.estimateId){mb.estimateId=r.moneybird.estimateId;renderOfferte()}else if(r.fout){$("oMsg").textContent="Moneybird gaf een fout: "+r.fout}}catch(e){}}
+async function mbStatus(){const mb=CALC&&CALC.moneybird;if(!mb||mb.estimateId||!GF)return;try{const b=await GF.read(mb.aanvraag);if(!b)return;const r=JSON.parse(new TextDecoder().decode(b));if(r.moneybird&&r.moneybird.estimateId){mb.estimateId=r.moneybird.estimateId;mb.waarschuwing=r.moneybird.waarschuwing||"";renderOfferte()}else if(r.fout){$("oMsg").textContent="Moneybird gaf een fout: "+r.fout}}catch(e){}}
 $("oModus").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;CALC.offerte=CALC.offerte||{};CALC.offerte.modus=b.dataset.m;renderOfferte()});
 $("oPre").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offerte.pre=e.target.value;CALC.offerte.handmatig=true});
 $("oPost").addEventListener("input",e=>{CALC.offerte=CALC.offerte||{};CALC.offerte.post=e.target.value;CALC.offerte.handmatig=true});

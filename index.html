@@ -1189,13 +1189,13 @@ async function webStart(){
   if(!acc){bar("Log één keer in met je Basiq-account. Daarna blijf je ingelogd.",true,"Inloggen met Microsoft");return}
   pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";$("accBtn").hidden=false;$("accBtn").onclick=async()=>{try{await pca.clearCache()}catch(e){}pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})};
   const token=async()=>{try{return(await pca.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError){await pca.acquireTokenRedirect({scopes:SCOPES,account:acc});return new Promise(()=>{})}throw e}};
-  const item=n=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+(CFG.map+"/"+n).split("/").map(encodeURIComponent).join("/");
+  const item=n=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+(ACQMAP+"/"+n).split("/").map(encodeURIComponent).join("/");
   const fail=(r,t)=>{const e=new Error(t+" ("+r.status+")");if(r.status===404)e.name="NotFoundError";if(r.status===401||r.status===403)e.name="NotAllowedError";return e};
   const gdir={kind:"directory",name:"Acquisitie",queryPermission:async()=>"granted",requestPermission:async()=>"granted",
     getFileHandle:async n=>({
       getFile:async()=>{const r=await fetch(item(n),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(!r.ok)throw fail(r,"Lezen mislukt");const j=await r.json();const d=await fetch(j["@microsoft.graph.downloadUrl"],{cache:"no-store"});if(!d.ok)throw fail(d,"Downloaden mislukt");return new File([await d.arrayBuffer()],n)},
       createWritable:async()=>{const parts=[];return{write:async d=>{parts.push(d)},close:async()=>{const r=await fetch(item(n)+":/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/octet-stream"},body:new Blob(parts)});if(!r.ok)throw fail(r,"Opslaan mislukt")}}}})};
-  const itemP=p=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+p.split("/").map(encodeURIComponent).join("/");
+  const itemP=p=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+nieuwPad(p).split("/").map(encodeURIComponent).join("/");
   GF={read:async p=>{const r=await fetch(itemP(p),{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(r.status===404)return null;if(!r.ok)throw fail(r,"Lezen mislukt");const j=await r.json();const d=await fetch(j["@microsoft.graph.downloadUrl"],{cache:"no-store"});return await d.arrayBuffer()},
       write:async(p,blob)=>{const r=await fetch(itemP(p)+":/content",{method:"PUT",headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/octet-stream"},body:blob});if(!r.ok)throw fail(r,"Opslaan mislukt")},
       list:async p=>{const r=await fetch(itemP(p)+":/children?$select=name,folder,file&$top=999",{headers:{Authorization:"Bearer "+await token()},cache:"no-store"});if(r.status===404)return[];if(!r.ok)throw fail(r,"Map lezen mislukt");return(await r.json()).value||[]},
@@ -1204,11 +1204,13 @@ async function webStart(){
   try{await connect(gdir);lastSync=Date.now()}catch(e){bar(e.name==="NotAllowedError"?"Geen toegang tot de map Acquisitie met dit account.":"De lijst kon niet worden geladen. Controleer de verbinding.",true,"Opnieuw proberen")}
 }
 /* ---------- calculatie (fase 1 opname- en offertetool) ---------- */
-const CALCMAP="Debiteuren (klanten)/Projecten/Calculatie 2026",PRIJSF=CALCMAP+"/Prijzen en normen 2026.xlsx";
+const OFFICE="Debiteuren (klanten)/Projecten/Basiq Cleaning Office",ACQMAP=OFFICE+"/Acquisitie",CALCMAP=OFFICE+"/Calculaties",
+  /* oude locaties (vóór 1-12-2026) en mapnamen met een punt aan het eind omzetten naar de nieuwe plek */
+  nieuwPad=p=>String(p).replace(/^Debiteuren \(klanten\)\/Projecten\/Calculatie 2026(?=\/|$)/,CALCMAP).replace(/^Debiteuren \(klanten\)\/Projecten\/Acquisitie(?=\/|$)/,ACQMAP).split("/").map(x=>x.replace(/[.\s]+$/,"")).join("/"),PRIJSF=CALCMAP+"/Prijzen en normen 2026.xlsx";
 let GF=null,PR=null,CALC=null,cMsgTxt="";const cmsg=t=>{cMsgTxt=t;if($("cMsg"))$("cMsg").textContent=t};
 const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite(n)?n:0};
 const eur2=n=>"€ "+(Math.round(n*100)/100).toLocaleString("nl-NL",{minimumFractionDigits:2,maximumFractionDigits:2});
-const veilig=t=>String(t||"Onbekend").replace(/[\\/:*?"<>|#%]/g,"").trim().slice(0,60)||"Onbekend";
+const veilig=t=>String(t||"Onbekend").replace(/[\\/:*?"<>|#%]/g,"").trim().slice(0,60).replace(/[.\s]+$/,"")||"Onbekend";
 async function laadPrijzen(force){
   if(PR&&!force)return PR;
   if(!GF)throw new Error("Calculatie werkt in de webapp (na inloggen).");
@@ -1354,7 +1356,7 @@ async function bewaarCalc(){
     if(CALC.klantData){let ch=false;const wis=["verlegd","fAdres","fPostcode","fPlaats"];for(const[x,v]of Object.entries(CALC.klantData)){if((v||wis.includes(x))&&v!==(k[x]||"")){k[x]=v;ch=true}}if(ch)k.updatedAt=new Date().toISOString()}
     if(["Nieuw","Gemaild","Gebeld","Later opnieuw","Afspraak opname"].includes(k.status))Object.assign(k,{status:"Offerte maken",actie:today(),actieType:"Offerte maken in Moneybird"});
     logPush(k,"Calculatie opgeslagen: "+eur2(CALC.totaal.excl)+" excl. btw ("+CALC.totaal.pct+"% marge)",map+" › "+CALC.bestand+".xlsx");k.log[k.log.length-1].w=me();
-    await persist();cmsg(`Opgeslagen in Calculatie 2026 › ${map} › ${CALC.bestand}.xlsx.${ovzOk?"":" Overzicht calculaties niet bijgewerkt (staat het open in Excel?)."} Klant staat op Offerte maken.`);
+    await persist();cmsg(`Opgeslagen in Basiq Cleaning Office › Calculaties › ${map} › ${CALC.bestand}.xlsx.${ovzOk?"":" Overzicht calculaties niet bijgewerkt (staat het open in Excel?)."} Klant staat op Offerte maken.`);
   }catch(e){cmsg("Opslaan mislukt: "+(e.message||e))}
 }
 function klantweergave(){readObjs();const t=totalen(CALC),b=t.band/100,lo=Math.floor(t.aanb*(1-b)/50)*50,hi=Math.ceil(t.aanb*(1+b)/50)*50;
@@ -1404,7 +1406,7 @@ async function fotosToevoegen(i,files){
   for(const f of files){n++;zet(`Foto ${n} van ${files.length} opslaan…`);
     const b=await verklein(f);const pre=veilig((o.werk||tplById(o.dienst).n).split(" (")[0]);let nr=1;while(bestaand.includes(`${pre} ${pad2(nr)}.jpg`)||alle.some(x=>x.naam===`${pre} ${pad2(nr)}.jpg`))nr++;const naam=`${pre} ${pad2(nr)}.jpg`;bestaand.push(naam);const pad=dir+"/"+naam;
     try{await GF.write(pad,b);const ft={pad,naam,dienst:o.dienst};o.fotos.push(ft);alle.push(ft);THUMBS[pad]=URL.createObjectURL(b);ok++}catch(e){zet("Foto opslaan mislukt: "+(e.message||e),1);renderCalc();return}}
-  FSTAT[i]={t:`${ok} foto${ok>1?"'s":""} opgeslagen in Calculatie 2026 › ${map} › Foto's opname ${CALC.datum}.`};renderCalc();
+  FSTAT[i]={t:`${ok} foto${ok>1?"'s":""} opgeslagen in Calculaties › ${map} › Foto's opname ${CALC.datum}.`};renderCalc();
 }
 function thumbsHtml(o,i){return(o.fotos||[]).map((f,j)=>`<figure class="th1"><img alt="${esc(f.naam)}" data-tp="${esc(f.pad)}" src="${THUMBS[f.pad]||""}"><button type="button" class="tx" data-fx="${i}:${j}" aria-label="Foto uit calculatie halen">×</button><figcaption>${esc(f.naam.replace(".jpg",""))}</figcaption></figure>`).join("")}
 function laadThumbs(){document.querySelectorAll("img[data-tp]").forEach(async im=>{const p=im.dataset.tp;if(im.getAttribute("src"))return;try{const u=await GF.thumb(p);if(u){THUMBS[p]=u;im.src=u}}catch(e){}})}
@@ -1429,7 +1431,7 @@ function renderOpnames(){const t=today();const gepl=rows.filter(r=>r.status==="A
   $("opnames").innerHTML=`<section class="grp"><h2 class="vh">Geplande opnames <small>${gepl.length}</small></h2><p class="gs">Tik op Start opname: de klant staat dan al ingevuld in de calculatie.</p>${gepl.length?`<div class="kks">${gepl.map(r=>kaartKort(r,`<button class="btn sm alt" data-opn="${esc(r.id)}">Start opname</button>`)).join("")}</div>`:`<p class="empty">Geen opnames gepland. Een opname plan je in Acquisitie met de knop Afspraak opname.</p>`}</section>
    <section class="grp"><h2 class="vh">Opname gedaan, offerte nog maken <small>${tedoen.length}</small></h2>${tedoen.length?`<div class="kks">${tedoen.map(r=>kaartKort(r,`<button class="btn sm alt" data-opn="${esc(r.id)}">Calculatie</button>`)).join("")}</div>`:`<p class="empty">Niets openstaand.</p>`}</section>`}
 async function renderOffertes(){const t=today();const maak=rows.filter(r=>r.status==="Offerte maken"),verst=rows.filter(r=>r.status==="Offerte verstuurd").sort((a,b)=>eur(b.bedrag)-eur(a.bedrag));
-  const teken=l=>`<section class="grp"><h2 class="vh">Recente calculaties <small>${l.length}</small></h2><p class="gs">Ook terug te vinden in Calculatie 2026 › Overzicht calculaties.xlsx.</p>${l.length?`<div class="soonlist">${l.slice(0,25).map(c=>`<div class="sitem"><button class="srow" type="button" data-ovz="${esc(c.ID)}"><span class="d">${esc(fmtD(String(c.Datum)))}</span><b>${esc(c.Klant)}</b><span class="a">${esc(c.Werkzaamheden)} · ${esc(c["Marge %"])}% marge · ${esc(c.Door)}</span><span class="amt">${fmtE(num(c["Prijs excl. btw"]))}</span></button></div>`).join("")}</div>`:`<p class="empty">Nog geen calculaties opgeslagen.</p>`}</section>`;
+  const teken=l=>`<section class="grp"><h2 class="vh">Recente calculaties <small>${l.length}</small></h2><p class="gs">Ook terug te vinden in Calculaties › Overzicht calculaties.xlsx.</p>${l.length?`<div class="soonlist">${l.slice(0,25).map(c=>`<div class="sitem"><button class="srow" type="button" data-ovz="${esc(c.ID)}"><span class="d">${esc(fmtD(String(c.Datum)))}</span><b>${esc(c.Klant)}</b><span class="a">${esc(c.Werkzaamheden)} · ${esc(c["Marge %"])}% marge · ${esc(c.Door)}</span><span class="amt">${fmtE(num(c["Prijs excl. btw"]))}</span></button></div>`).join("")}</div>`:`<p class="empty">Nog geen calculaties opgeslagen.</p>`}</section>`;
   const html=l=>`<section class="grp"><h2 class="vh">Offerte maken <small>${maak.length}</small></h2>${maak.length?`<div class="kks">${maak.map(r=>kaartKort(r,`<button class="btn sm alt" data-opn="${esc(r.id)}">Calculatie</button>`)).join("")}</div>`:`<p class="empty">Geen offertes te maken.</p>`}</section>
    <section class="grp"><h2 class="vh">Verstuurd, wacht op antwoord <small>${verst.length}</small><span class="sum">${fmtE(verst.reduce((x,r)=>x+eur(r.bedrag),0))}</span></h2>${verst.length?`<div class="kks">${verst.map(r=>kaartKort(r,`<button class="btn sm alt" data-uit="${esc(r.id)}">Uitkomst</button>`)).join("")}</div>`:`<p class="empty">Geen openstaande offertes.</p>`}</section>`+teken(l);
   $("offertes").innerHTML=html(OVZ||[]);if(GF){const l=await laadOvz();if(!$("v-offertes").hidden)$("offertes").innerHTML=html(l)}}
@@ -1461,7 +1463,7 @@ function renderOfferte(){if(!CALC||!$("oPre"))return;if(OTXT&&(!CALC.offerte||!C
   $("oModus").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(o.modus||"werk")));
   const rg=offerteRegels(),tot=rg.reduce((x,r)=>x+r.aantal*r.prijs,0);
   $("oRegels").innerHTML=`<table><thead><tr><th>Omschrijving</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Totaal</th></tr></thead><tbody>${rg.map(r=>`<tr><td>${esc(r.omschrijving)}</td><td class="num">${String(r.aantal).replace(".",",")}</td><td class="num">${eur2(r.prijs)}</td><td class="num">${eur2(r.aantal*r.prijs)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3"><b>Totaal excl. btw</b></td><td class="num"><b>${eur2(tot)}</b></td></tr></tfoot></table>`;
-  const mb=CALC.moneybird;$("oMsg").innerHTML=mb?(mb.estimateId?`Concept staat klaar in Moneybird. <a href="https://moneybird.com/243496530102715618/estimates/${esc(mb.estimateId)}" target="_blank" rel="noopener">Open in Moneybird</a>`:`In de wachtrij sinds ${esc(new Date(mb.aangevraagd).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}. Het concept verschijnt binnen een uur in Moneybird.`):"";
+  const mb=CALC.moneybird;$("oMsg").innerHTML=mb?(mb.estimateId?`Concept staat klaar in Moneybird. <a href="https://moneybird.com/243496530102715618/estimates/${esc(mb.estimateId)}" target="_blank" rel="noopener">Open in Moneybird</a>`:`In de wachtrij sinds ${esc(new Date(mb.aangevraagd).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}. Het concept verschijnt binnen een kwartier in Moneybird.`):"";
 }
 async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("oPre").value;o.post=$("oPost").value;CALC.offerte=o;
   if(!CALC.regels.length){$("oMsg").textContent="De calculatie is nog leeg.";return}

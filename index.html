@@ -1267,7 +1267,7 @@ function renderCalc(){
     ${ws.length>1?`<div class="f"><label>Werkzaamheid</label><select data-k="werk">${ws.map(n=>`<option${n.werk===o.werk?" selected":""}>${esc(n.werk)}</option>`).join("")}</select></div>`:`<input type="hidden" data-k="werk" value="${esc(o.werk||"")}">`}
     <div class="f sm"><label>m² (optioneel)</label><input data-k="m2" inputmode="decimal" value="${esc(o.m2)}"></div>
     <div class="f w"><label>Omschrijving (komt in de offerte)</label><input data-k="oms" value="${esc(o.oms)}" placeholder="Bijv. voorgevel en zijgevel, 2 verdiepingen, baksteen"></div></div>
-    <div class="fotos"><label class="btn ${nf?"ghost":"alt"} sm fbtn${CALC.klant?"":" uit"}">${nf?"+ Meer foto's":"Foto's maken of kiezen"}<input type="file" accept="image/*" multiple data-foto="${i}" hidden${CALC.klant?"":" disabled"}></label>${CALC.klant?"":'<span class="fst">Vul bovenaan eerst de klantnaam in, dan weet de app in welke map de foto\'s horen.</span>'}${st?`<span class="fst${st.fout?" fout":""}">${esc(st.t)}</span>`:""}<div class="thumbs">${thumbsHtml(o,i)}</div></div>
+    <div class="fotos"><label class="btn ${nf?"ghost":"alt"} sm fbtn">${nf?"+ Meer foto's":"Foto's maken of kiezen"}<input type="file" accept="image/*" multiple data-foto="${i}" hidden></label>${CALC.klant||$("cKlant").value.trim()?"":'<span class="fst">Vul bovenaan eerst de klantnaam in, dan weet de app in welke map de foto\'s horen.</span>'}${st?`<span class="fst${st.fout?" fout":""}">${esc(st.t)}</span>`:""}<div class="thumbs">${thumbsHtml(o,i)}</div></div>
     ${CALC.objecten.length>1?`<button class="btn sm ghost odel" type="button" data-del="${i}">Verwijder onderdeel</button>`:""}</div>`}).join("");
   const cats=["Personeel","Materiaal","Producten"];
   if(!CALC.regels.length&&!CALC._start){const p=regelVan("P01",{pers:2,dagen:1,uren:8});if(p)CALC.regels.push(p);CALC._start=1}
@@ -1367,6 +1367,8 @@ $("cNieuw").addEventListener("click",()=>{CALC=nieuweCalc(null);document.querySe
 $("cObjAdd").addEventListener("click",()=>{readObjs();CALC.objecten.push({dienst:CALC.objecten[0].dienst,werk:"",m2:"",vuil:"normaal",oms:""});renderCalc();const l=[...document.querySelectorAll(".obj")].pop();if(l)l.scrollIntoView({behavior:"smooth",block:"center"})});
 
 $("cObjs").addEventListener("change",e=>{if(e.target.dataset.k==="dienst"){readObjs();CALC.objecten[+e.target.closest(".obj").dataset.i].werk="";renderCalc()}else if(e.target.dataset.k==="werk"){readObjs();renderCalc()}else{readObjs();renderOfferte()}});
+$("cObjs").addEventListener("click",e=>{const l=e.target.closest(".fbtn");if(!l||!CALC)return;if(!CALC.klant)CALC.klant=$("cKlant").value.trim();
+  if(!CALC.klant){e.preventDefault();const el=l.parentElement.querySelector(".fst")||document.createElement("span");el.className="fst fout";el.textContent="Vul bovenaan eerst de klantnaam in.";l.after(el);$("cKlant").focus()}},true);
 $("cObjs").addEventListener("change",e=>{const f=e.target.closest("[data-foto]");if(f&&f.files.length){fotosToevoegen(+f.dataset.foto,[...f.files]);f.value=""}});
 $("cObjs").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const[i,j]=x.dataset.fx.split(":").map(Number);readObjs();CALC.objecten[i].fotos.splice(j,1);renderCalc();return}const d=e.target.closest("[data-del]");if(d){readObjs();CALC.objecten.splice(+d.dataset.del,1);renderCalc()}});
 $("cRegels").addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;if(CALC.regels[i].schat){CALC.regels[i].schat=false;const b=e.target.closest(".rg").querySelector(".schat");if(b)b.remove()}const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small>`;renderTot()});
@@ -1391,7 +1393,7 @@ async function verklein(file){
 }
 async function fotosToevoegen(i,files){
   readObjs();const o=CALC.objecten[i];const zet=(t,fout)=>{FSTAT[i]={t,fout};const el=document.querySelector(`.obj[data-i="${i}"] .fotos`);if(el){let sp=el.querySelector(".fst.live");if(!sp){sp=document.createElement("span");sp.className="fst live";el.insertBefore(sp,el.querySelector(".thumbs"))}sp.textContent=t;sp.classList.toggle("fout",!!fout)}};
-  if(!CALC.klant){zet("Kies eerst een klant.",1);return}
+  if(!CALC.klant)CALC.klant=$("cKlant").value.trim();if(!CALC.klant){zet("Vul bovenaan eerst de klantnaam in.",1);return}
   o.fotos=o.fotos||[];const map=await zoekMap(CALC.klant);CALC.map=map;const dir=`${CALCMAP}/${map}/Foto's opname ${CALC.datum}`;
   let bestaand=[];try{bestaand=(await GF.list(dir)).map(x=>x.name)}catch(e){}
   const alle=CALC.objecten.flatMap(x=>x.fotos||[]);let n=0,ok=0;

@@ -482,6 +482,8 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
 .chip{border:1px dashed var(--line2);background:transparent;color:var(--ink);border-radius:999px;padding:4px 10px;font:300 13px "Acumin";cursor:pointer}.chip:hover{border-color:var(--bb);background:var(--tint)}
 .leeg2{font-size:13px;opacity:.6;margin:4px 0}
 .og{grid-template-columns:minmax(0,1.4fr) 140px}
+tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
+.outs .btn.sm[data-o=stop]{border-style:dashed}
 </style>
 </head>
 <body>
@@ -686,8 +688,8 @@ T.push(
 );
 const BRANCHES=["Horeca","Retail en winkels","Food, koel- en vriesopslag","Logistiek en transport","Industrie en productie","Bouw en vastgoed","VvE en woningcorporatie","Gemeente en overheid","Zorg en onderwijs","Agrarisch","Recreatie en sport","Particulier","Overig"];
 const BRONNEN=["Eigen netwerk","Aanvraag website / offertetool","Telefonische aanvraag","Mail info@","Bestaande klant","LinkedIn","Google / website","Langsgereden","Beurs of evenement","Doorverwezen","Anders"];
-const STATUS=["Nieuw","Gemaild","Gebeld","Later opnieuw","Afspraak opname","Offerte maken","Offerte verstuurd","Akkoord","Ingepland","Uitgevoerd","Klant","Geen interesse"];
-const ACTIE={"Nieuw":"Eerste mail sturen","Gemaild":"Bellen","Gebeld":"Bellen","Later opnieuw":"Opnieuw benaderen","Afspraak opname":"Opname","Offerte maken":"Offerte maken","Offerte verstuurd":"Offerte nabellen","Akkoord":"Inplannen in Shiftbase","Ingepland":"Uitvoering","Uitgevoerd":"Werkbon naar Mariska","Klant":"Vervolgvoorstel / onderhoud","Geen interesse":"Opnieuw benaderen"};
+const STATUS=["Nieuw","Gemaild","Gebeld","Later opnieuw","Afspraak opname","Offerte maken","Offerte verstuurd","Akkoord","Ingepland","Uitgevoerd","Klant","Geen interesse","Niet benaderen"];
+const ACTIE={"Nieuw":"Eerste mail sturen","Gemaild":"Bellen","Gebeld":"Bellen","Later opnieuw":"Opnieuw benaderen","Afspraak opname":"Opname","Offerte maken":"Offerte maken","Offerte verstuurd":"Offerte nabellen","Akkoord":"Inplannen in Shiftbase","Ingepland":"Uitvoering","Uitgevoerd":"Werkbon naar Mariska","Klant":"Vervolgvoorstel / onderhoud","Geen interesse":"Opnieuw benaderen","Niet benaderen":""};
 /* seizoen per dienst: maand (0=jan) waarin we bellen; null = over 6 maanden */
 const SEIZOEN={luifel:1,dak:2,gevel:2,zomer:2,graffiti:null,koel:null};
 const DOEL_WEEK=30; /* contactmomenten per week (werkplan: 25-30) */
@@ -736,6 +738,7 @@ const OUT={
   nogehoor:{l:"Geen gehoor",f:r=>{const p=(r.pogingen||0)+1;if(r.status==="Offerte verstuurd")return offerteNext(r,p);return p>=3?{pogingen:0,status:"Gemaild",actie:today(),actieType:"Opvolgmail sturen"}:{pogingen:p,status:r.status==="Nieuw"?"Gebeld":r.status,actie:addWd(2),actieType:"Bellen"}}},
   afspraak:{l:"Afspraak opname",need:"date",q:"Datum opname",f:(r,v)=>({status:"Afspraak opname",actie:v,actieType:"Opname",pogingen:0})},
   later:{l:"Later opnieuw",need:"later",f:(r,v)=>({status:"Later opnieuw",actie:v==="s"?seizoen(r.dienst):addMonths(+v),actieType:"Opnieuw benaderen",pogingen:0})},
+  stop:{l:"Niet meer benaderen",need:"text",q:"Reden (bijv. failliet, wil niet gebeld worden, past niet bij ons werk)",f:(r,v)=>({status:"Niet benaderen",actie:"",actieType:"",reden:v,pogingen:0})},
   nee:{l:"Geen interesse",need:"text",q:"Reden",f:(r,v)=>({status:"Geen interesse",actie:addMonths(12),actieType:"Opnieuw benaderen",reden:v,pogingen:0})},
   opname:{l:"Opname gedaan",f:r=>({status:"Offerte maken",actie:addWd(2),actieType:"Offerte maken"})},
   terug:{l:"Terugbelafspraak",need:"terug",q:"Wanneer wil de klant teruggebeld worden?",f:(r,v)=>{const[d,tm]=v.split("|");return{actie:d,actieType:"Terugbellen"+(tm?" om "+tm:"")+" (afgesproken)",pogingen:0,status:r.status==="Nieuw"?"Gebeld":r.status}}},
@@ -760,17 +763,18 @@ function offerteNext(r,p){
 }
 function buttonsFor(r){
   const at=r.actieType||"";
-  if(at.startsWith("Opvolgmail"))return["opvolgmail","later","nee"];
-  if(at.startsWith("Eerste mail"))return["mail","afspraak","terug","later","nee"];
+  if(at.startsWith("Opvolgmail"))return["opvolgmail","later","nee","stop"];
+  if(at.startsWith("Eerste mail"))return["mail","afspraak","terug","later","nee","stop"];
   switch(r.status){
-    case"Nieuw":case"Gemaild":case"Gebeld":case"Later opnieuw":case"Geen interesse":return["nogehoor","afspraak","terug","later","nee","mail"];
+    case"Nieuw":case"Gemaild":case"Gebeld":case"Later opnieuw":case"Geen interesse":return["nogehoor","afspraak","terug","later","nee","stop","mail"];
     case"Afspraak opname":return["opname","verzet","nee"];
     case"Offerte maken":return["offerte","verzet"];
     case"Offerte verstuurd":return["nogehoor","besprek","terug","akkoord","afgewezen"];
     case"Akkoord":return["ingepland","verzet"];
     case"Ingepland":return at.startsWith("Morgen")?["check","verzet"]:["uitgevoerd","verzet"];
     case"Uitgevoerd":return["werkbon"];
-    case"Klant":return["contact","afspraak","terug","later"];
+    case"Klant":return["contact","afspraak","terug","later","stop"];
+    case"Niet benaderen":return["terug","afspraak"];
   }return["nogehoor","afspraak","later","nee"];
 }
 const SCRIPT={
@@ -791,7 +795,7 @@ async function applyOutcome(id,key,val,note){
   const r=rows.find(x=>x.id===id);if(!r)return;const o=OUT[key];const ch=o.f(r,val);
   const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:o.l+(val&&o.need!=="later"?": "+(o.need==="terug"?fmtD(val.split("|")[0])+(val.split("|")[1]?" om "+val.split("|")[1]:""):val):""),n:note||"",w:me()});
   Object.assign(r,ch,{log,updatedAt:new Date().toISOString()});if(note)r.notitie=note;
-  await persist();if($("dlg").open)$("dlg").close();toast(`${r.bedrijf}: ${o.l}. Volgende actie ${fmtD(r.actie)}: ${r.actieType}.`);
+  await persist();if($("dlg").open)$("dlg").close();toast(r.actie?`${r.bedrijf}: ${o.l}. Volgende actie ${fmtD(r.actie)}: ${r.actieType}.`:`${r.bedrijf}: ${o.l}. Komt niet meer terug in Vandaag; blijft in de Lijst.`);
 }
 
 /* ---------- vandaag ---------- */
@@ -896,6 +900,7 @@ $("form").addEventListener("submit",async e=>{
       if(!o.actie){const web=/website|telefonisch/i.test(o.bron);rec.actie=today();rec.actieType=o.status==="Nieuw"?(web?"Bellen binnen 4 uur":"Eerste mail sturen"):ACTIE[o.status];}
       else rec.actieType=prev.status===o.status&&prev.actieType?prev.actieType:ACTIE[o.status];
       if(o.status==="Offerte verstuurd"&&!prev.offerteDatum)rec.offerteDatum=today();
+      if(o.status==="Niet benaderen"){rec.actie="";rec.actieType=""}
     }
     if(!editing)rec.log=[{d:now,t:"Aangemaakt",n:o.notitie,w:o.wie}];
     rows=[rec,...rows.filter(r=>r.id!==id)];sortRows();
@@ -933,7 +938,7 @@ function render(){
   renderToday();renderInzicht();renderCalc();if(!$("v-opnames").hidden)renderOpnames();else $("bOpn").textContent=rows.filter(r=>r.status==="Afspraak opname"&&r.actie&&r.actie<=today()).length||"";if(!$("v-offertes").hidden)renderOffertes();
   const list=rows.filter(r=>(!fs||r.status===fs)&&(!fd||r.dienst===fd)&&(!q||[r.bedrijf,r.contact,r.plaats,r.email,r.branche].join(" ").toLowerCase().includes(q)));
   if(!list.length){$("rows").innerHTML=`<tr><td colspan="7" class="empty">${rows.length?"Niets gevonden met deze filters.":"Nog geen bedrijven."}</td></tr>`;return}
-  $("rows").innerHTML=list.map(r=>`<tr data-id="${esc(r.id)}">
+  $("rows").innerHTML=list.map(r=>`<tr data-id="${esc(r.id)}"${r.status==="Niet benaderen"?' class="stop"':""}>
     <td data-l="Bedrijf"><b>${esc(r.bedrijf)}</b><small>${esc([r.plaats,r.branche].filter(Boolean).join(" · "))}</small></td>
     <td data-l="Contact">${esc(r.contact)}<small>${esc(r.functie)}</small></td>
     <td data-l="Tel / mail">${r.tel?`<a href="tel:${esc(r.tel.replace(/\s/g,""))}">${esc(r.tel)}</a>`:""}<small>${esc(r.email)}</small></td>
@@ -1145,8 +1150,9 @@ const CFG=window.ACQ_CONFIG||null,WEB=!!(CFG&&/^https?:$/.test(location.protocol
 async function webStart(){
   if(!CFG.clientId||!CFG.tenantId){bar("De webapp is nog niet gekoppeld aan Microsoft. Dat volgt zodra de beheerder toestemming heeft gegeven.",true);return}
   const pca=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:"https://login.microsoftonline.com/"+CFG.tenantId,redirectUri:location.origin+location.pathname,navigateToLoginRequestUrl:false},cache:{cacheLocation:"localStorage"}});
-  await pca.initialize();webLogin=()=>pca.loginRedirect({scopes:SCOPES,prompt:"select_account"});
-  let acc=null;try{const res=await pca.handleRedirectPromise();acc=res&&res.account}catch(e){bar("Inloggen lukte niet: "+(e.errorMessage||e.message||e),true,"Opnieuw inloggen");return}
+  await pca.initialize();const schoonMsal=()=>{try{[sessionStorage,localStorage].forEach(st=>Object.keys(st).filter(k=>/interaction\.status|request\.params|request\.state/i.test(k)).forEach(k=>st.removeItem(k)))}catch(e){}};
+  webLogin=async()=>{schoonMsal();try{await pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})}catch(e){bar("Inloggen starten lukte niet: "+(e.errorCode||e.message||e)+". Ververs de pagina met Ctrl+F5 en probeer opnieuw.",true,"Opnieuw inloggen")}};
+  let acc=null;try{const res=await pca.handleRedirectPromise();acc=res&&res.account}catch(e){schoonMsal();bar("Inloggen lukte niet: "+(e.errorCode?e.errorCode+" – ":"")+(e.errorMessage||e.message||e),true,"Opnieuw inloggen");return}
   acc=acc||pca.getAllAccounts()[0];
   if(!acc){bar("Log één keer in met je Basiq-account. Daarna blijf je ingelogd.",true,"Inloggen met Microsoft");return}
   pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";$("accBtn").hidden=false;$("accBtn").onclick=async()=>{try{await pca.clearCache()}catch(e){}pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})};

@@ -464,7 +464,7 @@ a.btn.sm{display:inline-flex;align-items:center;text-decoration:none}
 .th1 figcaption{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(18,33,61,.75);color:#fff;cursor:pointer;line-height:22px;padding:0}
 @media(max-width:700px){.wp{margin:8px 0 0;width:100%}.wp button{flex:1;font-size:13px}.kks{grid-template-columns:minmax(0,1fr)}
- body[data-werk=off] .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}body[data-werk=acq] .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:11px}}
+ body[data-werk=off] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}body[data-werk=acq] .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:11px}}
 .tab[hidden]{display:none!important}
 @media(max-width:700px){.rg{grid-template-columns:minmax(0,1fr) auto}.ro{grid-column:1;grid-row:1}.rt{grid-column:2;grid-row:1;min-width:92px}.rq{grid-column:1;grid-row:2}.rx{grid-column:2;grid-row:2;justify-self:end}
  .top .bar{gap:8px 12px}.wp button{min-height:32px;padding:5px 10px}}
@@ -520,6 +520,18 @@ tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (pointer:coarse){input,select,textarea,.rq input,.coff textarea,td select{font-size:16px!important}.th1 select{font-size:16px!important}}
+/* één kolom: kop, tabbladen, statusregel en inhoud beginnen en eindigen op dezelfde lijn */
+:root{--kol:1136px;--rand:max(4vw,16px)}
+@media(min-width:701px){
+  .top{padding-left:0;padding-right:0}
+  .top .bar,.tabs{width:auto;max-width:var(--kol);margin-left:max(var(--rand),calc((100% - var(--kol))/2));margin-right:max(var(--rand),calc((100% - var(--kol))/2))}
+  .sync{padding-left:max(var(--rand),calc((100% - var(--kol))/2));padding-right:max(var(--rand),calc((100% - var(--kol))/2))}
+  main{max-width:none;margin:0;padding-left:max(var(--rand),calc((100% - var(--kol))/2));padding-right:max(var(--rand),calc((100% - var(--kol))/2))}
+  .tabs{gap:6px}
+}
+@media(max-width:700px){main{padding-left:14px;padding-right:14px}.sync{padding-left:14px;padding-right:14px}}
+/* lege meldingen links uitlijnen, zoals de rest */
+.empty{text-align:left!important;padding-left:0!important;padding-right:0!important;margin-left:0!important}
 </style>
 </head>
 <body>

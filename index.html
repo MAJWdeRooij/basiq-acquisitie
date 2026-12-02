@@ -506,6 +506,16 @@ tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
 .mbchk{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}.mbchk li{padding:8px 10px 8px 12px;border-radius:var(--rs);background:var(--card);border-left:3px solid var(--line2);font-size:14px}
 .mbchk li.x{border-left-color:#B23A3A;font-weight:600}.mbchk li.w{border-left-color:var(--bb)}.mbchk li.ok{border-left-color:#2E8B57}
 .mbx{font:600 11px "Acumin";color:#B23A3A;margin-left:8px;white-space:nowrap}
+.robj{margin-bottom:14px;padding:14px 16px}.robj .oh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.robj .oh b{flex:1}
+.rh{font:600 13px "Acumin";text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rh .nvt{font:400 13px "Acumin";text-transform:none;letter-spacing:0}
+.ri{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr);gap:6px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2)}
+.ri>span{font-size:14px}.ri.prob{border-left:3px solid var(--bb);padding-left:8px}
+.seg.rs button{padding:7px 11px;font-size:13px}.ra{min-width:0}
+.mm{display:flex;align-items:center;gap:6px}.mm input{width:80px}
+.rsave{padding:12px 16px}
+.th1 select{font:inherit;font-size:11px;border:0;background:transparent;color:inherit}
+@media(max-width:760px){.ri{grid-template-columns:1fr}.ri .seg{justify-self:start}}
 </style>
 </head>
 <body>
@@ -521,6 +531,7 @@ tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
     <button class="tab" role="tab" aria-selected="false" data-v="nieuw" data-w="acq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><span>Nieuw</span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="opnames" data-w="off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Opnames</span><span class="badge" id="bOpn"></span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="calc" data-w="off"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Calculatie</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-v="rapporten" data-w="off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/><path d="M4 7l1.5 1.5L8 6"/></svg><span>Rapporten</span><span class="badge" id="bRap"></span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="offertes" data-w="off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Offertes</span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="mails" data-w="acq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Mails</span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="inzicht" data-w="acq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Inzicht</span></button>
@@ -625,6 +636,7 @@ tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
 
   <section class="view" id="v-opnames" hidden><div id="opnames"></div></section>
   <section class="view" id="v-offertes" hidden><div id="offertes"></div></section>
+  <section class="view" id="v-rapporten" hidden><div id="rapporten"></div></section>
   <section class="view" id="v-calc" hidden>
     <div class="calc-top">
       <div class="f"><label for="cKlant">Klant</label><input id="cKlant" list="cKlanten" placeholder="Zoek klant uit de lijst of typ een naam" autocomplete="off"><datalist id="cKlanten"></datalist></div>
@@ -954,10 +966,10 @@ $("markSent").addEventListener("click",async()=>{if(!current)return;const r=rows
   await applyOutcome(r.id,key,"","");$("mMsg").textContent=$("vMsg").textContent});
 
 /* ---------- tabs ---------- */
-const VIEWS=["vandaag","nieuw","lijst","mails","inzicht","opnames","calc","offertes"],WP={acq:["vandaag","lijst","nieuw","mails","inzicht"],off:["opnames","calc","offertes"]};
+const VIEWS=["vandaag","nieuw","lijst","mails","inzicht","opnames","calc","offertes","rapporten"],WP={acq:["vandaag","lijst","nieuw","mails","inzicht"],off:["opnames","calc","offertes","rapporten"]};
 let WERK="acq";try{WERK=localStorage.getItem("acq_werkplek")||"acq"}catch(e){}
 function werkplek(w,naar){WERK=w;try{localStorage.setItem("acq_werkplek",w)}catch(e){}document.querySelectorAll(".wp button").forEach(b=>b.setAttribute("aria-selected",b.dataset.w===w));document.querySelectorAll(".tab").forEach(t=>t.hidden=t.dataset.w!==w);$("wpTitel").textContent=w==="acq"?"Acquisitie":"Opname & offerte";document.body.dataset.werk=w;if(naar!==false)view(naar||WP[w][0])}
-function view(v){const w=WP.acq.includes(v)?"acq":"off";if(w!==WERK)werkplek(w,false);if(v==="opnames")renderOpnames();if(v==="offertes")renderOffertes();if(v==="calc"&&!PR&&GF)laadPrijzen().then(renderCalc,e=>{$("cInfo").textContent=e.message});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);if(location.hash!=="#"+v&&!/(^#|&)(code|error|state)=/.test(location.hash))history.replaceState(null,"","#"+v)}
+function view(v){const w=WP.acq.includes(v)?"acq":"off";if(w!==WERK)werkplek(w,false);if(v==="opnames")renderOpnames();if(v==="offertes")renderOffertes();if(v==="rapporten")renderRapporten();if(v==="calc"&&!PR&&GF)laadPrijzen().then(renderCalc,e=>{$("cInfo").textContent=e.message});document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v);if(location.hash!=="#"+v&&!/(^#|&)(code|error|state)=/.test(location.hash))history.replaceState(null,"","#"+v)}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>view(t.dataset.v)));
 
 
@@ -1528,6 +1540,7 @@ async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("o
   const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",adres:fa.adres,postcode:fa.postcode,plaats:fa.plaats,particulier:part,kvk:part?"":(k.kvk||""),btwNummer:part?"":(k.btw||""),factuurEmail:k.fEmail||"",werkadres:[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")},
     btwVerlegd:verl,po:part?"":(k.po||""),
     referentie:`${dienstenTxt(CALC)} – ${CALC.klant}`,pre_text:o.pre,post_text:o.post,btw:num(PR.ins["Btw %"]??21),regels:offerteRegels(),fotos:CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)),
+    diensten:[...new Set(CALC.objecten.map(x=>tplById(x.dienst).n))],school:SCHOOLRE.test(CALC.klant||"")||rapportType(rows.find(r=>r.id===CALC.klantId))==="school",
     calculatie:`${CALCMAP}/${CALC.map}/${CALC.bestand}.xlsx`,calculatieData:`${CALCMAP}/${CALC.map}/${CALC.bestand} (app-gegevens).json`,klantId:CALC.klantId,status:"wachtrij"};
   try{await GF.write(`${WACHTRIJ}/${naam}`,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}));
     CALC.moneybird={aanvraag:`${WACHTRIJ}/${naam}`,aangevraagd:req.aangevraagd};
@@ -1551,6 +1564,106 @@ $("kType").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 rows=loadLocal();sortRows();showMail();render();
 document.querySelectorAll(".wp button").forEach(b=>b.addEventListener("click",()=>werkplek(b.dataset.w)));
 {const h=(location.hash||"").slice(1);if(VIEWS.includes(h))view(h);else werkplek(WERK)}
+/* ---------- rapporten bij uitvoering: inspectie verdampers en visuele controle school ---------- */
+const RAPQ=CALCMAP+"/Wachtrij rapporten";
+const R_VOOR=["Atmosferische vervuiling van het lamellenblok","Vervuiling lekbak","Vervuiling afvoer"];
+const R_NA=["Atmosferische vervuiling van het lamellenblok","Vervuiling lekbak","Vervuiling afvoer","Toegankelijkheid","Water en voeding (220/380 V) binnen bereik","Afvoer gereinigd met roterende nozzle","Bevestiging afvoer","Diameter materiaal afvoer","Afvoer demontabel","Corrosie ophanging (profielen, draadeinden)","Corrosievorming leidingen / manifolds","Werkschakelaars per ventilator aanwezig","Bevestiging ventilatoren en roosters","Coating omkasting","HACCP-sticker aangebracht"];
+const R_SCHOOL=[["Platte daken",["Afvoeren in orde","Dakranden in orde","Algehele staat dakbedekking in orde"]],["Hellende daken",["Pannen beschadigd of weg","Pannen liggen goed aaneengesloten","Vogelnesten onder pannenrij of nok"]],["Algemene controle",["Goten leeg en schoon","Afwatering in orde","Lekkages of beschadiging aan goten","Conditie afwerklaag in orde","Conditie goot om timmering in orde","Regenpijpen los, geroest of kapot"]]];
+const R_NEG=new Set(["Pannen beschadigd of weg","Vogelnesten onder pannenrij of nok","Lekkages of beschadiging aan goten","Regenpijpen los, geroest of kapot"]);
+const R_NAAM={verdampers:"Inspectierapport verdampers",school:"Checklist visuele controle"};
+const SCHOOLRE=/\b(school|scholen|kbs|obs|ibs|pcbs|rkbs|basisschool|breedsaam|college|lyceum|campus|kindcentrum|ikc)\b/i;
+/* welk rapport hoort bij deze klant? koel/verdampers -> verdampers; school/Breedsaam -> school */
+function rapportType(r){if(!r)return"";if(r.rapport)return r.rapport;const lg=(r.log||[]).map(l=>l.n||"").join(" ");
+  if(r.dienst==="koel"||/verdamper|koelcel|condensor/i.test((r.notitie||"")+" "+lg))return"verdampers";
+  if(SCHOOLRE.test(r.bedrijf||"")||SCHOOLRE.test(r.notitie||""))return"school";return""}
+let RAP=null,RAPMSG="";
+const rapMsg=t=>{RAPMSG=t;const m=$("rMsg");if(m)m.textContent=t};
+async function rapMap(naam){let kids=[];try{kids=(await GF.list(CALCMAP)).filter(x=>x.folder).map(x=>x.name)}catch(e){}const n=normB(naam);return kids.find(k=>normB(k)===n)||veilig(naam)}
+function nieuwRapport(r,type){const d=today(),pc=[r.postcode,r.plaats].filter(Boolean).join(" ");
+  const data=type==="verdampers"?{klant:{naam:r.bedrijf,contact:r.contact||"",adres:r.adres||"",pcplaats:pc},datum:r.uitvoer||d,technicus:me(),verdampers:[nieuweVerdamper()]}
+    :{opdrachtgever:/breedsaam/i.test(r.bedrijf+" "+(r.notitie||""))?"Breedsaam":"",school:r.bedrijf,locatie:[r.adres,pc].filter(Boolean).join(", "),perceel:"",door:me(),datum:r.uitvoer||d,contact:r.contact||"",antwoorden:{},nvt:{},toelichting:{},acties:"",fotos:[]};
+  return{id:"r"+Date.now().toString(36),type,klantId:r.id,klant:r.bedrijf,datum:d,door:me(),status:"concept",data}}
+function nieuweVerdamper(){return{ruimte:"",merk:"",type:"",serie:"",vent:"",blaas:"",voor:[null,null,null],voor_actie:{},na:Array(15).fill(null),na_actie:{},diameter:"",alg:[null],opm:"",fotos:[]}}
+function getP(o,p){return p.split(".").reduce((x,k)=>x==null?x:x[k],o)}
+function setP(o,p,v){const k=p.split(".");const last=k.pop();const t=k.reduce((x,kk)=>x[kk]??(x[kk]={}),o);t[last]=v}
+/* ---- overzicht ---- */
+function rapGedaan(r){return(r.log||[]).some(l=>/^Rapport afgerond/.test(l.t))}
+async function renderRapporten(){if(RAP){renderRapForm();return}const t=today();
+  const open=rows.filter(r=>["Akkoord","Ingepland","Uitgevoerd"].includes(r.status)&&rapportType(r)&&!rapGedaan(r)).sort((a,b)=>(a.uitvoer||a.actie||"").localeCompare(b.uitvoer||b.actie||""));
+  const klaar=rows.filter(r=>rapGedaan(r)).sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||"")).slice(0,20);
+  const knop=(r,ty)=>`<button class="btn sm ${rapportType(r)===ty?"alt":"ghost"}" data-rnew="${esc(r.id)}" data-rt="${ty}">${ty==="verdampers"?"Inspectie verdampers":"Controle school"}</button>`;
+  $("bRap").textContent=open.filter(r=>(r.uitvoer||"")<=t&&r.status!=="Akkoord").length||"";
+  $("rapporten").innerHTML=`<section class="grp"><h2 class="vh">Rapport invullen bij uitvoering <small>${open.length}</small></h2><p class="gs">Klanten op Akkoord, Ingepland of Uitgevoerd met verdampers of een school. De app kiest het juiste formulier; de andere knop is er voor de uitzondering.</p>${open.length?`<div class="kks">${open.map(r=>kaartKort(r,knop(r,rapportType(r))+(rapportType(r)==="verdampers"?knop(r,"school"):knop(r,"verdampers")))).join("")}</div>`:`<p class="empty">Niets openstaand.</p>`}</section>
+   <section class="grp"><h2 class="vh">Rapport voor een andere klant</h2><div class="calc-top"><div class="f"><label for="rKlant">Klant</label><input id="rKlant" list="cKlanten" placeholder="Zoek klant uit de lijst" autocomplete="off"></div><div class="btns"><button class="btn ghost sm" type="button" data-rzoek="verdampers">Inspectie verdampers</button><button class="btn ghost sm" type="button" data-rzoek="school">Controle school</button></div></div></section>
+   <section class="grp"><h2 class="vh">Afgerond <small>${klaar.length}</small></h2>${klaar.length?`<div class="soonlist">${klaar.map(r=>{const l=[...(r.log||[])].reverse().find(x=>/^Rapport afgerond/.test(x.t));return`<div class="sitem"><div class="srow"><span class="d">${esc(fmtD((l&&l.d||"").slice(0,10)))}</span><b>${esc(r.bedrijf)}</b><span class="a">${esc(l?l.t.replace("Rapport afgerond: ",""):"")}${l&&l.n?" · "+esc(l.n):""}</span></div></div>`}).join("")}</div>`:`<p class="empty">Nog geen rapporten afgerond.</p>`}</section>`}
+async function openRapport(r,type){if(!GF){toast("Log eerst in.");return}RAPMSG="";const map=await rapMap(r.bedrijf);
+  /* een concept dat al bestaat voor deze klant en dit type eerst openen */
+  let bestaand=null;try{const l=(await GF.list(`${CALCMAP}/${map}/Rapporten`)).filter(x=>x.file&&x.name.endsWith(".json")&&x.name.startsWith(R_NAAM[type])).map(x=>x.name).sort().reverse();
+    for(const n of l){const b=await GF.read(`${CALCMAP}/${map}/Rapporten/${n}`);const j=b&&JSON.parse(new TextDecoder().decode(b));if(j&&j.klantId===r.id&&j.status!=="klaar"){bestaand=j;break}}}catch(e){}
+  RAP=bestaand||nieuwRapport(r,type);RAP.map=map;if(bestaand)RAPMSG="Concept van "+fmtD(bestaand.datum)+" geopend.";renderRapForm();scrollTo({top:0})}
+/* ---- formulier ---- */
+const segR=(path,val,labels)=>`<div class="seg rs">${labels.map((l,i)=>`<button type="button" data-sc="${path}" data-val="${i}" aria-pressed="${val===i}">${l}</button>`).join("")}</div>`;
+const inp=(path,label,ph,cls)=>`<div class="f ${cls||""}"><label>${label}</label><input data-rf="${path}" value="${esc(getP(RAP.data,path)??"")}" placeholder="${esc(ph||"")}" autocomplete="off"></div>`;
+function fotoBlok(path){const l=getP(RAP.data,path)||[];return`<div class="fotos"><label class="btn ${l.length?"ghost":"alt"} sm fbtn">${l.length?"+ Meer foto's":"Foto's maken of kiezen"}<input type="file" accept="image/*" multiple data-rfoto="${path}" hidden></label><span class="fst">${l.length?l.length+" foto"+(l.length>1?"'s":""):"nog geen foto's"}</span><div class="thumbs">${l.map((f,j)=>`<figure class="th1"><img alt="${esc(f.naam)}" data-tp="${esc(f.pad)}" src="${THUMBS[f.pad]||""}"><button type="button" class="tx" data-rfx="${path}:${j}" aria-label="Foto verwijderen">×</button><figcaption><select data-rcap="${path}:${j}">${["Vóór","Na","Detail","Locatie"].map(c=>`<option${f.bijschrift===c?" selected":""}>${c}</option>`).join("")}</select></figcaption></figure>`).join("")}</div></div>`}
+function verdamperHtml(v,i){const p=`verdampers.${i}`;
+  return`<div class="card robj"><div class="oh"><span class="on">${i+1}</span><b>Verdamper ${i+1}${v.ruimte?" · "+esc(v.ruimte):""}</b>${RAP.data.verdampers.length>1?`<button type="button" class="btn sm ghost" data-rdel="${i}">Verwijder</button>`:""}</div>
+   <div class="cag">${inp(p+".ruimte","Ruimte","bijv. Koelcel 1")}${inp(p+".merk","Merk luchtkoeler / verdamper")}${inp(p+".type","Type")}${inp(p+".serie","Serienummer")}${inp(p+".vent","Aantal ventilatoren","")}
+    <div class="f"><label>Uitblazend</label>${segR(p+".blaas",["Enkelzijdig","Dubbelzijdig"].indexOf(v.blaas),["Enkelzijdig","Dubbelzijdig"]).replaceAll('data-sc="','data-sct="')}</div></div>
+   <h3 class="rh">Vóór de werkzaamheden</h3>${R_VOOR.map((t,j)=>`<div class="ri"><span>${j+1}. ${esc(t)}</span>${segR(p+".voor."+j,v.voor[j],["Licht","Matig","Extreem"])}<input class="ra" data-rf="${p}.voor_actie.${j}" value="${esc(v.voor_actie[j]||"")}" placeholder="Actie (optioneel)"></div>`).join("")}
+   <h3 class="rh">Na de werkzaamheden</h3>${R_NA.map((t,j)=>j===7?`<div class="ri"><span>${j+1}. ${esc(t)}</span><div class="mm"><input data-rf="${p}.diameter" inputmode="numeric" value="${esc(v.diameter||"")}" placeholder="mm"> mm</div><input class="ra" data-rf="${p}.na_actie.${j}" value="${esc(v.na_actie[j]||"")}" placeholder="Actie (optioneel)"></div>`:`<div class="ri"><span>${j+1}. ${esc(t)}</span>${segR(p+".na."+j,v.na[j],["Goed","Matig","Slecht"])}<input class="ra" data-rf="${p}.na_actie.${j}" value="${esc(v.na_actie[j]||"")}" placeholder="Actie (optioneel)"></div>`).join("")}
+   <div class="ri"><span>Werkomgeving schoon en ordentelijk achtergelaten</span>${segR(p+".alg.0",v.alg[0],["Goed","Matig","Slecht"])}</div>
+   <div class="f"><label>Opmerkingen</label><textarea data-rf="${p}.opm" rows="2">${esc(v.opm||"")}</textarea></div>${fotoBlok(p+".fotos")}</div>`}
+function schoolHtml(){const d=RAP.data;
+  return`<div class="card robj"><div class="cag">${inp("opdrachtgever","Opdrachtgever","bijv. Breedsaam")}${inp("school","School")}${inp("locatie","Werklocatie","","w2")}${inp("perceel","Perceelnummer","bijv. Perceel 1 nr 25 PRP-000054")}${inp("contact","Contactpersoon locatie")}${inp("door","Controle uitgevoerd door")}<div class="f"><label>Controle uitgevoerd op</label><input type="date" data-rf="datum" value="${esc(d.datum||"")}"></div></div>
+   ${R_SCHOOL.map(([g,items])=>`<h3 class="rh">${esc(g)}${g==="Hellende daken"?`<label class="chk nvt"><input type="checkbox" data-rnvt="${esc(g)}"${d.nvt[g]?" checked":""}> niet van toepassing</label>`:""}</h3>${d.nvt[g]?"":items.map(t=>{const a=d.antwoorden[t];const prob=(a==="ja"&&R_NEG.has(t))||(a==="nee"&&!R_NEG.has(t));return`<div class="ri${prob?" prob":""}"><span>${esc(t)}</span><div class="seg rs">${["ja","nee"].map(x=>`<button type="button" data-ja="${esc(t)}" data-val="${x}" aria-pressed="${a===x}">${x==="ja"?"Ja":"Nee"}</button>`).join("")}</div><input class="ra" data-rf="toelichting.${esc(t)}" value="${esc(d.toelichting[t]||"")}" placeholder="Toelichting (optioneel)"></div>`}).join("")}`).join("")}
+   <div class="f"><label>Acties (één per regel)</label><textarea data-rf="acties" rows="3">${esc(d.acties||"")}</textarea></div>${fotoBlok("fotos")}</div>`}
+function rapCheck(){const d=RAP.data,f=[];if(RAP.type==="verdampers"){if(!d.technicus)f.push("naam technicus");d.verdampers.forEach((v,i)=>{if(v.voor.some(x=>x==null)||v.na.some((x,j)=>j!==7&&x==null)||v.alg[0]==null)f.push(`verdamper ${i+1}: niet alle punten ingevuld`)})}
+  else{R_SCHOOL.forEach(([g,items])=>{if(!d.nvt[g]&&items.some(t=>!d.antwoorden[t]))f.push(g.toLowerCase()+": niet alles ingevuld")});if(!d.door)f.push("uitgevoerd door")}return f}
+function renderRapForm(){const d=RAP.data,klaar=RAP.status==="wachtrij"||RAP.status==="klaar";
+  $("rapporten").innerHTML=`<div class="calc-top"><div><h2 class="vh" style="margin:0">${esc(R_NAAM[RAP.type])}</h2><p class="gs" style="margin:2px 0 0">${esc(RAP.klant)} · ${RAP.status==="klaar"?"PDF klaar":RAP.status==="wachtrij"?"PDF wordt gemaakt (binnen een kwartier)":"concept"}</p></div><div class="btns"><button class="btn ghost sm" type="button" id="rTerug">Terug naar overzicht</button></div></div>
+   ${RAP.type==="verdampers"?`<div class="card robj"><div class="cag">${inp("klant.naam","Klantnaam")}${inp("klant.contact","Contactpersoon")}${inp("klant.adres","Adres")}${inp("klant.pcplaats","Postcode en plaats")}<div class="f"><label>Datum uitvoering</label><input type="date" data-rf="datum" value="${esc(d.datum||"")}"></div>${inp("technicus","Naam technicus")}</div></div>${d.verdampers.map(verdamperHtml).join("")}<button type="button" class="btn ghost" id="rAdd">+ Verdamper toevoegen</button>`:schoolHtml()}
+   <div class="card rsave"><div class="btns"><button class="btn ghost" type="button" id="rSave">Tussentijds opslaan</button><button class="btn alt" type="button" id="rDone">${klaar?"Opnieuw afronden":"Afronden en PDF maken"}</button></div><p class="msg" id="rMsg">${esc(RAPMSG)}</p>${RAP.pdf&&RAP.status==="klaar"?`<p class="hint2">PDF: Calculaties › ${esc(RAP.map)} › Rapporten › ${esc(RAP.pdf.split("/").pop())}</p>`:""}</div>`;
+  laadThumbs()}
+function rapNaam(){return`${R_NAAM[RAP.type]} ${RAP.datum} ${RAP.id.slice(-4)}`}
+async function rapOpslaan(stil){if(!RAP)return false;RAP.map=RAP.map||await rapMap(RAP.klant);RAP.bijgewerkt=new Date().toISOString();
+  try{await GF.write(`${CALCMAP}/${RAP.map}/Rapporten/${rapNaam()}.json`,new Blob([JSON.stringify(RAP,null,1)],{type:"application/json"}));if(!stil)rapMsg("Opgeslagen in Calculaties › "+RAP.map+" › Rapporten.");return true}catch(e){rapMsg("Opslaan mislukt: "+(e.message||e));return false}}
+async function rapAfronden(){const f=rapCheck();if(f.length&&!confirm("Nog niet compleet:\n- "+f.join("\n- ")+"\n\nToch afronden?"))return;
+  rapMsg("Opslaan…");RAP.pdf=`${CALCMAP}/${RAP.map||await rapMap(RAP.klant)}/Rapporten/${rapNaam()}.pdf`;RAP.status="wachtrij";RAP.aangevraagd=new Date().toISOString();
+  if(!await rapOpslaan(true))return;
+  try{await GF.write(`${RAPQ}/${RAP.datum} ${veilig(RAP.klant)} ${RAP.id.slice(-4)}.json`,new Blob([JSON.stringify(RAP,null,1)],{type:"application/json"}))}catch(e){rapMsg("Afronden mislukt: "+(e.message||e));return}
+  const r=rows.find(x=>x.id===RAP.klantId);if(r){logPush(r,"Rapport afgerond: "+R_NAAM[RAP.type],RAP.type==="verdampers"?RAP.data.verdampers.length+" verdamper(s)":RAP.data.school||"");r.log[r.log.length-1].w=me();
+    if(r.status==="Uitgevoerd")r.actieType="Factureren: rapport bij de factuur voegen";await persist()}
+  RAPMSG="Afgerond. De PDF in huisstijl staat binnen een kwartier in Calculaties › "+RAP.map+" › Rapporten.";renderRapForm()}
+async function rapFotos(path,files){RAP.map=RAP.map||await rapMap(RAP.klant);const dir=`${CALCMAP}/${RAP.map}/Rapporten/Foto's ${RAP.datum}`;const l=getP(RAP.data,path)||[];setP(RAP.data,path,l);
+  let bestaand=[];try{bestaand=(await GF.list(dir)).map(x=>x.name)}catch(e){}let n=0;
+  const pre=veilig(RAP.type==="verdampers"?("Verdamper "+(+path.split(".")[1]+1)):"Controle");
+  for(const f of files){n++;rapMsg(`Foto ${n} van ${files.length} opslaan…`);const b=await verklein(f);let nr=1;while(bestaand.includes(`${pre} ${pad2(nr)}.jpg`))nr++;const naam=`${pre} ${pad2(nr)}.jpg`;bestaand.push(naam);
+    try{await GF.write(dir+"/"+naam,b);l.push({pad:dir+"/"+naam,naam,bijschrift:RAP.type==="school"?"Locatie":(l.length<2?"Vóór":"Na")});THUMBS[dir+"/"+naam]=URL.createObjectURL(b)}catch(e){rapMsg("Foto opslaan mislukt: "+(e.message||e));break}}
+  RAPMSG=`${n} foto${n>1?"'s":""} opgeslagen.`;await rapOpslaan(true);renderRapForm()}
+$("rapporten").addEventListener("click",async e=>{const b=e.target.closest("button,[data-rnvt]");if(!b)return;
+  if(b.dataset.rnew){const r=rows.find(x=>x.id===b.dataset.rnew);if(r){if(!r.rapport||r.rapport!==b.dataset.rt){/* onthoud de keuze bij de klant niet automatisch: alleen dit rapport */}openRapport(r,b.dataset.rt)}return}
+  if(b.dataset.rzoek){const n=$("rKlant").value.trim();const r=rows.find(x=>x.bedrijf===n);if(!r){toast("Kies een klant uit de lijst.");return}openRapport(r,b.dataset.rzoek);return}
+  if(!RAP)return;
+  if(b.id==="rTerug"){await rapOpslaan(true);RAP=null;RAPMSG="";renderRapporten();return}
+  if(b.id==="rAdd"){RAP.data.verdampers.push(nieuweVerdamper());renderRapForm();return}
+  if(b.dataset.rdel!=null){if(confirm("Verdamper "+(+b.dataset.rdel+1)+" verwijderen?")){RAP.data.verdampers.splice(+b.dataset.rdel,1);renderRapForm()}return}
+  if(b.dataset.sc){const v=+b.dataset.val;setP(RAP.data,b.dataset.sc,getP(RAP.data,b.dataset.sc)===v?null:v);b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b&&getP(RAP.data,b.dataset.sc)===v));return}
+  if(b.dataset.sct){const lab=["Enkelzijdig","Dubbelzijdig"][+b.dataset.val];setP(RAP.data,b.dataset.sct,lab);b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+  if(b.dataset.ja){const t=b.dataset.ja;RAP.data.antwoorden[t]=RAP.data.antwoorden[t]===b.dataset.val?undefined:b.dataset.val;renderRapForm();return}
+  if(b.dataset.rfx){const[p,j]=b.dataset.rfx.split(":");getP(RAP.data,p).splice(+j,1);renderRapForm();return}
+  if(b.id==="rSave"){await rapOpslaan();return}
+  if(b.id==="rDone"){b.disabled=true;await rapAfronden();return}});
+$("rapporten").addEventListener("input",e=>{if(!RAP)return;const el=e.target;if(!el.dataset.rf)return;setP(RAP.data,el.dataset.rf,el.value);
+  const m=el.dataset.rf.match(/^verdampers\.(\d+)\.ruimte$/);if(m){const b=el.closest(".robj").querySelector(".oh b");if(b)b.textContent=`Verdamper ${+m[1]+1}${el.value?" · "+el.value:""}`}});
+$("rapporten").addEventListener("change",e=>{if(!RAP)return;const el=e.target;
+  if(el.dataset.rnvt){RAP.data.nvt[el.dataset.rnvt]=el.checked;renderRapForm();return}
+  if(el.dataset.rcap){const[p,j]=el.dataset.rcap.split(":");getP(RAP.data,p)[+j].bijschrift=el.value;return}
+  if(el.dataset.rfoto&&el.files.length){rapFotos(el.dataset.rfoto,[...el.files]);el.value="";return}
+});
+/* status van afgeronde rapporten ophalen (PDF klaar of fout) */
+async function rapStatus(){if(!RAP||RAP.status!=="wachtrij"||!GF)return;try{const b=await GF.read(`${RAPQ}/${RAP.datum} ${veilig(RAP.klant)} ${RAP.id.slice(-4)}.json`);if(!b)return;const q=JSON.parse(new TextDecoder().decode(b));
+  if(q.status==="klaar"){RAP.status="klaar";RAPMSG="De PDF staat klaar.";await rapOpslaan(true);renderRapForm()}else if(q.status==="fout"){RAPMSG="PDF maken lukte niet: "+(q.fout||"");renderRapForm()}}catch(e){}}
+setInterval(rapStatus,60000);
 (async()=>{
   if(WEB){await webStart();return}
   if(!("showDirectoryPicker" in window)){bar("Deze browser kan niet in de gedeelde map opslaan. Open dit bestand in Microsoft Edge of Google Chrome.",true);return}

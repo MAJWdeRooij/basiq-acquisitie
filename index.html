@@ -1340,7 +1340,17 @@ function toonFact(){const d=(CALC&&CALC.klantData)||{},part=d.klanttype==="Parti
   const w=[];if(!part&&d.verlegd==="ja"&&!d.btw)w.push("Bij btw verlegd is het btw-nummer van de klant verplicht.");
   if(!$("kZelfde").checked&&!(d.fAdres&&d.fPlaats))w.push("Vul het factuuradres in.");
   const m=$("kFactMsg");m.textContent=w.length?w.join(" "):"Deze gegevens gaan mee naar de klant in de lijst en naar het contact in Moneybird, zodat na oplevering direct gefactureerd kan worden.";m.classList.toggle("warn",!!w.length)}
-function kiesKlant(naam){cMsgTxt="";for(const k in FSTAT)delete FSTAT[k];if(CALC&&CALC.klant===naam&&$("cKlant").value===naam)return;const k=rows.find(r=>r.bedrijf===naam);const leeg=!CALC||(!CALC.regels.length&&!CALC.objecten.some(x=>x.m2||x.oms));if(leeg){CALC=nieuweCalc(k||null);if(!k)CALC.klant=naam}else{readObjs();CALC.klant=naam;CALC.klantId=k?k.id:""}$("cKlant").value=naam;$("cInfo").textContent=k?k.status:"Nieuwe klant (nog niet in de lijst)";CALC.klantData=null;vulKlantVelden();renderCalc();if(PR&&!CALC.km&&(CALC.klantData.adres||CALC.klantData.plaats))berekenAfstand(true)}
+function kiesKlant(naam){cMsgTxt="";for(const k in FSTAT)delete FSTAT[k];if(CALC&&CALC.klant===naam&&$("cKlant").value===naam)return;const k=rows.find(r=>r.bedrijf===naam);/* Een calculatie verhuist NOOIT naar een andere klant. Alleen een nog niet opgeslagen calculatie zonder klant
+     (of met een half getypte naam) krijgt de gekozen klant; in alle andere gevallen start een nieuwe calculatie. */
+  const leeg=!CALC||(!CALC.regels.length&&!CALC.objecten.some(x=>x.m2||x.oms||(x.fotos||[]).length));
+  const zonderKlant=CALC&&!CALC.bestand&&!CALC.moneybird&&(!CALC.klant||CALC.klantGetypt);
+  if(leeg||!zonderKlant){CALC=nieuweCalc(k||null);if(!k)CALC.klant=naam}else{readObjs();CALC.klant=naam;CALC.klantId=k?k.id:"";delete CALC.klantGetypt}
+  $("cKlant").value=naam;$("cInfo").textContent=k?k.status:"Nieuwe klant (nog niet in de lijst)";eerdereCalcs(naam);CALC.klantData=null;vulKlantVelden();renderCalc();if(PR&&!CALC.km&&(CALC.klantData.adres||CALC.klantData.plaats))berekenAfstand(true)}
+/* bestaat er al een calculatie van deze klant? Dan aanbieden om die te openen in plaats van een nieuwe te maken */
+async function eerdereCalcs(naam){if(!GF)return;let l=[];try{l=(await laadOvz()).filter(c=>normB(String(c.Klant))===normB(naam))}catch(e){}
+  if(!l.length||!CALC||CALC.klant!==naam||CALC.bestand)return;l.sort((a,b)=>String(b.Datum).localeCompare(String(a.Datum)));
+  $("cInfo").innerHTML=`Er ${l.length>1?"zijn al "+l.length+" calculaties":"is al een calculatie"} voor deze klant: ${l.slice(0,3).map(c=>`<button class="btn sm ghost" type="button" data-ovzopen="${esc(c.ID)}">${esc(fmtD(String(c.Datum)))} · ${fmtE(num(c["Prijs excl. btw"]))}${c.Moneybird&&c.Moneybird!=="Nog niet"?" · in Moneybird":""}</button>`).join(" ")} of maak hieronder een nieuwe.`}
+$("cInfo").addEventListener("click",e=>{const b=e.target.closest("[data-ovzopen]");if(b)openBestaand(b.dataset.ovzopen)});
 async function openCalc(r){view("calc");try{await laadPrijzen()}catch(e){$("cInfo").textContent=e.message}if(r)kiesKlant(r.bedrijf);else renderCalc()}
 async function bewaarCalc(){
   readObjs();const t=totalen(CALC);if(!CALC.klant){cmsg("Kies eerst een klant.");return}
@@ -1374,7 +1384,7 @@ function klantweergave(){readObjs();const t=totalen(CALC),b=t.band/100,lo=Math.f
 }
 function calcXlsx(){dlBlob(calcXlsxBlob(),(CALC.bestand||"Calculatie "+veilig(CALC.klant)+" "+CALC.datum)+".xlsx")}
 $("cKlant").addEventListener("change",e=>kiesKlant(e.target.value.trim()));
-let kTimer=0;$("cKlant").addEventListener("input",e=>{clearTimeout(kTimer);kTimer=setTimeout(()=>{const v=e.target.value.trim();if(!CALC||!v)return;if(rows.some(r=>r.bedrijf===v)){kiesKlant(v);return}const had=!!CALC.klant;CALC.klant=v;if(!had){readObjs();renderCalc()}},500)});
+let kTimer=0;$("cKlant").addEventListener("input",e=>{clearTimeout(kTimer);kTimer=setTimeout(()=>{const v=e.target.value.trim();if(!CALC||!v)return;if(rows.some(r=>r.bedrijf===v)){kiesKlant(v);return}if(CALC.bestand||CALC.moneybird||(CALC.klant&&!CALC.klantGetypt))return;const had=!!CALC.klant;CALC.klant=v;CALC.klantGetypt=true;if(!had){readObjs();renderCalc()}},500)});
 $("cNieuw").addEventListener("click",()=>{CALC=nieuweCalc(null);document.querySelectorAll("[data-kk]").forEach(i=>{i.value="";i.checked=false});CALC.klantData={klanttype:"Zakelijk"};$("kZelfde").checked=true;toonFact();$("cKlant").value="";$("cInfo").textContent="";$("cNormMsg").textContent="";renderCalc()});
 $("cObjAdd").addEventListener("click",()=>{readObjs();CALC.objecten.push({dienst:CALC.objecten[0].dienst,werk:"",m2:"",vuil:"normaal",oms:""});renderCalc();const l=[...document.querySelectorAll(".obj")].pop();if(l)l.scrollIntoView({behavior:"smooth",block:"center"})});
 

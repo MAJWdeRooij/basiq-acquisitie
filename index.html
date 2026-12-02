@@ -1782,7 +1782,8 @@ async function sbLaad(){if(SBO&&Date.now()-SBT<5*60e3)return SBO;try{SBO=JSON.pa
 const sbMin=t=>{const[h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)};
 function sbStand(u,d){const o=SBO;if(!o)return{t:"",k:""};const af=o.afwezig.find(a=>a.mw===u&&a.van<=d&&d<=(a.tot||a.van));if(af)return{t:af.status==="aangevraagd"?"verlof aangevraagd":"afwezig",k:"x"};
   const ro=o.rooster.filter(r=>r.mw===u&&r.datum===d);if(ro.length){const tn=id=>(o.teams.find(t=>t.id===id)||{}).naam||"";return{t:"ingeroosterd "+ro.map(r=>r.start+"–"+r.eind+(tn(r.team)?" ("+tn(r.team)+")":r.oms==="andere afdeling"?" (andere afdeling)":"")).join(", "),k:"w"}}return{t:"vrij",k:"ok"}}
-function sbOms(r){return[r.bedrijf,[r.adres,r.plaats].filter(Boolean).join(" "),tplById(r.dienst).n,r.offerteNr,[r.contact,r.tel].filter(Boolean).join(" ")].filter(Boolean).join(" · ")}
+function sbOms(r){return[`Klant: ${r.bedrijf}`,[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).length?`Adres: ${[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")}`:"",[r.contact,r.tel].filter(Boolean).length?`Contactpersoon: ${[r.contact,r.tel].filter(Boolean).join(" ")}`:"",`Werk: ${[tplById(r.dienst).n,r.offerteNr].filter(Boolean).join(" · ")}`].filter(Boolean).join("\n")}
+const sbNorm=t=>String(t||"").toLowerCase().replace(/\b(fam|b\.?v|bv|vof|de|het|van|der|den)\b\.?/g,"").replace(/[^a-z0-9]+/g," ").trim();
 async function sbDialoog(r){const o=await sbLaad();$("dlgMb").querySelector(".dlgh b").textContent="Inplannen in Shiftbase";
   if(!o){$("mbBody").innerHTML=`<ul class="mbchk"><li class="w">De Shiftbase-koppeling is nog niet actief (er staat nog geen rooster uit Shiftbase klaar). Plan in Shiftbase zelf en leg hier alleen de datum vast.</li></ul><div class="btns"><button class="btn alt" type="button" id="sbDatum">Alleen datum vastleggen</button><button class="btn ghost" type="button" id="mbTerug">Annuleren</button></div>`;$("mbBody").dataset.sb=r.id;$("dlgMb").showModal();return}
   let tm="";try{tm=localStorage.getItem("sb_team")||""}catch(e){}if(!o.teams.some(t=>t.id===tm))tm=(o.teams.find(t=>/clean/i.test(t.naam))||o.teams[0]||{}).id||"";
@@ -1791,16 +1792,19 @@ async function sbDialoog(r){const o=await sbLaad();$("dlgMb").querySelector(".dl
    <div class="sbg"><div class="f"><label for="sbD">Datum</label><input type="date" id="sbD" value="${d0}" min="${today()}"></div>
     <div class="f"><label for="sbS">Begin</label><input type="time" id="sbS" value="07:00" step="900"></div><div class="f"><label for="sbE">Eind</label><input type="time" id="sbE" value="16:00" step="900"></div>
     <div class="f"><label for="sbP">Pauze (min)</label><input type="number" id="sbP" value="30" min="0" step="5" inputmode="numeric"></div></div>
-   <div class="sbg"><div class="f"><label for="sbT">Team</label><select id="sbT">${o.teams.map(t=>`<option value="${esc(t.id)}"${t.id===tm?" selected":""}>${esc(t.naam)}</option>`).join("")}</select></div>
+   <div class="sbg"><div class="f"><label for="sbT">Bus / team</label><select id="sbT">${o.teams.map(t=>`<option value="${esc(t.id)}"${t.id===tm?" selected":""}>${esc(t.naam)}</option>`).join("")}</select></div>
     <div class="f"><label for="sbK">Soort dienst</label><select id="sbK"></select></div></div>
-   <div class="f"><div class="sbh"><label>Medewerkers</label><label class="chk sball"><input type="checkbox" id="sbAll"> toon alle teams</label></div><div id="sbM" class="sbm"></div></div>
-   <div class="f"><label for="sbO">Omschrijving in het rooster</label><textarea id="sbO" rows="2">${esc(sbOms(r))}</textarea></div>
+   <div class="f"><div class="sbh"><label>Medewerkers</label><label class="chk sball"><input type="checkbox" id="sbAll" checked> alle medewerkers</label></div><div id="sbM" class="sbm"></div></div>
+   <div class="f"><label for="sbO">Omschrijving in het rooster</label><textarea id="sbO" rows="4">${esc(sbOms(r))}</textarea></div>
    <label class="chk"><input type="checkbox" id="sbN" checked> Medewerkers een melding sturen via Shiftbase</label>
    <p class="gs" id="sbMsg">Rooster uit Shiftbase van ${esc(new Date(o.gemaakt).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}.</p>
    <div class="btns"><button class="btn alt" type="button" id="sbGo">Inplannen in Shiftbase</button><button class="btn ghost" type="button" id="sbDatum">Alleen datum vastleggen</button><button class="btn ghost" type="button" id="mbTerug">Annuleren</button></div>`;
   $("mbBody").dataset.sb=r.id;sbKies(true);{const s=SBO.diensten.find(x=>x.id===$("sbK").value);if(s&&s.start){$("sbS").value=s.start;$("sbE").value=s.eind;$("sbP").value=s.pauze||0}}$("dlgMb").showModal()}
-function sbKies(nieuw){const o=SBO,t=o.teams.find(x=>x.id===$("sbT").value)||{};if(nieuw!==false){const ds=o.diensten.filter(s=>!t.afdeling||!s.afdeling||s.afdeling===t.afdeling);const k=$("sbK"),oud=k.value;
-   k.innerHTML=ds.map(s=>`<option value="${esc(s.id)}">${esc(s.naam)}${s.start?` (${esc(s.start)}–${esc(s.eind)})`:""}</option>`).join("")||`<option value="">Geen diensttypes in Shiftbase</option>`;if(ds.some(s=>s.id===oud))k.value=oud}
+function sbKies(nieuw){const o=SBO,t=o.teams.find(x=>x.id===$("sbT").value)||{},r=rows.find(x=>x.id===$("mbBody").dataset.sb)||{};if(nieuw!==false){const ds=o.diensten.filter(s=>!t.afdeling||!s.afdeling||s.afdeling===t.afdeling);const k=$("sbK"),oud=k.value;
+   const kn=sbNorm(r.bedrijf),hit=kn?ds.filter(s=>{const n=sbNorm(s.naam);return n&&(n===kn||n.includes(kn)||kn.includes(n))}):[];const rest=ds.filter(s=>!hit.includes(s)).sort((a,b)=>a.naam.localeCompare(b.naam));
+   const opt=s=>`<option value="${esc(s.id)}">${esc(s.naam)}${s.start?` (${esc(s.start)}–${esc(s.eind)})`:""}</option>`;
+   k.innerHTML=(hit.length?`<optgroup label="Bij deze klant">${hit.map(opt).join("")}</optgroup>`:"")+`<option value="nieuw">+ Nieuwe dienst: ${esc(r.bedrijf||"")}</option>`+`<optgroup label="Alle diensten">${rest.map(opt).join("")}</optgroup>`;
+   k.value=ds.some(s=>s.id===oud)||oud==="nieuw"?oud:hit.length?hit[0].id:"nieuw"}
   const d=$("sbD").value,alle=$("sbAll").checked,gek=new Set([...document.querySelectorAll("#sbM input:checked")].map(x=>x.value));
   const ms=o.medewerkers.filter(m=>alle||m.teams.includes(t.id)).sort((a,b)=>a.naam.localeCompare(b.naam));
   $("sbM").innerHTML=ms.length?ms.map(m=>{const s=sbStand(m.id,d);return`<label class="sbr"><input type="checkbox" value="${esc(m.id)}"${gek.has(m.id)?" checked":""}><b>${esc(m.naam)}</b><span class="lab ${s.k==="ok"?"":s.k==="x"?"warn":""} sb-${s.k}">${esc(s.t)}</span></label>`}).join(""):`<p class="empty">Geen medewerkers in dit team. Vink "toon alle teams" aan.</p>`}
@@ -1811,7 +1815,7 @@ $("mbBody").addEventListener("click",async e=>{const r=rows.find(x=>x.id===$("mb
   if(e.target.id==="sbDatum"){$("dlgMb").close();openCard(r);return}
   if(e.target.id!=="sbGo")return;
   const q={id:"s"+Date.now().toString(36),klantId:r.id,klant:r.bedrijf,datum:$("sbD").value,start:$("sbS").value,eind:$("sbE").value,pauze:+$("sbP").value||0,
-    team:$("sbT").value,dienst:$("sbK").value,medewerkers:[...document.querySelectorAll("#sbM input:checked")].map(x=>x.value),omschrijving:$("sbO").value.trim(),melding:$("sbN").checked,door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
+    team:$("sbT").value,dienst:$("sbK").value,dienstNaam:$("sbK").value==="nieuw"?r.bedrijf:"",medewerkers:[...document.querySelectorAll("#sbM input:checked")].map(x=>x.value),omschrijving:$("sbO").value.trim(),melding:$("sbN").checked,door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
   const fout=!q.datum?"Kies een datum.":q.datum<today()?"De datum ligt in het verleden.":!q.start||!q.eind||sbMin(q.eind)<=sbMin(q.start)?"Controleer begin- en eindtijd.":!q.dienst?"Kies een soort dienst.":!q.medewerkers.length?"Kies minstens één medewerker.":"";
   if(fout){$("sbMsg").textContent=fout;$("sbMsg").className="gs warn";return}
   const bezet=q.medewerkers.map(u=>[SBO.medewerkers.find(m=>m.id===u),sbStand(u,q.datum)]).filter(([,s])=>s.k!=="ok");

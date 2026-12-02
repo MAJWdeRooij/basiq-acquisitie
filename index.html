@@ -517,7 +517,7 @@ tr.stop td{opacity:.55}tr.stop td[data-l=Status]{opacity:1;font-weight:600}
 .th1 select{font:inherit;font-size:11px;border:0;background:transparent;color:inherit}
 @media(max-width:760px){.ri{grid-template-columns:1fr}.ri .seg{justify-self:start}}
 /* beeld vast op iPhone: niet opzij schuiven en niet inzoomen bij het aantikken van een veld */
-html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (pointer:coarse){input,select,textarea,.rq input,.coff textarea,td select{font-size:16px!important}.th1 select{font-size:16px!important}}
 /* één kolom: kop, tabbladen, statusregel en inhoud beginnen en eindigen op dezelfde lijn */
@@ -537,6 +537,21 @@ body[data-werk=uit] .top .bar h1{color:var(--bb)}
 .pdag{font:600 12px "Acumin";text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;border:1.5px solid var(--line2)}.pdag.nu{border-color:var(--bb);color:var(--bb)}.pdag.laat{border-color:#B23A3A;color:#B23A3A}
 .lab{display:inline-flex;align-items:center;font:600 12px "Acumin";padding:4px 10px;border-radius:999px;border:1.5px solid var(--line2);color:var(--ink)}.lab.warn{border-color:#B23A3A;color:#B23A3A}
 .fnot{flex-basis:100%;margin:0 0 4px;font-size:14px}
+
+/* iPhone: tabbalk tot onderrand, geen witte balk */
+html{background:#12213D;min-height:100%}
+body{min-height:100vh;min-height:100dvh}
+@media (max-width:700px){
+  .tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:#12213D}
+}
+
+/* tabs onderaan: altijd gelijk verdeeld over de hele breedte, ongeacht aantal */
+@media (max-width:700px){
+  body .tabs,body[data-werk] .tabs{display:flex;grid-template-columns:none}
+  .tabs .tab{flex:1 1 0;min-width:0}
+  .tabs .tab[hidden]{display:none}
+}
 </style>
 </head>
 <body>

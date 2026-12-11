@@ -1251,7 +1251,7 @@ function card(r,cls,gk){
   return `<article class="todo ${cls} g-${gk||groupOf(r)}${/verl/i.test(r.actieType||"")?" verl":""}" data-id="${esc(r.id)}">
    <div class="th"><div><h3>${esc(r.bedrijf||r.contact||r.email||r.tel||(r.bron?r.bron.split(" /")[0]+(r.plaats?" "+r.plaats:""):"Naam onbekend"))}</h3><div class="meta">${esc([r.contact,r.functie,r.plaats].filter(Boolean).join(" · "))}</div></div>${eur(r.bedrag)?`<div class="amt">${fmtE(eur(r.bedrag))}</div>`:""}</div>
    <div class="tags"><span class="pill act">${esc(r.actieType||ACTIE[r.status]||"Opvolgen")}</span>${lateN?`<span class="pill red">${lateN} werkdag${lateN>1?"en":""} te laat</span>`:cls==="soon"?`<span class="pill">${esc(fmtD(r.actie))}</span>`:""}<span class="pill soft">${esc(tplById(r.dienst).n)}</span>${r.offerteNr?`<span class="pill soft">${esc(r.offerteNr)}</span>`:""}</div>
-   ${last?`<div class="last"><span>${dd(last.d)}</span> ${esc(last.t)}${last.n?" · "+esc(last.n):""}${wieL(last)}</div>`:""}
+   ${last?`<div class="last"><span>${dd(last.d)}</span> ${esc(last.t)}${last.n?" · "+esc(String(last.n).replace(/\s+/g," ").slice(0,140))+(String(last.n).length>140?"…":""):""}${wieL(last)}</div>`:""}
    <div class="quick">${tel?`<a class="btn call" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nophone">Geen telefoonnummer</span>`}<button class="btn ghost mb" type="button" data-o="_mail">${ICON.mail}<span>Mail</span></button>${heeftMail(r)?`<button class="btn ghost mb" type="button" data-o="_lees">Lees mail</button>`:""}${["Afspraak opname","Offerte maken"].includes(r.status)?`<button class="btn ghost mb" type="button" data-o="_calc">Calculatie</button>`:""}</div>
    <div class="outs"><div class="ol">Uitkomst vastleggen</div><input class="nt" placeholder="Notitie (optioneel)" aria-label="Notitie"><div class="btns">${b.map(k=>`<button class="btn sm ${k==="akkoord"||k==="afspraak"||k==="ingepland"?"alt":"ghost"}" data-o="${k}">${esc(OUT[k].l)}</button>`).join("")}</div></div>
    <div class="ask" hidden></div>
@@ -1565,7 +1565,7 @@ async function runImports(){
   if(lf){try{const wb=XLSX.read(await lf.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase());
     const g=(r,...ns)=>{for(const n of ns){const i=h.indexOf(n);if(i>=0&&r[i])return String(r[i]).trim()}return""};
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;const naam=g(r,"naam","contactpersoon"),bedrijf=g(r,"bedrijf","bedrijfsnaam"),tel=g(r,"telefoon","telefoonnummer"),mail=g(r,"e-mail","email"),dat=g(r,"datum","ontvangen");
-      const id="w"+hash([dat,tel,mail,bedrijf,naam].join("|"));if(seen.has(id)||rows.some(x=>x.id===id))continue;seen.add(id);
+      const id="w"+hash([dat,tel,mail,bedrijf,naam].join("|"));if(seen.has(id)||rows.some(x=>x.id===id))continue;seen.add(id);if(!naam&&!bedrijf&&!tel&&!mail)continue; /* lege melding van de flow: geen tegel van maken */
       {const tn=tel.replace(/\D/g,"").slice(-9),ml=mail.toLowerCase();if(rows.some(x=>x.bron==="Aanvraag website / offertetool"&&(x.createdAt||"")>=addDays(-2)&&((tn&&String(x.tel||"").replace(/\D/g,"").slice(-9)===tn)||(ml&&String(x.email||"").toLowerCase()===ml))))continue}
       const dienstT=g(r,"dienst","reiniging","soort");const telN=/^\d{9}$/.test(tel.replace(/\s/g,""))?"0"+tel.replace(/\s/g,""):tel;rows.push({id,bedrijf:bedrijf||naam,contact:naam,email:mail,tel:telN,plaats:g(r,"plaats","woonplaats"),branche:bedrijf?"":"Particulier",dienst:guessDienst(dienstT),bron:"Aanvraag website / offertetool",status:"Nieuw",actie:today(),actieType:"Bellen binnen 4 uur",notitie:[dienstT,g(r,"bericht","omschrijving")].filter(Boolean).join(" · "),createdAt:now,updatedAt:now,wie:"Automatisch",log:[{d:now,t:"Websiteaanvraag binnengekomen",n:dienstT,w:"Automatisch"}],pogingen:0});newLeads++}
   }catch(e){}}
@@ -1604,6 +1604,7 @@ async function runImports(){
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;
       const dat=g(r,"datum"),van=adr(g(r,"van"))[0]||"",ond=g(r,"onderwerp"),txt=g(r,"tekst");
       const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
+      if(/^\s*\[(spam|junk|ongewenst)[^\]]*\]/i.test(ond)){seen.add(id);continue} /* spam: niet tonen */
       if(/^\s*(fw:|fwd:)?\s*nieuwe lead offerte/i.test(ond))continue; /* offertetool-mail: de koppeling maakt hier zelf een tegel van */
       const link=g(r,"link"),eerder=g(r,"eerder");
       if(!van||(dat&&dat.slice(0,10)<grens)){seen.add(id);continue}
@@ -1617,9 +1618,10 @@ async function runImports(){
       Object.assign(k,{actie:today(),actieType:"Reactie op mail: lezen en reageren"});
       logPush(k,"Mail ontvangen van "+van+(ond?": "+ond:""),txt.slice(0,300));reNew++}
   }catch(e){}}
+  const leegN=legeDubbels();
   const tlN=await importAanvragen();
   saveSeen();sortRows();
-  const p=[];if(mailNew)p.push(mailNew+" aanvra"+(mailNew>1?"gen":"ag")+" per mail");if(tlN)p.push(tlN+" aanvra"+(tlN>1?"gen":"ag")+" van teamleiders");if(newLeads)p.push(newLeads+" nieuwe websiteaanvra"+(newLeads>1?"gen":"ag"));if(mbNew)p.push(mbNew+" offertes uit Moneybird");if(mbAk)p.push(mbAk+" akkoord in Moneybird");if(mbAf)p.push(mbAf+" afgewezen in Moneybird");if(reNew)p.push(reNew+" reactie"+(reNew>1?"s":"")+" op mail");
+  const p=[];if(mailNew)p.push(mailNew+" aanvra"+(mailNew>1?"gen":"ag")+" per mail");if(tlN)p.push(tlN+" aanvra"+(tlN>1?"gen":"ag")+" van teamleiders");if(newLeads)p.push(newLeads+" nieuwe websiteaanvra"+(newLeads>1?"gen":"ag"));if(mbNew)p.push(mbNew+" offertes uit Moneybird");if(mbAk)p.push(mbAk+" akkoord in Moneybird");if(mbAf)p.push(mbAf+" afgewezen in Moneybird");if(leegN)p.push(leegN+" dubbele lege websiteaanvra"+(leegN>1?"gen":"ag")+" samengevoegd");if(reNew)p.push(reNew+" reactie"+(reNew>1?"s":"")+" op mail");
   return p.length?"Binnengehaald: "+p.join(", ")+".":"";
 }
 /* elke 5 minuten (en bij terugkeren naar de app) het nieuwste ophalen: lijst, Moneybird-status, rooster */
@@ -2464,6 +2466,15 @@ async function samenvoegen(a,b){const rang=r=>FASEVOLG.indexOf(r.status);let[hou
 /* ---------- binnengekomen mail lezen (Reacties.xlsx, gevuld door de 5-minutenrun uit info@) ---------- */
 let MAILS=null,MAILST=0;
 const mailAdr=t=>(String(t||"").toLowerCase().match(/[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}/g)||[]);
+/* lege websitetegels (geen naam/tel/mail) uit dezelfde plaats op dezelfde dag = één aanvraag die de flow vaker doorgaf */
+function legeDubbels(){const W="Aanvraag website / offertetool",leeg=x=>x.bron===W&&!(x.tel||x.email||x.contact),dag=x=>String(x.createdAt||"").slice(0,10),pl=x=>String(x.plaats||"").trim().toLowerCase();
+  const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);let n=0;const weg=new Set();
+  for(const x of rows.filter(leeg).sort((a,b)=>(a.createdAt||"").localeCompare(b.createdAt||""))){if(weg.has(x.id)||!dag(x))continue;
+    const bij=y=>y!==x&&!weg.has(y.id)&&y.bron===W&&pl(y)===pl(x)&&dag(y)&&dd(dag(y),dag(x))<=1;
+    const houd=rows.find(y=>bij(y)&&!leeg(y))||x;
+    for(const y of[x,...rows.filter(y=>bij(y)&&leeg(y))]){if(y===houd||weg.has(y.id))continue;
+      houd.log=[...(houd.log||[]),...(y.log||[]).filter(l=>!(houd.log||[]).some(h=>h.d===l.d&&h.t===l.t))].sort((a,b)=>(a.d||"").localeCompare(b.d||""));weg.add(y.id);n++}}
+  if(n){weg.forEach(i=>seen.add("del:"+i));rows=rows.filter(x=>!weg.has(x.id))}return n}
 function heeftMail(r){return(r.log||[]).some(l=>/^(Mail ontvangen van|Aanvraag per mail|Websiteaanvraag binnengekomen \(mail offertetool\))/.test(l.t||""))}
 async function laadMails(){if(MAILS&&Date.now()-MAILST<120e3)return MAILS;try{const b=GF?await GF.read(ACQMAP+"/Reacties.xlsx"):null;
   const a=b?XLSX.utils.sheet_to_json(XLSX.read(b,{type:"array"}).Sheets[XLSX.read(b,{type:"array"}).SheetNames[0]],{header:1,raw:false,defval:""}):[];const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase()),g=(r,n)=>{const i=h.indexOf(n);return i>=0?String(r[i]??""):""};

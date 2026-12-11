@@ -1604,6 +1604,7 @@ async function runImports(){
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;
       const dat=g(r,"datum"),van=adr(g(r,"van"))[0]||"",ond=g(r,"onderwerp"),txt=g(r,"tekst");
       const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
+      if(/^\s*(fw:|fwd:)?\s*nieuwe lead offerte/i.test(ond))continue; /* offertetool-mail: de koppeling maakt hier zelf een tegel van */
       const link=g(r,"link"),eerder=g(r,"eerder");
       if(!van||(dat&&dat.slice(0,10)<grens)){seen.add(id);continue}
       if(/basiq|heessels/.test(van)&&!/^\s*(fw|fwd|doorgestuurd)\s*:/i.test(ond)){seen.add(id);MSTAT.intern++;continue}

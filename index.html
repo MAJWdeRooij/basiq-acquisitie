@@ -894,7 +894,7 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 <div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <div id="terug" class="terug" hidden><button class="btn ghost sm" type="button" id="terugBtn"></button></div>
-  <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
+  <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn ghost" type="button" id="pjCalc">+ Losse calculatie</button><button class="btn ghost" type="button" id="pjCalcs">Alle calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
   <section class="view" id="v-project" hidden><div id="project"></div></section>
   <section class="view" id="v-vandaag" hidden>
     <div class="focus" aria-live="polite">
@@ -1429,7 +1429,7 @@ document.querySelectorAll(".tab").forEach(t=>t.hidden=t.dataset.w!==WERK);
 $("terugBtn").addEventListener("click",()=>{const v=((document.querySelector(".view:not([hidden])")||{}).id||"").slice(2);const pr=PJTERUG&&v!=="project"&&rows.find(x=>x.id===PJTERUG);if(pr){PJ=pr.id;view("project")}else view(OUDER[v]||"projecten")});
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{PJTERUG=""}),true);
 $("lNieuw").addEventListener("click",()=>{if(typeof resetForm==="function")resetForm();view("nieuw")});$("lMails").addEventListener("click",()=>view("mails"));
-$("offNieuw").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("offOpen").addEventListener("click",()=>view("calc"));
+$("offNieuw").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjCalc").addEventListener("click",()=>$("offNieuw").click());$("pjCalcs").addEventListener("click",()=>view("offertes"));$("offOpen").addEventListener("click",()=>view("calc"));
 
 
 /* ---------- lijst ---------- */
@@ -1603,7 +1603,7 @@ async function runImports(){
     const grens=addDays(-14);
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;
       const dat=g(r,"datum"),van=adr(g(r,"van"))[0]||"",ond=g(r,"onderwerp"),txt=g(r,"tekst");
-      const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
+      const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld|afgewerkt|afgerond|klaar|gedaan/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
       if(/^\s*\[(spam|junk|ongewenst)[^\]]*\]/i.test(ond)){seen.add(id);continue} /* spam: niet tonen */
       if(/^\s*(fw:|fwd:)?\s*nieuwe lead offerte/i.test(ond))continue; /* offertetool-mail: de koppeling maakt hier zelf een tegel van */
       const link=g(r,"link"),eerder=g(r,"eerder");
@@ -2484,7 +2484,7 @@ async function leesMail(r){$("leesBody").innerHTML=`<p class="gs">Mail ophalen�
   const dom=adr.map(e=>e.split("@")[1]).filter(d=>d&&!VRIJ.test(d));
   const m=l.filter(x=>adr.includes(x.van)||dom.includes(String(x.van).split("@")[1])).sort((a,b)=>b.dat.localeCompare(a.dat));
   const fm=(r.log||[]).filter(g=>/^Websiteaanvraag binnengekomen \(mail offertetool\)/.test(g.t||"")&&g.n).map(g=>`<article class="lm"><div class="lmh"><b>Formulier website (offertetool)</b><span>${esc(String(g.d||"").slice(0,16).replace("T"," "))}</span></div><div class="lmt">${esc(g.n)}</div></article>`).join("");
-  $("leesBody").innerHTML=fm+(m.length?m.map(x=>`<article class="lm${/groen|green|afgehandeld/i.test(x.cat)?" klaar":""}"><div class="lmh"><b>${esc(x.ond||"(geen onderwerp)")}</b><span>${esc(x.dat)} · ${esc(x.van)}${x.cat?` · <em>${esc(x.cat)}</em>`:""}</span></div><div class="lmt">${esc(x.txt||"(geen tekst)")}</div>${x.link?`<a class="btn sm ghost lmo" href="${esc(x.link)}" target="_blank" rel="noopener">Openen en beantwoorden in Outlook</a>`:""}</article>`).join("")
+  $("leesBody").innerHTML=fm+(m.length?m.map(x=>`<article class="lm${/groen|green|afgehandeld|afgewerkt|afgerond|klaar|gedaan/i.test(x.cat)?" klaar":""}"><div class="lmh"><b>${esc(x.ond||"(geen onderwerp)")}</b><span>${esc(x.dat)} · ${esc(x.van)}${x.cat?` · <em>${esc(x.cat)}</em>`:""}</span></div><div class="lmt">${esc(x.txt||"(geen tekst)")}</div>${x.link?`<a class="btn sm ghost lmo" href="${esc(x.link)}" target="_blank" rel="noopener">Openen en beantwoorden in Outlook</a>`:""}</article>`).join("")
    +`<p class="gs">Mails van de laatste 3 weken aan info@. Afgehandeld? Geef de mail in Outlook de groene categorie; binnen 5 minuten verdwijnt de taak.</p><div class="btns"><a class="btn ghost" href="https://outlook.office.com/mail/info@basiq-cleaning.nl/" target="_blank" rel="noopener">Open info@ in Outlook</a><button class="btn alt" type="button" data-lmail>Mail terugsturen</button></div>`
    :fm?"":`<p class="gs">Geen mail van ${esc(r.email||"deze klant")} gevonden in de laatste 3 weken. Kijk in Outlook bij info@.</p>`);
   $("leesBody").dataset.id=r.id}

@@ -1975,18 +1975,27 @@ function vulIn(t,k){const tt=totalen(CALC),ins=PR.ins;return String(t||"").repla
 function maakTekst(){const k=Object.assign({},rows.find(r=>isK(r,CALC.klantId))||{},CALC.klantData||{});const naam=(k&&k.contact&&!/^(heer|mevrouw|dhr|mevr)/i.test(k.contact))?k.contact.trim():"";
   const T0=d=>OTXT[d]||{w:"",u:""},lijn=t=>String(t||"").split(/\n+/).map(x=>x.trim().replace(/^[-•]\s*/,"")).filter(Boolean);
   const obj=CALC.objecten.filter(o=>o.m2||o.oms),dn=[...new Set(CALC.objecten.map(o=>o.dienst))];
-  const wk=[...new Set(CALC.objecten.map(o=>o.dienst+"|"+(o.werk||"")))];const werk=[...obj.map(o=>`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?", circa "+o.m2+" m²":""}${o.oms?": "+o.oms:""}.`),...dn.flatMap(d=>lijn(T0(d).w)),...wk.flatMap(k=>lijn((OTXT[k]||{}).w))];
-  const uits=[...new Set([...dn.flatMap(d=>lijn(T0(d).u)),...wk.flatMap(k=>lijn((OTXT[k]||{}).u))])];
+  const wk=[...new Set(CALC.objecten.map(o=>o.dienst+"|"+(o.werk||"")))];
+  /* geen dubbelingen: de onderdelen met m² en omschrijving staan al in de offerteregels; hier alleen de werkwijze per reiniging, elke zin één keer */
+  const uniek=l=>{const z=new Set();return l.map(x=>zonderHaakjes(x)).filter(x=>{const k=x.toLowerCase().replace(/[.\s]+$/,"").replace(/\s+/g," ");if(!k||z.has(k))return false;z.add(k);return true})};
+  const werk=uniek([...dn.flatMap(d=>lijn(T0(d).w)),...wk.flatMap(k=>lijn((OTXT[k]||{}).w))]);
+  const uits=uniek([...dn.flatMap(d=>lijn(T0(d).u)),...wk.flatMap(k=>lijn((OTXT[k]||{}).u))]);
   const pre=[naam?`Beste ${naam},`:"Beste heer/mevrouw,","",vulIn(T0("_inleiding").w||"Hierbij ontvangt u van ons de prijsopgave voor onderstaande diensten.",k),...(k.adres||k.plaats?["","Locatie: "+[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")]:[]),"","Werkzaamheden:",...werk.map(x=>"- "+x),...(uits.length?["","Uitsluitingen:",...uits.map(x=>"- "+x)]:[])].join("\n");
   CALC.offerte=Object.assign(CALC.offerte||{modus:"werk"},{pre,post:vulIn(T0("_slot").w||"We hopen u hiermee voldoende geïnformeerd te hebben.",k)});}
+/* naam van een onderdeel in de offerte: dienstnaam, of de gekozen werkzaamheid als die afwijkt van de standaard; nooit interne toelichting tussen haakjes (zoals "hogedruk/osmose") */
+const zonderHaakjes=w=>String(w||"").replace(/\s*\([^)]*\)/g,"").replace(/\s{2,}/g," ").trim();
+function onderdeelNaam(o){const ws=PR&&PR.normen?PR.normen.filter(n=>n.dienst===o.dienst):[],std=ws[0]&&ws[0].werk;return o.werk&&std&&o.werk!==std?zonderHaakjes(o.werk):tplById(o.dienst).n.split(" (")[0]}
+const heeftVerd=o=>o.dienst==="koel"&&Object.values(o.verd||{}).some(n=>num(n)>0);
 function offerteRegels(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk",uit=[];const r2=x=>Math.round(x*100)/100;
   if(m==="calc"){CALC.regels.forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost)uit.push({omschrijving:r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
-  else{const werkTot=t.aanb-t.rk,obj=CALC.objecten,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
-    const naamO=o=>`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`;
+  else{const vast=CALC.regels.filter(r=>r.vast&&regelQty(r));vast.forEach(r=>uit.push({omschrijving:r.oms,aantal:r2(regelQty(r)),prijs:r2(num(r.prijs))}));
+    const vastTot=vast.reduce((x,r)=>x+regelQty(r)*num(r.prijs),0),obj=CALC.objecten.filter(o=>!heeftVerd(o)||o.m2||o.oms&&CALC.objecten.length===1&&!vast.length),werkTot=t.aanb-t.rk-vastTot,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
+    const naamO=o=>`${onderdeelNaam(o)}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`;
+    if(!obj.length){if(Math.abs(r2(werkTot))>=0.01)uit.push({omschrijving:werkTot<0?"Projectkorting":"Overige werkzaamheden",aantal:1,prijs:r2(werkTot)})}
     /* niet elk onderdeel heeft m²: dan kunnen we de prijs niet eerlijk verdelen -> één regel met alle werkzaamheden */
-    if(obj.length>1&&obj.some(o=>!num(o.m2))){uit.push({omschrijving:obj.map(naamO).join(" + ").slice(0,900),aantal:1,prijs:r2(werkTot)});if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});return uit}
-    obj.forEach((o,i)=>{const deel=i===obj.length-1?rest:r2(werkTot*(tm?num(o.m2)/tm:1/obj.length));rest=r2(rest-deel);uit.push({omschrijving:`${o.werk||tplById(o.dienst).n.split(" (")[0]}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`,aantal:1,prijs:deel})});
+    else if(obj.length>1&&obj.some(o=>!num(o.m2)))uit.push({omschrijving:obj.map(naamO).join(" + ").slice(0,900),aantal:1,prijs:r2(werkTot)});
+    else obj.forEach((o,i)=>{const deel=i===obj.length-1?rest:r2(werkTot*(tm?num(o.m2)/tm:1/obj.length));rest=r2(rest-deel);uit.push({omschrijving:naamO(o),aantal:1,prijs:deel})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)})}
   return uit}
 function locatieTxt(){const k=Object.assign({},rows.find(r=>isK(r,CALC.klantId))||{},CALC.klantData||{});return k.adres||k.plaats?"Locatie: "+[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", "):""}

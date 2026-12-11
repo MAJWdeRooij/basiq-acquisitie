@@ -1475,7 +1475,7 @@ async function runImports(){
     const grens=addDays(-14);
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;
       const dat=g(r,"datum"),van=adr(g(r,"van"))[0]||"",ond=g(r,"onderwerp"),txt=g(r,"tekst");
-      const id="r"+hash([dat,van,ond].join("|"));if(seen.has(id))continue;
+      const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
       if(!van||/basiq|heessels/.test(van)||(dat&&dat.slice(0,10)<grens)){seen.add(id);continue}
       const dom=van.split("@")[1];
       let hit=rows.filter(x=>adr(x.email).includes(van));

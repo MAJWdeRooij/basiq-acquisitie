@@ -2347,6 +2347,15 @@ function renderStappen(){const nv=$("stappen");if(!nv)return;const t=today(),act
   const vis=x=>!$(x).hidden,pr=vis("v-project")?rows.find(x=>x.id===PJ):null,sel=vis("v-projecten")?PJSTAP:pr&&faseVan(pr)?faseVan(pr).k:-1;
   nv.innerHTML=`<button type="button" role="tab" data-st="0" aria-selected="${sel===0}"><span class="pjtl">Vandaag</span>${due.length?`<em class="${laat.length?"rood":""}">${due.length}</em>`:""}</button>${FASEN.map(f=>{const l=pjPer(f),n=l.filter(r=>r.actie&&r.actie<=t).length;return`<button type="button" role="tab" data-st="${f.k}" aria-selected="${sel===f.k}" title="${l.length} project${l.length===1?"":"en"}"><span class="pjtl">${esc(f.n)}</span>${n?`<em>${n}</em>`:""}</button>`}).join("")}`;
   const s=nv.querySelector("[aria-selected=true]");if(s)nv.scrollLeft=s.offsetLeft-nv.offsetWidth/2+s.offsetWidth/2}
+
+/* adres, postcode en plaats die in één veld worden getypt of geplakt, vanzelf uit elkaar halen */
+function splitsAdres(adres,pc,pl){adres=String(adres||"").trim();pc=String(pc||"").trim();pl=String(pl||"").trim();const re=/^\s*(.*?)[,\s]*\b(\d{4})\s?([A-Za-z]{2})\b[,\s]*([^,\d][^,]*?)?\s*(?:,\s*(?:nederland|nl))?\s*$/i;
+  for(const veld of ["pl","adres"]){const v=veld==="pl"?pl:adres,m=v&&v.match(re);if(!m)continue;const straat=(m[1]||"").replace(/^[\s,]+|[\s,]+$/g,""),code=m[2]+" "+m[3].toUpperCase(),plaats=(m[4]||"").trim();
+    if(veld==="pl"){pl=plaats||pl;if(straat&&!adres)adres=straat}else{adres=straat||adres;if(plaats&&(!pl||re.test(pl)))pl=plaats}if(!pc)pc=code}
+  return[adres,pc,pl]}
+document.addEventListener("change",e=>{const t=e.target;if(!t||t.tagName!=="INPUT")return;const sets=[["adres","postcode","plaats"],["kAdres","kPc","kPl"],["kFAdres","kFPc","kFPl"]];
+  for(const ids of sets){if(!ids.includes(t.id))continue;const el=ids.map(i=>$(i));if(el.some(x=>!x))return;const[a,b,c]=splitsAdres(el[0].value,el[1].value,el[2].value);
+    if(a!==el[0].value||b!==el[1].value||c!==el[2].value){el[0].value=a;el[1].value=b;el[2].value=c;el.forEach(x=>x.dispatchEvent(new Event("input",{bubbles:true})))}}},true);
 function isK(r,id){return!!r&&!!id&&(r.id===id||((r.mb&&r.mb.alias)||[]).includes(id))}
 /* ---------- dubbele klanten herkennen en samenvoegen ---------- */
 const telN=x=>String(x||"").replace(/\D/g,"").slice(-9);

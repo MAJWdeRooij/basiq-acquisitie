@@ -1185,6 +1185,8 @@ const fmtD=d=>{if(!d)return"";const x=new Date(d+"T12:00");const o={weekday:"sho
 const wdBetween=(a,b)=>{let d=new Date(a+"T12:00"),e=new Date(b+"T12:00"),n=0;while(d<e){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return n};
 
 let rows=[],editing=null,current=null;
+let MBOFF=[],MBFACT=null,MBFT=0,LEESM=[],ANTW=null;
+function vanKlant(r,o){const nb=normB(r.bedrijf),c=r.mb&&r.mb.c;return!!((c&&String(o.contactId)===String(c))||(r.offerteNr&&String(o.nummer||"").trim()===String(r.offerteNr).trim())||(nb.length>=4&&normB(o.bedrijf)===nb))}
 const tplById=id=>T.find(t=>t.id===id)||T.find(t=>t.id==="algemeen");
 const aanhef=c=>{c=(c||"").trim().replace(/[,;:.\s]+$/,"");if(!c||/^(heer|mevrouw|dhr|mevr)\.?\s*\/\s*(heer|mevrouw|mevr|dhr)\.?$/i.test(c)||/^(geachte|beste)?\s*(heer|mevrouw|heer\/mevrouw|heer\/ mevrouw)$/i.test(c))return"Geachte heer/mevrouw";const w=c.split(/\s+/);if(/^(dhr|mevr|heer|mevrouw)\.?$/i.test(w[0]))return"Geachte "+c;return"Beste "+w[0]};
 const fill=(t,r)=>({s:t.s.replaceAll("[Bedrijf]",r.bedrijf||"[Bedrijf]").replaceAll("[Datum]",r.status==="Afspraak opname"&&r.actie?fmtD(r.actie):""),b:t.b.replaceAll("[Aanhef]",r.contact?aanhef(r.contact):"Beste [Naam]").replaceAll("[Bedrijf]",r.bedrijf||"[Bedrijf]").replaceAll("[Offerte]",r.offerteNr||"").replaceAll("[Datum]",r.status==="Afspraak opname"&&r.actie?fmtD(r.actie):"[Datum]").replaceAll("[Tijd]",((r.actieType||"").match(/Opname\s+(.+)$/)||[])[1]||"[Tijd]").replaceAll("[Adres]",[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")||"[Adres]")+SIG+PS});
@@ -2549,11 +2551,9 @@ function legeDubbels(){const W="Aanvraag website / offertetool",leeg=x=>x.bron==
       houd.log=[...(houd.log||[]),...(y.log||[]).filter(l=>!(houd.log||[]).some(h=>h.d===l.d&&h.t===l.t))].sort((a,b)=>(a.d||"").localeCompare(b.d||""));weg.add(y.id);n++}}
   if(n){weg.forEach(i=>seen.add("del:"+i));rows=rows.filter(x=>!weg.has(x.id))}return n}
 /* ---------- klantkaart: alles van één klant in één venster (bij bellen, vanuit de tegel en de klantenlijst) ---------- */
-let MBOFF=[],MBFACT=null,MBFT=0;
 const OST={draft:"Concept",open:"Openstaand",late:"Verlopen",accepted:"Geaccepteerd",rejected:"Afgewezen",billed:"Gefactureerd",archived:"Gearchiveerd"},
   FSTK={draft:"Concept",scheduled:"Ingepland",open:"Openstaand",pending_payment:"Wacht op betaling",late:"Te laat",reminded:"Herinnering gestuurd",paid:"Betaald",uncollectible:"Oninbaar"};
 async function laadFact(){if(MBFACT&&Date.now()-MBFT<5*60e3)return MBFACT;try{const f=await readText("Moneybird-facturen.json");MBFACT=f?(JSON.parse(await f.text()).facturen||[]):[]}catch(e){MBFACT=MBFACT||[]}MBFT=Date.now();return MBFACT}
-const vanKlant=(r,o)=>{const c=r.mb&&r.mb.c,nb=normB(r.bedrijf);return(c&&String(o.contactId)===String(c))||(r.offerteNr&&String(o.nummer||"").trim()===String(r.offerteNr).trim())||(nb.length>=4&&normB(o.bedrijf)===nb)};
 async function openKlant(r){if(!r)return;$("dlgKlant").querySelector(".dlgh b").textContent=r.bedrijf||"Klant";$("klantBody").innerHTML=klantHtml(r,null,null);if(!$("dlgKlant").open)$("dlgKlant").showModal();$("dlgKlant").dataset.id=r.id;
   let ovz=[],fact=[];try{await sbLaad()}catch(e){}try{ovz=(await laadOvz()).filter(c=>normB(c.Klant)===normB(r.bedrijf))}catch(e){}try{fact=(await laadFact()).filter(f=>vanKlant(r,f))}catch(e){}
   if($("dlgKlant").open&&$("dlgKlant").dataset.id===r.id){$("klantBody").innerHTML=klantHtml(r,ovz,fact);laadThumbs()}}
@@ -2583,7 +2583,6 @@ $("dlgKlant").addEventListener("click",async e=>{if(e.target.closest("[data-kx]"
   const k=e.target.closest("[data-kk]");if(!k)return;$("dlgKlant").close();if(k.dataset.kk==="mail")openMail(r);if(k.dataset.kk==="lees")leesMail(r);if(k.dataset.kk==="calc")openCalc(r);if(k.dataset.kk==="tegel")openCard(r)});
 document.addEventListener("click",e=>{const a=e.target.closest("a.btn.call[href^='tel:']");if(!a||a.closest("#dlgKlant"))return;const host=a.closest("[data-id],[data-rid],.todo");const id=host&&(host.dataset.id||host.dataset.rid);const r=id&&rows.find(x=>x.id===id);if(r)setTimeout(()=>openKlant(r),300)},true);
 /* ---------- inhoudelijk antwoorden op een mail van de klant (geen acquisitiemail) ---------- */
-let LEESM=[],ANTW=null;
 const ASIT=[
  {id:"aanvraag",n:"Nieuwe aanvraag of vraag naar prijs",t:k=>`Hartelijk dank voor uw aanvraag${k.dienst?` voor ${k.dienst.toLowerCase()}`:""}${k.plaats?` in ${k.plaats}`:""}.\n\n[Antwoord op uw vraag, bijv. wat we nodig hebben of wat de werkwijze is.]\n\nOm u een passende prijs te geven, kijken we graag even op locatie. Schikt [dag en datum] rond [tijd]? Een ander moment kan natuurlijk ook.`},
  {id:"opname",n:"Afspraak voor de opname",t:k=>`Dank voor uw reactie. Hierbij bevestig ik de afspraak voor de opname op ${k.afspraak||"[dag en datum] om [tijd]"}${k.adres?` op ${k.adres}`:""}.\n\n[Eventueel: wie we treffen, waar we ons melden.]\n\nNa de opname ontvangt u binnen enkele werkdagen onze offerte.`},

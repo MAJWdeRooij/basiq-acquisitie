@@ -2743,6 +2743,11 @@ function checkMb(){if(!CALC)return;readObjs();if($("oPre")){const o=CALC.offerte
   if(!$("kZelfde").checked&&!(k.fAdres&&k.fPlaats))add("x","Vul het bedrijfs- of factuuradres in, of vink aan dat het hetzelfde is als de werklocatie.");
   {const dub=mbDubbels();if(dub.length)add("x",`Lijkt al te bestaan in Moneybird: ${dub.map(d=>mbNaam(d.c)).join(", ")}. Koppel bovenaan aan het bestaande contact, of kies "Andere klant".`)}
   if(!loc)add("w","Geen werklocatie: de offerte krijgt geen locatie.");
+  {const fa2=$("kZelfde").checked?{a:k.adres,p:k.postcode,pl:k.plaats}:{a:k.fAdres,p:k.fPostcode,pl:k.fPlaats};
+   if(!String(fa2.a||"").trim())add("x",`Straat en huisnummer van de klant ontbreken. Die komen bovenaan de offerte in Moneybird. Vul ${$("kZelfde").checked?"de werklocatie":"het bedrijfs- of factuuradres"} in.`);
+   else if(!String(fa2.p||"").trim())add("w","Postcode van de klant ontbreekt.");
+   if(!String(k.adres||"").trim()&&/^Werklocatie: .+$/m.test(String((CALC.offerte||{}).pre||"")))add("w","De werklocatie staat wel in de offertetekst, maar niet in de adresvelden. Vul hem ook bij Werklocatie in, dan komt hij ook in Shiftbase en op de foto-pdf.")}
+  if(k.contact&&!part&&String(k.contact).trim().split(/\s+/).length<2&&!/^(heer|mevrouw|dhr|mevr)/i.test(k.contact))add("w",`Bij de contactpersoon staat alleen "${k.contact}". In Moneybird komt dan "T.a.v. ${k.contact}". Vul ook de achternaam in als je die weet.`);
   if(!k.contact)add("w","Geen contactpersoon: de aanhef wordt Beste heer/mevrouw.");
   if(!k.email&&!k.fEmail)add("w","Geen e-mailadres: Moneybird kan de offerte dan niet mailen.");
   if(!part&&!k.kvk&&!k.btw)add("w","Zakelijke klant zonder KvK- en btw-nummer (mag, maar handig voor de factuur).");

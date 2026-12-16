@@ -1097,6 +1097,33 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 .mbdet>td{overflow:visible!important}
 @media(max-width:700px){.mbstap th:nth-child(1){width:96px}.mbstap th:nth-child(5){width:84px}.mbstap th:nth-child(6){width:92px}.mbstap th:nth-child(7){width:84px}}
 .pjdet2 .spoedk{background:#d64545;border-color:#d64545;color:#fff}
+/* ===== begeleide flow ===== */
+.flowbar{display:flex;gap:4px;margin:0 0 10px}
+.flowbar span{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--mut,#8a93a3);padding:6px 2px 5px;border-bottom:3px solid var(--line2,#e3e8ef);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flowbar span.af{color:var(--db,#12213d);border-bottom-color:#9fd4f7}
+.flowbar span.nu{color:var(--db,#12213d);border-bottom-color:var(--db,#12213d)}
+.flowq{background:#fff;border:1px solid var(--line2,#e3e8ef);border-radius:12px;padding:14px 16px}
+.flowt{font-family:Flounder,Impact,sans-serif;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--db,#12213d)}
+.flowt em{font-family:inherit;font-style:normal;font-size:13px;color:var(--mut,#5b6577);text-transform:none;letter-spacing:0;margin-left:6px}
+.flowu{margin:4px 0 12px;font-size:14px;color:var(--db,#12213d);line-height:1.5;max-width:70ch}
+.flowdoe{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.flowdoe .btn.big{min-height:48px;padding:10px 20px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.flowdoe .btn.call{background:var(--db);border-color:var(--db);color:#fff}.flowdoe .btn.call svg{width:18px;height:18px;fill:none;stroke:var(--bb);stroke-width:2}
+.flowdoe .btn.spoedk{background:#d64545;border-color:#d64545;color:#fff}
+.flowv{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#5b6577);margin:0 0 6px}
+.flowk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.flowkeuze{text-align:left;background:#f6f8fb;border:1px solid var(--line2,#e3e8ef);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:56px}
+.flowkeuze:hover{border-color:var(--bb)}
+.flowkeuze b{display:block;font-size:14px;color:var(--db,#12213d)}.flowkeuze small{display:block;font-size:12px;color:var(--mut,#5b6577);margin-top:2px}
+.flowkeuze.pos{background:#eef8ff;border-color:#b8e0fb}.flowkeuze.pos b{color:#0d5f9e}
+.flowkeuze.neg b{color:#8a3b3b}
+.flowq .ask{margin-top:10px;background:var(--soft,#f4f7fb);border-radius:10px;padding:10px 12px}
+.flowx{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}
+.flowx .nt{flex:1 1 100%}
+.flowmeer{display:flex;flex-wrap:wrap;gap:16px;margin:8px 2px 10px}
+.pjdet2 .dsgrid{margin-top:4px}
+@media(max-width:600px){.flowk{grid-template-columns:1fr 1fr}.flowdoe .btn.big{flex:1 1 100%;justify-content:center}.flowbar span{font-size:10px}}
+.flowdoe .btn.call{width:auto!important;height:auto!important;min-height:48px!important;padding:10px 20px!important}.flowdoe .btn.call svg{width:18px!important;height:18px!important}
 </style>
 </head>
 <body>
@@ -1417,6 +1444,7 @@ const OUT={
   stop:{l:"Niet meer benaderen",need:"text",q:"Reden (bijv. failliet, wil niet gebeld worden, past niet bij ons werk)",f:(r,v)=>({status:"Niet benaderen",actie:"",actieType:"",reden:v,pogingen:0})},
   nee:{l:"Geen interesse",need:"text",q:"Reden",f:(r,v)=>({status:"Geen interesse",actie:addMonths(12),actieType:"Opnieuw benaderen",reden:v,pogingen:0})},
   opname:{l:"Opname gedaan",f:r=>({status:"Offerte maken",actie:addWd(2),actieType:"Offerte maken"})},
+  zonderopname:{l:"Offerte zonder opname",f:r=>({status:"Offerte maken",actie:addWd(1),actieType:"Offerte maken (zonder opname)",pogingen:0})},
   terug:{l:"Terugbelafspraak",need:"terug",q:"Wanneer wil de klant teruggebeld worden?",f:(r,v)=>{const[d,tm]=v.split("|");return{actie:d,actieType:"Terugbellen"+(tm?" om "+tm:"")+" (afgesproken)",pogingen:0,status:r.status==="Nieuw"?"Gebeld":r.status}}},
   verzet:{l:"Verzet",need:"date",q:"Nieuwe datum",f:(r,v)=>({actie:v})},
   offerte:{l:"Offerte verstuurd",need:"text",q:"Offertenummer",f:(r,v)=>({status:"Offerte verstuurd",offerteNr:v,offerteDatum:today(),actie:addWd(3),actieType:"Offerte nabellen",pogingen:0})},
@@ -2869,6 +2897,44 @@ function openDossier(r,opt){if(!r)return;opt=opt||{};const zelfde=DS.id===r.id&&
 function sluitDossier(){DS.id="";pjLijst()}
 function pjMarkeer(){document.querySelectorAll(".pjrow,.mbrow").forEach(x=>x.classList.toggle("sel",!!DS.id&&(x.dataset.id===DS.id||(x.dataset.ids||"").split(",").includes(DS.id))))}
 function dsTel(r){return(r.tel||"").replace(/\s/g,"")}
+/* ===================== begeleide flow: per klant één vraag met de mogelijke antwoorden ===================== */
+const FLOWFASE=["Aanvraag","Opname","Offerte","Akkoord","Uitvoering","Factuur"];
+const LEEK={nogehoor:["Niet opgenomen","Ik probeer het later opnieuw"],afspraak:["Opname afgesproken","Kies de datum"],zonderopname:["Offerte zonder opname","Klant gaf genoeg info"],terug:["Terugbellen op afspraak","Kies dag en tijd"],later:["Nu niet, later opnieuw","Over 1, 3 of 6 maanden"],nee:["Geen interesse","Vul de reden in"],stop:["Nooit meer benaderen","Bijv. failliet"],mail:["Ik heb gemaild","Bellen over 3 dagen"],
+  opname:["Opname is gedaan","Nu de calculatie maken"],verzet:["Andere datum","Kies de nieuwe datum"],offerte:["Offerte is verstuurd","Vul het offertenummer in"],besprek:["Klant beslist later","Wanneer weet hij het?"],akkoord:["Klant gaat akkoord","Daarna inplannen"],afgewezen:["Klant wijst af","Vul reden en prijs concurrent in"],
+  ingepland:["Is ingepland","Vul de datum in"],check:["Ploeg en materieel gecheckt",""],uitgevoerd:["Het werk is klaar","Daarna afronden"],verstuurd:["Factuur is verstuurd",""],afronden:["Project afronden","Rapport en factuur klaarzetten"],werkbon:["Werkbon naar Mariska",""],contact:["Contact gehad",""],opvolgmail:["Opvolgmail verstuurd","Laatste belpoging over 5 dagen"],offmail:["Opvolgmail verstuurd","Daarna pas op de vervaldatum"]};
+function flowIdx(r){const s=r.status;return s==="Afspraak opname"?1:s==="Offerte maken"||s==="Offerte verstuurd"?2:s==="Akkoord"?3:["Ingepland","Uitgevoerd"].includes(s)?4:["Te factureren","Klant"].includes(s)?5:0}
+function flowStap(r){const s=r.status,at=r.actieType||"",tel=dsTel(r),o=MBOFF.find(x=>r.offerteNr&&String(x.nummer||"").trim()===String(r.offerteNr).trim());
+  const bel=tel?{html:`<a class="btn call big" href="tel:${esc(tel)}">${ICON.tel}<span>Bel ${esc(r.tel)}</span></a>`}:null;
+  const pa=(a,l,c)=>({html:`<button class="btn ${c||"alt"} big" type="button" data-pa="${a}">${esc(l)}</button>`}),oo=(k,l,c)=>({html:`<button class="btn ${c||"alt"} big" type="button" data-o="${k}">${esc(l)}</button>`});
+  const cal=r.dienst==="calamiteit"&&!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw"].includes(s);
+  if(cal)return{t:"Calamiteit: direct handelen",u:"Bel de klant en neem de klus aan. Hij wordt op regie uitgevoerd en achteraf gefactureerd.",doe:[bel,pa("calregie","Calamiteit aannemen","spoedk")],v:"Of wat is er anders gebeurd?",k:["nogehoor","terug","nee"]};
+  if(at.startsWith("Akkoord per mail"))return{t:"Klant gaf per mail akkoord",u:"Lees de mail en leg het akkoord vast. Daarna plan je het werk in.",doe:[],v:"Klopt het akkoord?",k:["akkoord","besprek","afgewezen"]};
+  if(at.startsWith("Opname-afspraak per mail"))return{t:"Klant stelde per mail een datum voor",u:"Leg de opname vast op de voorgestelde datum en bevestig per mail.",doe:[],v:"Wat spreek je af?",k:["afspraak","terug","nee"]};
+  if(at.startsWith("Opvolgmail offerte"))return{t:"Stuur een opvolgmail over de offerte",u:"Twee keer niet bereikt. Stuur een korte mail; daarna is de vervaldatum het volgende moment.",doe:[{html:`<button class="btn alt big" type="button" data-o="_mail">Opvolgmail opstellen</button>`}],v:"Daarna:",k:["offmail","akkoord","besprek","afgewezen"]};
+  if(at.startsWith("Opvolgmail"))return{t:"Stuur een opvolgmail",u:"Drie keer niet bereikt. Stuur een korte mail en probeer het daarna nog één keer.",doe:[{html:`<button class="btn alt big" type="button" data-o="_mail">Opvolgmail opstellen</button>`}],v:"Daarna:",k:["opvolgmail","later","nee","stop"]};
+  if(at.startsWith("Reactie op mail"))return{t:"De klant heeft gemaild",u:"Lees de mail hieronder bij Laatste activiteit en beantwoord hem. Leg daarna vast wat er is afgesproken.",doe:[{html:`<button class="btn alt big" type="button" data-lant="0">Mail lezen en beantwoorden</button>`},bel],v:"Wat is er afgesproken?",k:s==="Offerte verstuurd"?["akkoord","besprek","afgewezen","terug"]:["afspraak","zonderopname","terug","later","nee"]};
+  switch(s){
+    case"Nieuw":case"Gemaild":case"Gebeld":case"Later opnieuw":case"Terugbellen":
+      return{t:at.startsWith("Terugbellen")?at:"Bel de klant",u:"Vraag wat er gereinigd moet worden, hoe groot, waar en wanneer. Spreek een opname af, of maak meteen een offerte als dat zonder bezoek kan.",doe:[bel],v:"Wat is de uitkomst?",k:["afspraak","zonderopname","nogehoor","terug","later","nee","stop"].concat(isKoud(r)?["mail"]:[])};
+    case"Afspraak opname":return{t:`Opname ${r.actie?"op "+fmtD(r.actie):"doen"}`,u:"Ga langs, meet op en maak foto's per onderdeel. Alles gaat meteen in de calculatie.",doe:[{html:`<button class="btn alt big" type="button" data-o="_calc">Opname starten</button>`}],v:"Of:",k:["opname","verzet","nee"]};
+    case"Offerte maken":return{t:"Maak de offerte",u:"Maak de calculatie af en kies 'Offerte naar Moneybird'. Versturen naar de klant doe je in Moneybird; daarna gaat de klant hier vanzelf naar Bij klant.",doe:[{html:`<button class="btn alt big" type="button" data-o="_calc">Calculatie maken</button>`}],v:"Al verstuurd of uitgesteld?",k:["offerte","verzet"]};
+    case"Offerte verstuurd":return{t:at||"Bel de offerte na",u:`Vraag of de offerte${r.offerteNr?" "+r.offerteNr:""} duidelijk is en of de klant akkoord gaat.${o&&o.geldigTot?" Geldig tot "+fmtD(o.geldigTot)+".":""}`,doe:[bel,o&&o.pdf?{html:`<button class="btn ghost big" type="button" data-dsdoc="o|${esc(o.id||o.nummer)}|0">Offerte bekijken</button>`}:null],v:"Wat zegt de klant?",k:["akkoord","besprek","nogehoor","afgewezen"],extra:`<button class="lnk" type="button" data-o="_calc">Klant wil een aanpassing: offerte aanpassen</button>`};
+    case"Akkoord":return{t:"Plan het werk in",u:"Kies dag, bus en ploeg. De diensten komen vanzelf in Shiftbase. Bevestig de datum daarna aan de klant.",doe:[pa("plan","Inplannen")],v:"Of:",k:["verzet"]};
+    case"Ingepland":return at.startsWith("Morgen")?{t:"Morgen uitvoering",u:"Check of de ploeg en het materieel klaarstaan.",doe:[],v:"",k:["check","verzet"]}:{t:`Uitvoering ${r.uitvoer?"op "+fmtD(r.uitvoer):""}`,u:"Is het werk klaar? Rond het project dan af, zodat de factuur klaarkomt voor Mariska.",doe:[pa("afronden","Werk is klaar: afronden")],v:"Of:",k:["verzet"]};
+    case"Uitgevoerd":return{t:"Rond het project af",u:"Vul zo nodig het rapport in. Daarna zet de app de factuur klaar voor Mariska.",doe:[pa("afronden","Project afronden")],v:"",k:[]};
+    case"Te factureren":return{t:"Factuur",u:"Mariska controleert de concept-factuur in Moneybird en verstuurt hem.",doe:[],v:"",k:["verstuurd"]};
+    case"Klant":return{t:"Vaste klant",u:"Het project is klaar. Benader de klant op het juiste moment voor een vervolgopdracht.",doe:[bel],v:"Wat is er gebeurd?",k:["contact","afspraak","terug","later","stop"]};
+    case"Geen interesse":return{t:"Geen interesse",u:"Probeer het later nog eens als het moment beter is.",doe:[bel],v:"Wat is er gebeurd?",k:["afspraak","terug","later","stop"]};
+    case"Niet benaderen":return{t:"Niet meer benaderen",u:r.reden?"Reden: "+r.reden:"",doe:[],v:"",k:["terug","afspraak"]};}
+  return{t:"Volgende stap",u:"",doe:[bel],v:"Wat is er gebeurd?",k:buttonsFor(r)}}
+function flowHtml(r){const f=flowStap(r),i=flowIdx(r);
+  return`<div class="flowbar">${FLOWFASE.map((n,j)=>`<span class="${j<i?"af":j===i?"nu":""}">${n}</span>`).join("")}</div>
+   <div class="flowq"><div class="flowt">${esc(f.t)}${r.actie&&r.actie<today()?` <em>sinds ${esc(fmtD(r.actie))}</em>`:r.actie?` <em>${esc(fmtD(r.actie))}</em>`:""}</div>${f.u?`<p class="flowu">${esc(f.u)}</p>`:""}
+    ${f.doe.filter(Boolean).length?`<div class="flowdoe">${f.doe.filter(Boolean).map(x=>x.html).join("")}</div>`:""}
+    ${f.k.length?`${f.v?`<div class="flowv">${esc(f.v)}</div>`:""}<div class="flowk">${f.k.filter(k=>OUT[k]).map(k=>`<button class="flowkeuze${["akkoord","afspraak","opname","uitgevoerd","offerte","zonderopname"].includes(k)?" pos":["nee","stop","afgewezen"].includes(k)?" neg":""}" type="button" data-o="${k}"><b>${esc((LEEK[k]||[OUT[k].l])[0])}</b>${(LEEK[k]||[])[1]?`<small>${esc(LEEK[k][1])}</small>`:""}</button>`).join("")}</div>`:""}
+    <div class="ask" hidden></div>
+    <div class="flowx">${f.extra||""}<button class="lnk" type="button" data-flownot>+ Notitie</button><input class="nt" placeholder="Notitie bij je keuze (optioneel)" aria-label="Notitie" hidden></div></div>`}
+
 /* ======================= klantregel openklappen: compact dossier onder de regel ======================= */
 function dsBijl(d){return(d.bijlagen||[]).filter(b=>!/voorwaarden/i.test(b.naam||""))}
 function dsTijdlijn(r,mails){const uit=[],gz=new Set();
@@ -2880,8 +2946,7 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
   let knop=a&&!["uitkomst","bel","mail","calc","geen"].includes(a)?(a==="mbfac"?`<a class="btn alt" href="https://moneybird.com/${MBADM}/sales_invoices/${esc(n.k.x)}" target="_blank" rel="noopener">${esc(n.k.l)}</a>`:`<button class="btn alt" type="button" data-pa="${a}">${esc(n.k.l)}</button>`):"";
   const klein=[];
   const cal=r.dienst==="calamiteit"&&!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw"].includes(r.status);
-  if(cal)knop=`<button class="btn spoedk" type="button" data-pa="calregie">Calamiteit aannemen (regie)</button>`;
-  else if(!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw","Terugbellen"].includes(r.status))klein.push(`<button class="lnk" type="button" data-pa="direct">Direct inplannen zonder offerte</button>`);
+  if(!cal&&!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw","Terugbellen"].includes(r.status))klein.push(`<button class="lnk" type="button" data-pa="direct">Direct inplannen zonder offerte</button>`);
   if(r.status==="Afspraak opname"&&r.actie)klein.push(`<a class="lnk" href="${esc(agendaLink(r,r.actie,((r.actieType||"").match(/(\d{1,2}:\d{2})/)||[])[1]||"","opname"))}" target="_blank" rel="noopener">In Outlook-agenda</a>`);
   const db=dubbelVan(r),leeg=!r.bedrijf&&!r.contact&&!r.email&&!r.tel;
   const off=MBOFF.filter(o=>vanKlant(r,o)&&o.status!=="archived").sort((x,y)=>String(y.datum).localeCompare(String(x.datum))).slice(0,4);
@@ -2892,13 +2957,12 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
   el.innerHTML=`<div class="todo dsact" data-id="${esc(r.id)}">
     ${leeg?`<div class="dub leeg">Lege aanvraag: geen naam, telefoon of e-mail. <button type="button" class="btn sm" data-pa="leegweg">Verwijderen</button></div>`:""}
     ${db.length?`<div class="dub">Lijkt dezelfde klant als <b>${esc(db[0].bedrijf||db[0].email)}</b> (${esc(db[0].status)}) <button type="button" class="btn sm" data-pa="samen" data-met="${esc(db[0].id)}">Samenvoegen</button></div>`:""}
-    <div class="quick">${tel?`<a class="btn call" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:""}${knop}<button class="btn ${knop?"ghost":"alt"} uitk" type="button" data-dsuitk>Uitkomst vastleggen</button>${r.email||heeftMail(r)?`<button class="btn ghost" type="button" data-dsmail>${ICON.mail}<span>Mail</span></button>`:""}</div>
-    <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div>
-    <div class="outs" ${DS.uitk?"":"hidden"}><input class="nt" placeholder="Notitie (optioneel)" aria-label="Notitie"><div class="btns">${buttonsFor(r).map(k=>`<button class="btn sm ${k==="akkoord"||k==="afspraak"||k==="ingepland"?"alt":"ghost"}" data-o="${k}">${esc(OUT[k].l)}</button>`).join("")}</div></div>
-    <div class="ask" hidden></div></div>
+    ${flowHtml(r)}
+    <div class="flowmeer">${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail sturen of beantwoorden</button>`:""}${klein.join("")}</div>
+    <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div></div>
    <div class="dsgrid">
     <div class="dsblok"><h5>Klant</h5>${[r.contact&&`<div>${esc(r.contact)}${r.functie?`, ${esc(r.functie)}`:""}</div>`,r.email&&`<div><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></div>`,adr&&`<div>${esc(adr)}</div>`].filter(Boolean).join("")||`<div class="kkleeg">Geen gegevens</div>`}
-     ${r.notitie?`<p class="dsnot2">${esc(r.notitie)}</p>`:""}${klein.length?`<div class="dsklein2">${klein.join("")}</div>`:""}</div>
+     ${r.notitie?`<p class="dsnot2">${esc(r.notitie)}</p>`:""}</div>
     <div class="dsblok"><h5>${off.length?"Offerte":"Offerte en calculatie"}</h5>${off.map(o=>docRegel(o,"o")).join("")||`<div class="kkleeg">Nog geen offerte in Moneybird.</div>`}
      <div class="dsklein2"><button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":off.length?"Calculatie openen":"Calculatie maken"}</button></div>
      ${pl.length?`<h5>Planning</h5>${pl.slice(0,3).map(g=>`<div>${esc(fmtD(g.datum))} ${esc(g.start)}–${esc(g.eind)} · ${esc(g.mw.map(sbNaam).map(x=>x.replace(/\s*\(.*\)$/,"").split(" ")[0]).join(", "))}${g.hand?"":` <button type="button" class="lnk" data-pa="wijzig" data-bco="${esc(g.key)}">wijzigen</button>`}</div>`).join("")}`:""}
@@ -2917,6 +2981,7 @@ function dsMailMenu(r){const m=document.querySelector("#dossier .dsmailmenu");if
 async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id===DS.id);if(!r||!el)return;
   if(e.target.closest("a[href]")&&!e.target.closest("[data-pa]"))return;
   if(e.target.closest("[data-dsuitk]")){DS.uitk=!DS.uitk;const o=el.querySelector(".outs");o.hidden=!DS.uitk;if(DS.uitk){const i=o.querySelector(".nt");if(i)i.focus({preventScroll:true})}return}
+  if(e.target.closest("[data-flownot]")){const i=el.querySelector(".flowx .nt");i.hidden=!i.hidden;if(!i.hidden)i.focus();return}
   if(e.target.closest("[data-dsalles]")){DS.alles=!DS.alles;renderDossier();return}
   const dm=e.target.closest("[data-dsmail]");if(dm){DS.mailmenu=!DS.mailmenu;if(DS.mailmenu)dsMailMenu(r);else el.querySelector(".dsmailmenu").hidden=true;return}
   const la=e.target.closest("[data-lant]");if(la){openAntw(r,LEESM[+la.dataset.lant]);return}

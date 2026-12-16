@@ -1181,6 +1181,83 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 .vdinbox>summary .pjgh::after{content:" ▸";color:var(--mut,#5b6577)}.vdinbox[open]>summary .pjgh::after{content:" ▾"}
 .vdinbox>summary .vdu{margin:0}
 .vdinbox .g-inbox>h2{display:none}
+/* ===== mailvenster in huisstijl ===== */
+.dlgsend{border:0;border-radius:14px;padding:0;width:min(720px,calc(100% - 20px));max-height:calc(100vh - 30px);overflow:hidden;box-shadow:0 20px 60px rgba(18,33,61,.35)}
+.dlgsend[open]{display:flex;flex-direction:column}
+.dlgsend::backdrop{background:rgba(18,33,61,.55)}
+.sdkop{background:var(--db,#12213D);color:#fff;padding:16px 20px 14px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid var(--bb,#52BCF7)}
+.sdnu{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--bb,#52BCF7)}
+.sdkop h3{font-family:Flounder,Impact,sans-serif;font-size:24px;letter-spacing:.02em;text-transform:uppercase;margin:2px 0 0;color:#fff}
+.sdx{background:none;border:0;color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 4px;opacity:.8}
+.sdbody{padding:14px 20px;overflow:auto;flex:1}
+.sdrij{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line2,#e9edf3);padding:6px 0}
+.sdl{width:44px;flex:0 0 44px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#5b6577)}
+.sdrij input,.sdrij select{flex:1;border:0;background:none;font:inherit;font-size:15px;padding:6px 0;color:var(--db,#12213D);outline:none}
+.sdseg{display:flex;gap:6px;flex-wrap:wrap}
+.sdseg button{border:1.5px solid var(--line2,#d9e0ea);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--db,#12213D);cursor:pointer}
+.sdseg button[aria-pressed=true]{background:var(--db,#12213D);border-color:var(--db,#12213D);color:#fff}
+.sdond{width:100%;border:0;border-bottom:1px solid var(--line2,#e9edf3);font:inherit;font-size:17px;font-weight:700;color:var(--db,#12213D);padding:12px 0 10px;outline:none}
+.sdtxt{width:100%;border:0;font:inherit;font-size:15px;line-height:1.6;color:#1d2a40;padding:12px 0;resize:vertical;outline:none;min-height:220px}
+.sdtxt.fout{background:#fff7e6;border-radius:8px;padding:12px}
+.sdhand{white-space:pre-line;font-size:13.5px;line-height:1.5;color:var(--mut,#5b6577);border-left:3px solid var(--bb,#52BCF7);padding:2px 0 2px 10px;margin:4px 0 6px}
+.sdvoet{display:flex;align-items:center;gap:14px;padding:12px 20px;border-top:1px solid var(--line2,#e9edf3);background:#fbfcfe}
+.sdmsg{flex:1;margin:0;font-size:13px;color:#b03a2e}
+.sdalt{font-size:13px;color:var(--mut,#5b6577);text-decoration:underline}
+.sdgo{background:var(--bb,#52BCF7)!important;border-color:var(--bb,#52BCF7)!important;color:var(--db,#12213D)!important;font-weight:700;min-height:44px;padding:10px 26px;border-radius:10px}
+@media(max-width:600px){.dlgsend{width:100%;max-height:100vh;border-radius:0}.sdvoet{flex-wrap:wrap}.sdgo{flex:1 1 100%}}
+/* ---------- klantkaart: alles in één oogopslag ---------- */
+.kkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:1100px){.kkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.kkg{grid-template-columns:1fr}}
+.kkb{background:var(--card,#fff);border:1px solid var(--line2,#e3e8ef);border-top:3px solid var(--bb,#52BCF7);border-radius:10px;padding:12px 14px;min-width:0}
+.kkb h5{margin:0 0 8px;font-family:Flounder,Impact,sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--db,#12213D);display:flex;align-items:center;gap:6px}
+:root[data-theme=dark] .kkb h5{color:#fff}
+.kkb h5 i{font-style:normal;font-family:inherit;background:var(--bb,#52BCF7);color:var(--db,#12213D);border-radius:20px;padding:0 7px;font-size:12px;line-height:18px}
+.kkn{font-weight:700;font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
+.kkr{display:grid;grid-template-columns:72px 1fr;gap:6px;font-size:13px;line-height:1.45;padding:3px 0;border-top:1px dashed var(--line2,#e3e8ef);overflow-wrap:anywhere}
+.kkr span{color:var(--mut,#5b6577);font-size:12px}.kkr b{font-weight:600}.kkr small{font-weight:400;color:var(--mut,#5b6577)}
+.kkr a{color:var(--bb2,#1f8fd6);text-decoration:none;font-weight:600}.kkr em{color:var(--gr,#B2B2B2);font-style:normal}
+.kktags{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mut,#5b6577);margin-bottom:6px;align-items:center}
+.kktag{background:var(--db,#12213D);color:#fff;border-radius:20px;padding:2px 9px;font-weight:600}
+.kktxt{margin:0;font-size:13px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.kkleeg{margin:0;font-size:13px;color:var(--mut,#5b6577)}
+.kklnk{background:none;border:0;padding:0;margin-top:6px;color:var(--bb2,#1f8fd6);font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+.kklnk:hover{text-decoration:underline}
+.kkfoto{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kkth{position:relative;padding:0;border:0;border-radius:6px;overflow:hidden;aspect-ratio:1;background:var(--line2,#e3e8ef);cursor:zoom-in}
+.kkth img{width:100%;height:100%;object-fit:cover;display:block}
+.kkth b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,33,61,.65);color:#fff;font-size:16px}
+.kkb .dsdoc{border:0;border-top:1px dashed var(--line2,#e3e8ef);padding:6px 0;margin:0;background:none}
+.kkb .dsdoc:first-of-type{border-top:0;padding-top:0}
+.kkb .dsdl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.kkb .dsbd2{margin-left:auto;font-weight:700}
+.kkb .dsbl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.kkb .dsth{width:38px;height:38px}
+.kkplan{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:13px;padding:6px 0;border-top:1px dashed var(--line2,#e3e8ef)}
+.kkplan span{background:#e6f5fe;color:var(--db,#12213D);border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kkplan .kklnk{margin:0}
+.kkvoet{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line2,#e3e8ef)}
+.kkvoet .lnk{color:var(--bb2,#1f8fd6)!important;font-weight:600!important;font-size:13px}
+.kkvoet [data-dsdel]{margin-left:auto;color:#b4372f!important}
+.btn.kkhist{background:var(--db,#12213D);color:#fff;border-radius:8px;display:inline-flex;align-items:center;gap:8px}
+.btn.kkhist i{font-style:normal;background:var(--bb,#52BCF7);color:var(--db,#12213D);border-radius:20px;padding:0 7px;font-size:12px;line-height:18px}
+@media(max-width:620px){.kkvoet{gap:12px}.btn.kkhist{width:100%;justify-content:center}.kkvoet [data-dsdel]{margin-left:0}}
+/* popup notities & historie */
+.dlghist{width:min(680px,calc(100% - 20px))}
+.dlghist .hbody{padding:6px 22px 22px;max-height:calc(100vh - 150px);overflow:auto}
+.hsec h5{margin:16px 0 8px;font-family:Flounder,Impact,sans-serif;font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--db,#12213D)}
+.htxt{white-space:pre-line;font-size:14px;line-height:1.55;background:#f5f8fb;border-left:3px solid var(--bb,#52BCF7);border-radius:6px;padding:10px 12px;color:#12213D}
+.hlijst{list-style:none;margin:0;padding:0}
+.hlijst li{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line2,#e3e8ef);font-size:14px;line-height:1.45}
+.hlijst li:first-child{border-top:0}
+.hlijst .hd{color:var(--mut,#5b6577);font-size:12px;padding-top:2px}
+.hlijst small{display:block;color:var(--mut,#5b6577);font-size:13px;white-space:pre-line;margin-top:2px}.hlijst small.hw{font-size:11px;font-style:italic}
+.hlijst li.m b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bb,#52BCF7);margin-right:6px;vertical-align:1px}
+.hlijst details summary{cursor:pointer;color:var(--bb2,#1f8fd6);font-size:13px;font-weight:600;margin-top:3px}
+.hlijst details .htxt{margin-top:6px;font-size:13px}
+.hact{display:flex;gap:14px}
+
+.kkg{margin:0 0 12px}
+.dsflow{margin-top:0}
 </style>
 </head>
 <body>
@@ -1280,7 +1357,7 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
           <button class="btn ghost" type="button" id="markSent" hidden>Gemaild ✓</button>
         </div>
         <p class="msg" id="mMsg" role="status"></p>
-        <p class="note">Kies in Outlook bij <b>Van</b> het adres info@basiq-cleaning.nl. Er wordt niets automatisch verstuurd.</p>
+        <p class="note">Er gaat nooit iets automatisch de deur uit: je controleert de mail en klikt zelf op Versturen.</p>
       </div>
     </div>
   </section>
@@ -1395,10 +1472,22 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 <dialog id="dlgMb" class="dlg" aria-label="Offerte naar Moneybird"><div class="dlgh"><b>Offerte naar Moneybird</b><button class="btn sm ghost" id="mbX" type="button">Terug</button></div><div id="mbBody"></div></dialog>
 <dialog id="dlgKlant" class="dlg dlgklant" aria-label="Klant"><div class="dlgh"><b>Klant</b><button class="btn sm ghost" type="button" data-kx>Sluiten</button></div><div id="klantBody"></div></dialog>
 <dialog id="dlgDoc" class="dlg dlgdoc" aria-label="Document"><div class="dlgh"><b>Document</b><button class="btn sm ghost" type="button" data-dx>Sluiten</button></div><div class="doctabs" id="docTabs"></div><div class="docview" id="docView"></div><div class="btns"><a class="btn ghost sm" id="docNieuw" target="_blank" rel="noopener">Openen in nieuw tabblad</a><a class="btn ghost sm" id="docDown" download>Downloaden</a></div></dialog>
+<dialog id="dlgHist" class="dlgsend dlghist" aria-label="Notities en historie"><div class="sdkop"><div><span class="sdnu">Notities &amp; historie</span><h3 id="hKop">Klant</h3></div><button class="sdx" data-hx>×</button></div><div class="hbody" id="hBody"></div></dialog>
+<dialog id="dlgSend" class="dlgsend" aria-label="Mail versturen">
+<div class="sdkop"><div><span class="sdnu">Mail</span><h3 id="sKop">Mail versturen</h3></div><button class="sdx" type="button" data-sx aria-label="Sluiten">×</button></div>
+<div class="sdbody">
+ <div class="sdrij"><span class="sdl">Aan</span><input id="sAan" type="email" autocomplete="off" placeholder="e-mailadres"></div>
+ <div class="sdrij"><span class="sdl">Van</span><div class="sdseg" id="sVanSeg"><button type="button" data-van="mij">Mijn adres</button><button type="button" data-van="info">info@basiq-cleaning.nl</button></div><input type="hidden" id="sVan" value="mij"></div>
+ <div class="sdrij" id="sTplF"><span class="sdl">Tekst</span><select id="sTpl"></select></div>
+ <input id="sOnd" class="sdond" placeholder="Onderwerp">
+ <textarea id="sTxt" class="sdtxt" rows="12"></textarea>
+ <div class="sdhand" id="sHand"></div>
+</div>
+<div class="sdvoet"><p class="sdmsg" id="sMsg" role="status"></p><a class="sdalt" id="sOut" href="#">Openen in Outlook</a><button class="btn sdgo" type="button" id="sGo">Versturen</button></div></dialog>
 <dialog id="dlgAntw" class="dlg dlgantw" aria-label="Antwoord"><div class="dlgh"><b>Antwoord opstellen</b><button class="btn sm ghost" type="button" data-ax>Sluiten</button></div>
 <div class="f"><label for="aSit">Waar gaat de mail over?</label><select id="aSit"></select></div><p class="gs" id="aVraag"></p>
 <div class="f"><label for="aTxt">Antwoord (vul de [haakjes] aan)</label><textarea id="aTxt" rows="14"></textarea></div>
-<div class="btns"><button class="btn alt" type="button" id="aOut">Kopiëren en antwoorden in Outlook</button><button class="btn ghost" type="button" id="aKop">Alleen kopiëren</button><a class="btn ghost" id="aMailto" href="#">Als nieuwe mail</a></div><p class="msg" id="aMsg"></p></dialog>
+<div class="btns"><button class="btn alt" type="button" id="aSend">Versturen</button><button class="btn ghost" type="button" id="aOut">Liever in Outlook beantwoorden</button></div><p class="msg" id="aMsg"></p></dialog>
 <dialog id="dlgLees" class="dlg dlglees" aria-label="Mail lezen"><div class="dlgh"><b>Mail</b><button class="btn sm ghost" type="button" data-lx>Sluiten</button></div><div id="leesBody"></div></dialog>
 <dialog id="dlgOp" class="dlg dlgop" aria-label="Achterstand opruimen"><div class="dlgh"><b>Achterstand opruimen</b><button class="btn sm ghost" type="button" data-opx>Sluiten</button></div><div id="opBody"></div></dialog>
 <dialog id="dlgTour" class="dlg dlgtour" aria-label="Uitleg"><div id="tourBody"></div></dialog>
@@ -1471,7 +1560,7 @@ let MBOFF=[],MBFACT=null,MBFT=0,LEESM=[],ANTW=null;
 var KOUD_BRON=["Eigen netwerk","Google / website","LinkedIn","Langsgereden","Beurs of evenement","Doorverwezen",""],KOUD_PRE=["Nieuw","Gemaild","Gebeld","Later opnieuw","Geen interesse","Terugbellen"];
 function isKoud(r){return!!r&&KOUD_BRON.includes(String(r.bron||"").trim())&&KOUD_PRE.includes(r.status)}
 function vervalVan(r){const o=MBOFF.find(x=>r.offerteNr&&String(x.nummer||"").trim()===String(r.offerteNr).trim());return(o&&o.geldigTot)||addDays(14,r.offerteDatum||today())}
-let VDINBOX=false,PJOPEN=new Set(),DS={id:"",tab:"overzicht",doc:null,uitk:false,mailmenu:false},MBFILT="actief";
+let MAILTOKEN=null,VDINBOX=false,PJOPEN=new Set(),DS={id:"",tab:"overzicht",doc:null,uitk:false,mailmenu:false},MBFILT="actief";
 var OST={draft:"Concept",open:"Openstaand",late:"Verlopen",accepted:"Geaccepteerd",rejected:"Afgewezen",billed:"Gefactureerd",archived:"Gearchiveerd"}, FSTK={draft:"Concept",scheduled:"Ingepland",open:"Openstaand",pending_payment:"Wacht op betaling",late:"Te laat",reminded:"Herinnering gestuurd",paid:"Betaald",uncollectible:"Oninbaar"};
 
 function vanKlant(r,o){const nb=normB(r.bedrijf),c=r.mb&&r.mb.c;return!!((c&&String(o.contactId)===String(c))||(r.offerteNr&&String(o.nummer||"").trim()===String(r.offerteNr).trim())||(nb.length>=4&&normB(o.bedrijf)===nb))}
@@ -1490,7 +1579,13 @@ $("tplSel").addEventListener("change",showMail);
 const copy=async(txt,el)=>{try{await navigator.clipboard.writeText(txt);el.textContent="Gekopieerd"}catch(e){el.textContent="Kopiëren lukte niet, selecteer de tekst en kopieer zelf"}setTimeout(()=>el.textContent="",2500)};
 $("cpAll").addEventListener("click",()=>copy($("mBody").textContent,$("mMsg")));
 $("cpSubj").addEventListener("click",()=>copy($("mSubj").textContent.replace("Onderwerp: ",""),$("mMsg")));
-const openMail=(r,tid)=>{current={...r};$("tplSel").value=tid||r.dienst||"algemeen";showMail();view("nieuw");$("mailCard").scrollIntoView({behavior:"smooth"})};
+const openMail=(r,tid)=>{current={...r};const id=tid||r.dienst||"algemeen";const m=fill(tplById(id),r);
+  openSend({r,aan:r.email||"",ond:m.s,txt:m.b,tpl:id,na:async rr=>{const t=tplById($("sTpl").value),ms={s:$("sOnd").value};
+    if(rr.status==="Offerte verstuurd"){logPush(rr,"Opvolgmail offerte gestuurd",ms.s);rr.log[rr.log.length-1].w=me();Object.assign(rr,OUT.offmail.f(rr));rr.updatedAt=new Date().toISOString();await persist();return}
+    if(t.id==="opname"){logPush(rr,"Bevestiging opname gemaild",ms.s);rr.log[rr.log.length-1].w=me();await persist();return}
+    const key=(rr.actieType||"").startsWith("Opvolgmail")?"opvolgmail":["Nieuw","Gebeld","Later opnieuw","Terugbellen"].includes(rr.status)?"mail":"";
+    if(key){await applyOutcome(rr.id,key,"","");const x=rows.find(y=>y.id===rr.id);if(x&&x.log&&x.log.length){x.log[x.log.length-1].n=`${t.n}: ${ms.s}`;await persist()}}
+    else{logPush(rr,"Mail verstuurd: "+ms.s,t.n);rr.log[rr.log.length-1].w=me();await persist()}}})};
 
 /* ---------- opvolgritme (werkplan) ---------- */
 const OUT={
@@ -2041,6 +2136,7 @@ async function webStart(){
   if(!acc){bar("Log één keer in met je Basiq-account. Daarna blijf je ingelogd.",true,"Inloggen met Microsoft");return}
   pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";$("accBtn").hidden=false;$("accBtn").onclick=async()=>{try{await pca.clearCache()}catch(e){}pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})};
   const token=async()=>{try{return(await pca.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError){await pca.acquireTokenRedirect({scopes:SCOPES,account:acc});return new Promise(()=>{})}throw e}};
+  MAILTOKEN=async sc=>{try{return(await pca.acquireTokenSilent({scopes:sc,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError||/consent|interaction/i.test(e.errorCode||e.message||"")){return(await pca.acquireTokenPopup({scopes:sc,account:acc})).accessToken}throw e}};
   const item=n=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+(ACQMAP+"/"+n).split("/").map(encodeURIComponent).join("/");
   const fail=(r,t)=>{const e=new Error(t+" ("+r.status+")");if(r.status===404)e.name="NotFoundError";if(r.status===401||r.status===403)e.name="NotAllowedError";return e};
   const gdir={kind:"directory",name:"Acquisitie",queryPermission:async()=>"granted",requestPermission:async()=>"granted",
@@ -2920,11 +3016,13 @@ function antwTekst(r,x,sit){const k=antwCtx(r),s=ASIT.find(a=>a.id===sit)||ASIT[
 async function openAntw(r,x){try{await sbLaad()}catch(e){}try{await laadFact()}catch(e){}ANTW={r,x};
   $("aSit").innerHTML=ASIT.map(a=>`<option value="${a.id}">${esc(a.n)}</option>`).join("");$("aSit").value=antwSit(r,x);
   $("aVraag").textContent=x?`Op: ${x.ond||"(geen onderwerp)"} · ${x.dat} · ${x.van}`:"";$("aTxt").value=antwTekst(r,x,$("aSit").value);$("aMsg").textContent="";antwLink();if(!$("dlgAntw").open)$("dlgAntw").showModal()}
-function antwLink(){if(!ANTW)return;const{r,x}=ANTW;const ond=x&&x.ond?(/^re:/i.test(x.ond)?x.ond:"RE: "+x.ond):"Uw bericht aan Basiq Cleaning";$("aMailto").href="mailto:"+encodeURIComponent((x&&x.van)||r.email||"")+"?subject="+encodeURIComponent(ond)+"&body="+encodeURIComponent($("aTxt").value)}
+function antwLink(){if(!ANTW)return;const{r,x}=ANTW;const ond=x&&x.ond?(/^re:/i.test(x.ond)?x.ond:"RE: "+x.ond):"Uw bericht aan Basiq Cleaning";if($("aMailto"))$("aMailto").href="mailto:"+encodeURIComponent((x&&x.van)||r.email||"")+"?subject="+encodeURIComponent(ond)+"&body="+encodeURIComponent($("aTxt").value)}
 async function kopieer(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}a.remove();return ok}}
 $("aSit").addEventListener("change",()=>{if(!ANTW)return;$("aTxt").value=antwTekst(ANTW.r,ANTW.x,$("aSit").value);antwLink()});
 $("aTxt").addEventListener("input",antwLink);
 $("dlgAntw").addEventListener("click",async e=>{if(e.target.closest("[data-ax]")){$("dlgAntw").close();return}
+  if(e.target.id==="aSend"&&ANTW){const{r,x}=ANTW;const ond=x&&x.ond?(/^re:/i.test(x.ond)?x.ond:"RE: "+x.ond):"Uw bericht aan Basiq Cleaning";const sit=(ASIT.find(a=>a.id===$("aSit").value)||{}).n;
+    $("dlgAntw").close();openSend({r,aan:(x&&x.van)||r.email||"",ond,txt:$("aTxt").value,na:async rr=>{logPush(rr,"Antwoord verstuurd: "+(sit||""),ond);rr.log[rr.log.length-1].w=me();await persist()}});return}
   if(e.target.id==="aKop"||e.target.id==="aOut"){const ok=await kopieer($("aTxt").value.split("\n\n\n----- Op ")[0]);
     if(e.target.id==="aOut"){const l=ANTW&&ANTW.x&&ANTW.x.link;window.open(l||"https://outlook.office.com/mail/info@basiq-cleaning.nl/","_blank","noopener");$("aMsg").textContent=ok?"Tekst gekopieerd. Klik in Outlook op Beantwoorden en plak de tekst (Ctrl+V).":"Kopiëren lukte niet: selecteer de tekst en kopieer hem zelf."}
     else $("aMsg").textContent=ok?"Gekopieerd.":"Kopiëren lukte niet: selecteer de tekst en kopieer hem zelf.";
@@ -3009,22 +3107,46 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
   const adr=[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const docRegel=(d,s)=>{const key=s+"|"+(d.id||d.nummer),bl=dsBijl(d);return`<div class="dsdoc"><div class="dsdl"><b>${esc(d.nummer||"Concept")}</b><span class="mbst2 s-${esc(d.status)}">${esc((s==="f"?FSTK:OST)[d.status]||d.status)}</span><span class="dsbd2">${d.bedrag?eur2(num(d.bedrag)):""}</span>${d.pdf?`<button type="button" class="btn sm ghost" data-dsdoc="${esc(key)}|0">Bekijk</button>`:`<small class="kkleeg">pdf volgt</small>`}</div>
      ${bl.length?`<div class="dsbl">${bl.map((b,i)=>/^image\//.test(b.type||"")||/\.(jpe?g|png|webp)$/i.test(b.naam)?`<button type="button" class="dsth" data-dsdoc="${esc(key)}|${i+1}" title="${esc(b.naam)}"><img alt="" data-tp="${esc(b.pad)}" src="${THUMBS[b.pad]||""}"></button>`:`<button type="button" class="chip" data-dsdoc="${esc(key)}|${i+1}">${esc(b.naam.replace(/^.* - /,"").replace(/\.pdf$/i,""))}</button>`).join("")}</div>`:""}</div>`};
-  el.innerHTML=`<div class="todo dsact" data-id="${esc(r.id)}">
+  const dnm=(tplById(r.dienst)||{}).n||r.dienst||"",binnen=((r.log||[])[0]||{}).d,nlog=(r.log||[]).length;
+  const offAll=MBOFF.filter(o=>vanKlant(r,o)&&o.status!=="archived").sort((x,y)=>String(y.datum).localeCompare(String(x.datum)));
+  const ft=fotos.slice(0,6);
+  el.innerHTML=`<div class="dsban" data-id="${esc(r.id)}">
     ${leeg?`<div class="dub leeg">Lege aanvraag: geen naam, telefoon of e-mail. <button type="button" class="btn sm" data-pa="leegweg">Verwijderen</button></div>`:""}
     ${db.length?`<div class="dub">Lijkt dezelfde klant als <b>${esc(db[0].bedrijf||db[0].email)}</b> (${esc(db[0].status)}) <button type="button" class="btn sm" data-pa="samen" data-met="${esc(db[0].id)}">Samenvoegen</button></div>`:""}
-    ${flowHtml(r)}</div>
-   <details class="flmeer"${DS.meer?" open":""}><summary>Meer over deze klant</summary>
-    <div class="flmrij">${[r.contact&&esc(r.contact)+(r.functie?", "+esc(r.functie):""),r.email&&`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`,adr&&esc(adr)].filter(Boolean).join(" · ")}</div>
-    ${r.notitie?`<p class="dsnot2">${esc(r.notitie)}</p>`:""}
-    ${off.length>1||fact.length||pl.length||fotos.length?`<div class="flmdocs">${off.slice(off.length>1?0:1).map(o=>docRegel(o,"o")).join("")}${fact.map(f=>docRegel(f,"f")).join("")}${pl.slice(0,3).map(g=>`<div class="dsdoc"><div class="dsdl"><b>Planning</b> ${esc(fmtD(g.datum))} ${esc(g.start)}–${esc(g.eind)}${g.hand?"":` <button type="button" class="lnk" data-pa="wijzig" data-bco="${esc(g.key)}">wijzigen</button>`}</div></div>`).join("")}${fotos.length?`<div class="dsbl">${fotos.map(p=>`<button type="button" class="dsth" data-dsfoto="${esc(p)}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}"></button>`).join("")}</div>`:""}</div>`:""}
-    <div id="dsTijd"><div class="kkleeg">Laden…</div></div>
-    <div class="dsvoet">${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail</button>`:""}<button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":"Calculatie"}</button>${klein.join("")}<button class="lnk" type="button" data-dsedit>Bewerken</button><button class="lnk" type="button" data-dsdel>Verwijderen</button></div>
-    <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div></details>`;
+   </div>
+   <div class="kkg" data-id="${esc(r.id)}">
+    <section class="kkb"><h5>Klant</h5>
+      <div class="kkn">${esc(r.bedrijf||"Onbekend")}</div>
+      ${r.contact?`<div class="kkr"><span>Contact</span><b>${esc(r.contact)}${r.functie?`<small> · ${esc(r.functie)}</small>`:""}</b></div>`:""}
+      <div class="kkr"><span>Telefoon</span>${tel?`<a href="tel:${esc(tel)}">${esc(r.tel)}</a>`:`<em>onbekend</em>`}</div>
+      <div class="kkr"><span>E-mail</span>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:`<em>onbekend</em>`}</div>
+      <div class="kkr"><span>Adres</span>${adr?esc(adr):`<em>onbekend</em>`}</div></section>
+    <section class="kkb"><h5>Aanvraag</h5>
+      <div class="kktags">${dnm?`<span class="kktag">${esc(dnm)}</span>`:""}${binnen?`<span>binnen ${esc(fmtD(String(binnen).slice(0,10)))}</span>`:""}${r.bron?`<span>via ${esc(r.bron)}</span>`:""}</div>
+      ${r.notitie?`<p class="kktxt">${esc(r.notitie)}</p>${r.notitie.length>220||r.notitie.split("\n").length>6?`<button type="button" class="kklnk" data-dshist="aanvraag">Hele aanvraag lezen</button>`:""}`:`<p class="kkleeg">Geen omschrijving bij deze aanvraag.</p>`}</section>
+    <section class="kkb"><h5>Foto's${fotos.length?` <i>${fotos.length}</i>`:""}</h5>
+      ${ft.length?`<div class="kkfoto">${ft.map((p,i)=>`<button type="button" class="kkth" data-dsfoto="${esc(p)}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===5&&fotos.length>6?`<b>+${fotos.length-6}</b>`:""}</button>`).join("")}</div>`:`<p class="kkleeg">Nog geen foto's. Foto's uit mails van de klant komen hier vanzelf.</p>`}</section>
+    <section class="kkb"><h5>Offerte &amp; factuur</h5>
+      ${offAll.slice(0,3).map(o=>docRegel(o,"o")).join("")}${fact.map(f=>docRegel(f,"f")).join("")}
+      ${pl.slice(0,2).map(g=>`<div class="kkplan"><span>Ingepland</span><b>${esc(fmtD(g.datum))} ${esc(g.start)}–${esc(g.eind)}</b>${g.hand?"":`<button type="button" class="kklnk" data-pa="wijzig" data-bco="${esc(g.key)}">wijzigen</button>`}</div>`).join("")}
+      ${!offAll.length&&!fact.length?`<p class="kkleeg">Nog geen offerte.</p><button type="button" class="kklnk" data-o="_calc">Calculatie maken</button>`:""}</section>
+   </div>
+   <div class="todo dsact dsflow" data-id="${esc(r.id)}">${flowHtml(r)}</div>
+   <div class="kkvoet"><button type="button" class="btn kkhist" data-dshist="alles">Notities &amp; historie <i id="dsHistN">${nlog}</i></button>
+    ${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail</button>`:""}${offAll.length?`<button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":"Calculatie"}</button>`:""}${klein.join("")}<button class="lnk" type="button" data-dsedit>Bewerken</button><button class="lnk" type="button" data-dsdel>Verwijderen</button></div>
+   <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div>`;
   if(DS.mailmenu)dsMailMenu(r);laadThumbs();
   let mails=[];try{if(heeftMail(r)){const l=await laadMails(),adrs=mailAdr(r.email),dom=adrs.map(e=>e.split("@")[1]).filter(x=>x&&!VRIJ2.test(x));mails=l.filter(x=>adrs.includes(x.van)||dom.includes(String(x.van).split("@")[1])).sort((x,y)=>String(y.dat).localeCompare(String(x.dat)))}}catch(e){}
-  LEESM=mails;const tl=$("dsTijd");if(!tl||DS.id!==r.id)return;const items=dsTijdlijn(r,mails),d=x=>x?esc(fmtD(String(x).slice(0,10))):"";const toon=DS.alles?items:items.slice(0,3);
-  tl.innerHTML=items.length?`<ul class="dstijd">${toon.map(it=>it.mail?`<li class="mail"><span>${d(it.d)}</span><div><b>Mail: ${esc(it.mail.ond||"(geen onderwerp)")}</b><details><summary>Lees</summary><div class="lmt">${esc(it.mail.txt||"")}</div></details><button class="lnk" type="button" data-lant="${it.i}">Beantwoorden</button>${it.mail.link?` · <a class="lnk" href="${esc(it.mail.link)}" target="_blank" rel="noopener">Outlook</a>`:""}</div></li>`
-     :`<li><span>${d(it.d)}</span><div><b>${esc(String(it.log.t||"").replace(/: (\d{4})-(\d{2})-(\d{2})$/,(m,y,mo,da)=>": "+fmtD(`${y}-${mo}-${da}`)))}</b>${it.log.n?`<small>${esc(String(it.log.n).replace(/\s+/g," ").slice(0,140))}${String(it.log.n).length>140?"…":""}</small>`:""}</div></li>`).join("")}</ul>${items.length>3?`<button class="lnk" type="button" data-dsalles>${DS.alles?"Minder tonen":"Alles tonen ("+items.length+")"}</button>`:""}`:`<div class="kkleeg">Nog geen activiteit.</div>`}
+  if(DS.id!==r.id)return;LEESM=mails;const hn=$("dsHistN");if(hn)hn.textContent=dsTijdlijn(r,mails).length}
+function openHist(r,focus){const items=dsTijdlijn(r,LEESM||[]),d=x=>x?esc(fmtD(String(x).slice(0,10))):"";
+  $("hKop").textContent=r.bedrijf||r.contact||"Klant";
+  $("hBody").innerHTML=`${r.notitie?`<section class="hsec" id="hAanvraag"><h5>Aanvraag</h5><div class="htxt">${esc(r.notitie)}</div></section>`:""}
+   <section class="hsec"><h5>Historie</h5>${items.length?`<ul class="hlijst">${items.map(it=>it.mail?`<li class="m"><span class="hd">${d(it.d)}</span><div><b>Mail: ${esc(it.mail.ond||"(geen onderwerp)")}</b><details><summary>Lezen</summary><div class="htxt">${esc(it.mail.txt||"")}</div></details><div class="hact"><button class="kklnk" type="button" data-lant="${it.i}">Beantwoorden</button>${it.mail.link?`<a class="kklnk" href="${esc(it.mail.link)}" target="_blank" rel="noopener">Openen in Outlook</a>`:""}</div></div></li>`
+     :`<li><span class="hd">${d(it.d)}</span><div><b>${esc(String(it.log.t||"").replace(/: (\d{4})-(\d{2})-(\d{2})$/,(m,y,mo,da)=>": "+fmtD(`${y}-${mo}-${da}`)))}</b>${it.log.n?`<small>${esc(String(it.log.n))}</small>`:""}${it.log.w?`<small class="hw">${esc(it.log.w)}</small>`:""}</div></li>`).join("")}</ul>`:`<p class="kkleeg">Nog geen activiteit.</p>`}</section>`;
+  HISTR=r;if(!$("dlgHist").open)$("dlgHist").showModal();$("hBody").scrollTop=0}
+let HISTR=null;
+$("dlgHist").addEventListener("click",e=>{if(e.target.closest("[data-hx]")||e.target===$("dlgHist")){$("dlgHist").close();return}
+  const la=e.target.closest("[data-lant]");if(la&&HISTR){$("dlgHist").close();openAntw(HISTR,(LEESM||[])[+la.dataset.lant])}});
 function dsMailMenu(r){const m=document.querySelector("#dossier .dsmailmenu");if(!m)return;const mails=LEESM||[];
   m.innerHTML=`${mails.slice(0,3).map((x,i)=>`<button type="button" class="dsmi" data-lant="${i}"><b>Beantwoorden</b><small>${esc(x.ond||"(geen onderwerp)")} · ${esc(String(x.dat).slice(0,10))}</small></button>`).join("")}${r.email?`<button type="button" class="dsmi" data-o="_mail"><b>Nieuwe mail</b><small>Standaardmail voor deze stap</small></button>`:""}`;m.hidden=false}
 async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id===DS.id);if(!r||!el)return;
@@ -3032,7 +3154,7 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
   if(e.target.closest("[data-dsuitk]")){DS.uitk=!DS.uitk;const o=el.querySelector(".outs");o.hidden=!DS.uitk;if(DS.uitk){const i=o.querySelector(".nt");if(i)i.focus({preventScroll:true})}return}
   const sm=e.target.closest(".flmeer>summary");if(sm){DS.meer=!sm.parentElement.open;if(DS.meer)setTimeout(laadThumbs,50);return}
   if(e.target.closest("[data-flownot]")){const i=el.querySelector(".flvraag .nt");i.hidden=!i.hidden;if(!i.hidden)i.focus();return}
-  if(e.target.closest("[data-dsalles]")){DS.alles=!DS.alles;renderDossier();return}
+  if(e.target.closest("[data-dshist]")){openHist(r);return}
   const dm=e.target.closest("[data-dsmail]");if(dm){DS.mailmenu=!DS.mailmenu;if(DS.mailmenu)dsMailMenu(r);else el.querySelector(".dsmailmenu").hidden=true;return}
   const la=e.target.closest("[data-lant]");if(la){openAntw(r,LEESM[+la.dataset.lant]);return}
   const dd=e.target.closest("[data-dsdoc]");if(dd){const[s,id,i]=dd.dataset.dsdoc.split("|");const zk=x=>String(x.id||"")===id||String(x.nummer||"")===id;const d=s==="f"?(MBFACT||[]).find(zk):MBOFF.find(zk);
@@ -3047,6 +3169,36 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
   await todayClick(e);await pjActie(e)}
 
 
+/* ---------- mail versturen vanuit de tool (na controle, met één klik) ---------- */
+let SEND=null;
+function handtekening(){return`\n\nMet vriendelijke groet,\n\n${me()||"Basiq Cleaning"}\nBasiq Cleaning\n013 88 99 029 · info@basiq-cleaning.nl · basiq-cleaning.nl`}
+function txtHtml(t){return`<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#12213D">${esc(t).replace(/\n/g,"<br>")}</div>`}
+function openSend(o){/* o: {r, aan, ond, txt, tpl (id), na(r) callback, citaat} */SEND=o;
+  $("sTplF").hidden=!o.tpl;if(o.tpl){$("sTpl").innerHTML=T.filter(t=>t.b).map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join("");$("sTpl").value=o.tpl;}$("sTxt").classList.remove("fout");
+  $("sAan").value=o.aan||"";$("sOnd").value=o.ond||"";$("sTxt").value=o.txt||"";$("sMsg").textContent="";$("sMsg").style.color="";$("sGo").disabled=false;$("sGo").textContent="Versturen";
+  try{$("sVan").value=localStorage.getItem("mail_van")||"mij"}catch(e){}vanSeg();
+  $("sKop").textContent=o.r?(o.r.contact||o.r.bedrijf||"Mail"):"Mail versturen";$("sHand").textContent=handtekening().trim();sendLink();if(!$("dlgSend").open)$("dlgSend").showModal()}
+function vanSeg(){document.querySelectorAll("#sVanSeg [data-van]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.van===$("sVan").value))}
+function sendLink(){$("sOut").href="mailto:"+encodeURIComponent($("sAan").value)+"?subject="+encodeURIComponent($("sOnd").value)+"&body="+encodeURIComponent($("sTxt").value)}
+async function mailVerstuur(aan,ond,txt,van){if(!MAILTOKEN)throw new Error("Versturen kan alleen in de webapp (ingelogd met Microsoft).");
+  const shared=van==="info",tk=await MAILTOKEN(shared?["Mail.Send.Shared"]:["Mail.Send"]);
+  const url=shared?"https://graph.microsoft.com/v1.0/users/info@basiq-cleaning.nl/sendMail":"https://graph.microsoft.com/v1.0/me/sendMail";
+  const r=await fetch(url,{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({message:{subject:ond,body:{contentType:"HTML",content:txtHtml((()=>{const i=txt.indexOf("\n\n\n----- Op ");return i>=0?txt.slice(0,i)+handtekening()+txt.slice(i):txt+handtekening()})())},toRecipients:aan.split(/[;,\s]+/).filter(Boolean).map(a=>({emailAddress:{address:a}}))},saveToSentItems:true})});
+  if(r.status===202||r.ok)return true;let m="";try{m=(await r.json()).error.message}catch(e){}
+  if(r.status===403&&shared)throw new Error("Je hebt (nog) geen recht om vanaf info@ te versturen. Kies bij Van 'Mijn adres', of vraag de beheerder om verzendrechten op info@.");
+  if(r.status===403||r.status===401)throw new Error("Versturen is nog niet toegestaan. De toestemming 'Mail.Send' moet nog worden gegeven in Azure.");
+  throw new Error("Versturen mislukt ("+r.status+")"+(m?": "+m:""))}
+$("sTpl").addEventListener("change",()=>{if(!SEND||!SEND.r)return;const m=fill(tplById($("sTpl").value),SEND.r);$("sOnd").value=m.s;$("sTxt").value=m.b;SEND.tpl=$("sTpl").value;sendLink()});
+["sAan","sOnd","sTxt"].forEach(id=>$(id).addEventListener("input",sendLink));
+$("sVanSeg").addEventListener("click",e=>{const b=e.target.closest("[data-van]");if(!b)return;$("sVan").value=b.dataset.van;vanSeg();try{localStorage.setItem("mail_van",b.dataset.van)}catch(x){}});
+$("dlgSend").addEventListener("click",async e=>{if(e.target.closest("[data-sx]")){$("dlgSend").close();return}
+  if(e.target.id!=="sGo"||!SEND)return;const aan=$("sAan").value.trim(),ond=$("sOnd").value.trim(),txt=$("sTxt").value.trim();
+  if(!/@/.test(aan)){$("sMsg").textContent="Vul een e-mailadres in bij Aan.";return}if(/\[[^\]]{2,40}\]/.test(txt.split("\n\n\n----- Op ")[0])&&!$("sTxt").classList.contains("fout")){$("sTxt").classList.add("fout");$("sMsg").textContent="Vul eerst de [haakjes] in de tekst in. Klik nogmaals op Versturen om toch te versturen.";return}
+  e.target.disabled=true;e.target.textContent="Bezig…";
+  try{await mailVerstuur(aan,ond,txt,$("sVan").value);$("sMsg").style.color="#1c7a43";$("sMsg").textContent="Verstuurd.";
+    if(SEND.r){const r=rows.find(x=>x.id===SEND.r.id);if(r){if(SEND.na)await SEND.na(r);else{logPush(r,"Mail verstuurd: "+ond,txt.slice(0,300));r.log[r.log.length-1].w=me();await persist()}}}
+    toast("Mail verstuurd aan "+aan+".");setTimeout(()=>$("dlgSend").close(),600)}
+  catch(err){$("sMsg").textContent=err.message||String(err);e.target.disabled=false;e.target.textContent="Versturen"}});
 function heeftMail(r){return(r.log||[]).some(l=>/^(Mail ontvangen van|Aanvraag per mail|Websiteaanvraag binnengekomen \(mail offertetool\))/.test(l.t||""))}
 async function laadMails(){if(MAILS&&Date.now()-MAILST<120e3)return MAILS;try{const b=GF?await GF.read(ACQMAP+"/Reacties.xlsx"):null;
   const a=b?XLSX.utils.sheet_to_json(XLSX.read(b,{type:"array"}).Sheets[XLSX.read(b,{type:"array"}).SheetNames[0]],{header:1,raw:false,defval:""}):[];const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase()),g=(r,n)=>{const i=h.indexOf(n);return i>=0?String(r[i]??""):""};

@@ -1441,6 +1441,9 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 .pbd b,.pbd small{color:#fff!important}
 .sam .samcijf{grid-template-columns:repeat(3,1fr);gap:5px}.sam .samcijf div{padding:5px 7px}.sam .samcijf b{font-size:13.5px}
 .sam .samond{margin-top:6px;font-size:12px}
+.pbtog{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.pbtog:hover{background:rgba(255,255,255,.2)}
+.pbkop p b{color:var(--bb,#52BCF7)}
 </style>
 </head>
 <body>
@@ -3346,7 +3349,7 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
   if(e.target.closest("[data-flownot]")){const i=el.querySelector(".flvraag .nt");i.hidden=!i.hidden;if(!i.hidden)i.focus();return}
   if(e.target.closest("[data-dshist]")){openHist(r);return}
   if(e.target.closest("[data-offvol]")){DS.offvol=!DS.offvol;samVul(r);return}
-  if(e.target.closest("[data-wktoggle]")){DS.week=!DS.week;const w=el.querySelector(".plwkwrap");if(w)w.innerHTML=planBalk(r);return}
+  if(e.target.closest("[data-wktoggle]")){DS.weekdicht=!DS.weekdicht;const w=el.querySelector(".plwkwrap");if(w)w.innerHTML=planBalk(r);return}
   const sf=e.target.closest("[data-samfoto]");if(sf){openDoc("Foto's van "+r.bedrijf,SAMF.map(p=>({naam:p.split("/").pop(),pad:p,type:"image/jpeg"})),+sf.dataset.samfoto);return}
   const sc=e.target.closest("[data-samcalc]");if(sc){openBestaand(sc.dataset.samcalc);return}
   const wk=e.target.closest("[data-wk]");if(wk){PLWK=wk.dataset.wk==="0"?0:Math.max(0,Math.min(7,PLWK+ +wk.dataset.wk));const w=el.querySelector(".plwkwrap");if(w)w.innerHTML=planBalk(r);return}
@@ -3589,16 +3592,11 @@ function samCalcHtml(cc){if(!cc)return`<h5>Calculatie</h5><p class="kkleeg">Geen
 function samFotoHtml(r,o,cc){const f=[...((r.mb&&r.mb.fotos)||[]),...((cc&&cc.c.objecten)||[]).flatMap(x=>(x.fotos||[]).map(y=>y.pad)),...(o?dsBijl(o):[]).filter(b=>/^image\//.test(b.type||"")||/\.(jpe?g|png|webp)$/i.test(b.naam||"")).map(b=>b.pad)].filter(Boolean);
   SAMF=[...new Set(f)];return`<h5>Foto's${SAMF.length?` <i>${SAMF.length}</i>`:""}</h5>${SAMF.length?`<div class="kkfoto">${SAMF.slice(0,9).map((p,i)=>`<button type="button" class="kkth" data-samfoto="${i}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===8&&SAMF.length>9?`<b>+${SAMF.length-9}</b>`:""}</button>`).join("")}</div>`:`<p class="kkleeg">Geen foto's bij deze klant of offerte.</p>`}`}
 
-function planBalk(r){const o=SBO,t=today();const dgn=[];const d=new Date(t+"T12:00");const FD=/-(01-01|04-27|12-25|12-26)$/;
-  if(d.getDay()%6&&!FD.test(t))dgn.push(t);while(dgn.length<10){d.setDate(d.getDate()+1);if(d.getDay()%6&&!FD.test(iso(d)))dgn.push(iso(d))}
-  const ploeg=o?o.medewerkers.filter(m=>!(m.teams||[]).every(x=>/kantoor/i.test(sbTeam(x)||""))):[];
-  const vrij=dt=>ploeg.filter(m=>!o.afwezig.some(a=>a.mw===m.id&&a.van<=dt&&dt<=(a.tot||a.van))&&!o.rooster.some(e=>e.mw===m.id&&e.datum===dt)).length;
-  const pl=sbGroepen(r).filter(g=>g.datum>=t);
-  return`<div class="pbkop"><span class="pbnu">Nu</span><h4>Inplannen</h4><p>Kies een dag. Het getal is hoeveel mensen van de ploeg nog vrij zijn.</p></div>
+function planBalk(r){const t=today(),pl=sbGroepen(r).filter(g=>g.datum>=t),open=!DS.weekdicht;
+  return`<div class="pbkop"><span class="pbnu">Nu</span><h4>Inplannen</h4><p>Klik in de weekplanning op <b>+ Hier inplannen</b> bij de dag die je wilt.</p><button type="button" class="pbtog" data-wktoggle>${open?"Weekplanning inklappen ▴":"Weekplanning uitklappen ▾"}</button></div>
    ${pl.length?`<div class="plplan">${pl.slice(0,3).map(g=>`<span>Al gepland: <b>${esc(fmtD(g.datum))}</b> ${esc(g.start)}–${esc(g.eind)}</span>`).join("")}</div>`:""}
-   <div class="pbdag">${dgn.map(dt=>{const v=o?vrij(dt):null;return`<button type="button" class="pbd ${v==null?"":v>=2?"vrij":v?"krap":"vol"}" data-wkplan="${dt}"><b>${esc(new Date(dt+"T12:00").toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"}))}</b><small>${v==null?"plan":v+" vrij"}</small></button>`}).join("")}</div>
-   <div class="pbvoet"><button type="button" class="kklnk" data-wktoggle>${DS.week?"Weekoverzicht inklappen ▴":"Weekoverzicht per medewerker ▾"}</button><button type="button" class="kklnk" data-wkplan="">Andere dag of meerdere dagen</button></div>
-   ${DS.week?weekHtml(r.id):""}`}
+   ${open?weekHtml(r.id):""}
+   <div class="pbvoet"><button type="button" class="kklnk" data-wkplan="">Inplannen zonder dag te kiezen, of meerdere dagen</button></div>`}
 async function samVul(r){try{await laadPrijzen()}catch(e){}const o=plOff(r),cc=await calcVan(r);if(DS.id!==r.id)return;
   const a=$("samOff"),b=$("samCalc"),c=$("samFoto");if(a)a.innerHTML=samOffHtml(r,o,cc);if(b)b.innerHTML=samCalcHtml(cc);if(c)c.innerHTML=samFotoHtml(r,o,cc);laadThumbs()}
 function openSinds(r){return String((r.status==="Offerte verstuurd"&&r.offerteDatum)||r.createdAt||((r.log||[])[0]||{}).d||r.updatedAt||today())}

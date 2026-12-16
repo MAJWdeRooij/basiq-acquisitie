@@ -1124,6 +1124,44 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 .pjdet2 .dsgrid{margin-top:4px}
 @media(max-width:600px){.flowk{grid-template-columns:1fr 1fr}.flowdoe .btn.big{flex:1 1 100%;justify-content:center}.flowbar span{font-size:10px}}
 .flowdoe .btn.call{width:auto!important;height:auto!important;min-height:48px!important;padding:10px 20px!important}.flowdoe .btn.call svg{width:18px!important;height:18px!important}
+/* ===== flow in huisstijl ===== */
+.pjdet2{padding-top:10px}
+.fl{background:var(--db,#12213D);color:#fff;border-radius:12px;padding:16px 18px;position:relative;overflow:hidden}
+.fl::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--bb,#52BCF7)}
+.flkop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.flnu{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--bb,#52BCF7)}
+.fl h4{font-family:Flounder,Impact,sans-serif;font-size:24px;line-height:1.1;letter-spacing:.02em;text-transform:uppercase;margin:2px 0 4px;color:#fff}
+.fl p{margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.82);max-width:68ch}
+.fldat{flex:0 0 auto;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.fldat.laat{background:#d64545}
+.fldoe{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fldoe .btn.big{min-height:46px;padding:10px 20px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px;border-radius:10px}
+.fldoe .btn.call{background:var(--bb,#52BCF7)!important;border-color:var(--bb,#52BCF7)!important;color:var(--db,#12213D)!important;width:auto!important;height:auto!important;min-height:46px!important;padding:10px 20px!important}
+.fldoe .btn.call svg{stroke:var(--db,#12213D)!important;width:18px!important;height:18px!important;fill:none;stroke-width:2}
+.fldoe .btn.alt{background:var(--bb,#52BCF7);border-color:var(--bb,#52BCF7);color:var(--db,#12213D)}
+.fldoe .btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.fldoe .btn.spoedk{background:#d64545;border-color:#d64545;color:#fff}
+.flvraag{padding:12px 2px 4px}
+.flvt{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--db,#12213D);margin-bottom:8px}
+.flvt .lnk{text-transform:none;letter-spacing:0;font-weight:600}
+.flvraag .nt{width:100%;margin-bottom:8px}
+.flk{display:flex;flex-wrap:wrap;gap:8px}
+.flkz{flex:1 1 160px;min-height:44px;border-radius:10px;border:1.5px solid var(--line2,#d9e0ea);background:#fff;font-weight:700;font-size:14px;color:var(--db,#12213D);cursor:pointer;padding:8px 12px}
+.flkz:hover{border-color:var(--db,#12213D)}
+.flkz.pos{border-color:var(--bb,#52BCF7);background:#eef8ff}
+.flkz.neg{color:#9a3a3a}
+.flx{margin-top:8px}
+.flvraag .ask{margin-top:10px;background:var(--soft,#f4f7fb);border-radius:10px;padding:10px 12px}
+.flmeer{margin-top:8px;border-top:1px solid var(--line2,#e3e8ef);padding-top:6px}
+.flmeer>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mut,#5b6577);padding:4px 2px;list-style:none}
+.flmeer>summary::before{content:"▸ ";}.flmeer[open]>summary::before{content:"▾ "}
+.flmrij{font-size:14px;margin:6px 2px}
+.flmdocs{margin:6px 0}
+.flmeer .dstijd{margin-top:6px}
+.flmeer .dsvoet{justify-content:flex-start;flex-wrap:wrap;gap:14px;margin-top:8px}.flmeer .dsvoet .lnk{color:var(--bb2,#1f8fd6)!important;font-weight:600!important}
+@media(max-width:600px){.flkz{flex:1 1 calc(50% - 8px)}.fldoe .btn.big{flex:1 1 100%;justify-content:center}.fl h4{font-size:20px}}
+.flk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pjdet2 .todo.dsact{border:0!important;border-left:0!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -2912,7 +2950,7 @@ function flowStap(r){const s=r.status,at=r.actieType||"",tel=dsTel(r),o=MBOFF.fi
   if(at.startsWith("Opname-afspraak per mail"))return{t:"Klant stelde per mail een datum voor",u:"Leg de opname vast op de voorgestelde datum en bevestig per mail.",doe:[],v:"Wat spreek je af?",k:["afspraak","terug","nee"]};
   if(at.startsWith("Opvolgmail offerte"))return{t:"Stuur een opvolgmail over de offerte",u:"Twee keer niet bereikt. Stuur een korte mail; daarna is de vervaldatum het volgende moment.",doe:[{html:`<button class="btn alt big" type="button" data-o="_mail">Opvolgmail opstellen</button>`}],v:"Daarna:",k:["offmail","akkoord","besprek","afgewezen"]};
   if(at.startsWith("Opvolgmail"))return{t:"Stuur een opvolgmail",u:"Drie keer niet bereikt. Stuur een korte mail en probeer het daarna nog één keer.",doe:[{html:`<button class="btn alt big" type="button" data-o="_mail">Opvolgmail opstellen</button>`}],v:"Daarna:",k:["opvolgmail","later","nee","stop"]};
-  if(at.startsWith("Reactie op mail"))return{t:"De klant heeft gemaild",u:"Lees de mail hieronder bij Laatste activiteit en beantwoord hem. Leg daarna vast wat er is afgesproken.",doe:[{html:`<button class="btn alt big" type="button" data-lant="0">Mail lezen en beantwoorden</button>`},bel],v:"Wat is er afgesproken?",k:s==="Offerte verstuurd"?["akkoord","besprek","afgewezen","terug"]:["afspraak","zonderopname","terug","later","nee"]};
+  if(at.startsWith("Reactie op mail"))return{t:"De klant heeft gemaild",u:"Lees en beantwoord de mail. Leg daarna vast wat er is afgesproken.",doe:[{html:`<button class="btn alt big" type="button" data-lant="0">Mail lezen en beantwoorden</button>`},bel],v:"Wat is er afgesproken?",k:s==="Offerte verstuurd"?["akkoord","besprek","afgewezen","terug"]:["afspraak","zonderopname","terug","later","nee"]};
   switch(s){
     case"Nieuw":case"Gemaild":case"Gebeld":case"Later opnieuw":case"Terugbellen":
       return{t:at.startsWith("Terugbellen")?at:"Bel de klant",u:"Vraag wat er gereinigd moet worden, hoe groot, waar en wanneer. Spreek een opname af, of maak meteen een offerte als dat zonder bezoek kan.",doe:[bel],v:"Wat is de uitkomst?",k:["afspraak","zonderopname","nogehoor","terug","later","nee","stop"].concat(isKoud(r)?["mail"]:[])};
@@ -2927,13 +2965,11 @@ function flowStap(r){const s=r.status,at=r.actieType||"",tel=dsTel(r),o=MBOFF.fi
     case"Geen interesse":return{t:"Geen interesse",u:"Probeer het later nog eens als het moment beter is.",doe:[bel],v:"Wat is er gebeurd?",k:["afspraak","terug","later","stop"]};
     case"Niet benaderen":return{t:"Niet meer benaderen",u:r.reden?"Reden: "+r.reden:"",doe:[],v:"",k:["terug","afspraak"]};}
   return{t:"Volgende stap",u:"",doe:[bel],v:"Wat is er gebeurd?",k:buttonsFor(r)}}
-function flowHtml(r){const f=flowStap(r),i=flowIdx(r);
-  return`<div class="flowbar">${FLOWFASE.map((n,j)=>`<span class="${j<i?"af":j===i?"nu":""}">${n}</span>`).join("")}</div>
-   <div class="flowq"><div class="flowt">${esc(f.t)}${r.actie&&r.actie<today()?` <em>sinds ${esc(fmtD(r.actie))}</em>`:r.actie?` <em>${esc(fmtD(r.actie))}</em>`:""}</div>${f.u?`<p class="flowu">${esc(f.u)}</p>`:""}
-    ${f.doe.filter(Boolean).length?`<div class="flowdoe">${f.doe.filter(Boolean).map(x=>x.html).join("")}</div>`:""}
-    ${f.k.length?`${f.v?`<div class="flowv">${esc(f.v)}</div>`:""}<div class="flowk">${f.k.filter(k=>OUT[k]).map(k=>`<button class="flowkeuze${["akkoord","afspraak","opname","uitgevoerd","offerte","zonderopname"].includes(k)?" pos":["nee","stop","afgewezen"].includes(k)?" neg":""}" type="button" data-o="${k}"><b>${esc((LEEK[k]||[OUT[k].l])[0])}</b>${(LEEK[k]||[])[1]?`<small>${esc(LEEK[k][1])}</small>`:""}</button>`).join("")}</div>`:""}
-    <div class="ask" hidden></div>
-    <div class="flowx">${f.extra||""}<button class="lnk" type="button" data-flownot>+ Notitie</button><input class="nt" placeholder="Notitie bij je keuze (optioneel)" aria-label="Notitie" hidden></div></div>`}
+function flowHtml(r){const f=flowStap(r),t=today();const titel=String(f.t||"").replace(/\s*\(dag \d+\)/i,"");
+  return`<div class="fl"><div class="flkop"><div><span class="flnu">Nu</span><h4>${esc(titel)}</h4>${f.u?`<p>${esc(f.u)}</p>`:""}</div>${r.actie?`<span class="fldat${r.actie<t?" laat":""}">${r.actie<t?"sinds ":""}${esc(fmtD(r.actie))}</span>`:""}</div>
+    ${f.doe.filter(Boolean).length?`<div class="fldoe">${f.doe.filter(Boolean).map(x=>x.html).join("")}</div>`:""}</div>
+   ${f.k.length?`<div class="flvraag"><div class="flvt">${esc(f.v||"Wat is er gebeurd?")}<button class="lnk" type="button" data-flownot>+ notitie</button></div><input class="nt" placeholder="Notitie bij je keuze (optioneel)" aria-label="Notitie" hidden>
+    <div class="flk">${f.k.filter(k=>OUT[k]).map(k=>`<button class="flkz${["akkoord","afspraak","opname","uitgevoerd","offerte","zonderopname"].includes(k)?" pos":["nee","stop","afgewezen"].includes(k)?" neg":""}" type="button" data-o="${k}">${esc((LEEK[k]||[OUT[k].l])[0])}</button>`).join("")}</div>${f.extra?`<div class="flx">${f.extra}</div>`:""}<div class="ask" hidden></div></div>`:`<input class="nt" hidden><div class="ask" hidden></div>`}`}
 
 /* ======================= klantregel openklappen: compact dossier onder de regel ======================= */
 function dsBijl(d){return(d.bijlagen||[]).filter(b=>!/voorwaarden/i.test(b.naam||""))}
@@ -2957,20 +2993,14 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
   el.innerHTML=`<div class="todo dsact" data-id="${esc(r.id)}">
     ${leeg?`<div class="dub leeg">Lege aanvraag: geen naam, telefoon of e-mail. <button type="button" class="btn sm" data-pa="leegweg">Verwijderen</button></div>`:""}
     ${db.length?`<div class="dub">Lijkt dezelfde klant als <b>${esc(db[0].bedrijf||db[0].email)}</b> (${esc(db[0].status)}) <button type="button" class="btn sm" data-pa="samen" data-met="${esc(db[0].id)}">Samenvoegen</button></div>`:""}
-    ${flowHtml(r)}
-    <div class="flowmeer">${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail sturen of beantwoorden</button>`:""}${klein.join("")}</div>
-    <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div></div>
-   <div class="dsgrid">
-    <div class="dsblok"><h5>Klant</h5>${[r.contact&&`<div>${esc(r.contact)}${r.functie?`, ${esc(r.functie)}`:""}</div>`,r.email&&`<div><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></div>`,adr&&`<div>${esc(adr)}</div>`].filter(Boolean).join("")||`<div class="kkleeg">Geen gegevens</div>`}
-     ${r.notitie?`<p class="dsnot2">${esc(r.notitie)}</p>`:""}</div>
-    <div class="dsblok"><h5>${off.length?"Offerte":"Offerte en calculatie"}</h5>${off.map(o=>docRegel(o,"o")).join("")||`<div class="kkleeg">Nog geen offerte in Moneybird.</div>`}
-     <div class="dsklein2"><button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":off.length?"Calculatie openen":"Calculatie maken"}</button></div>
-     ${pl.length?`<h5>Planning</h5>${pl.slice(0,3).map(g=>`<div>${esc(fmtD(g.datum))} ${esc(g.start)}–${esc(g.eind)} · ${esc(g.mw.map(sbNaam).map(x=>x.replace(/\s*\(.*\)$/,"").split(" ")[0]).join(", "))}${g.hand?"":` <button type="button" class="lnk" data-pa="wijzig" data-bco="${esc(g.key)}">wijzigen</button>`}</div>`).join("")}`:""}
-     ${fact.length?`<h5>Factuur</h5>${fact.map(f=>docRegel(f,"f")).join("")}`:""}
-     ${fotos.length?`<h5>Foto's van de klant</h5><div class="dsbl">${fotos.map(p=>`<button type="button" class="dsth" data-dsfoto="${esc(p)}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}"></button>`).join("")}</div>`:""}</div>
-   </div>
-   <div class="dsblok dstl"><h5>Laatste activiteit</h5><div id="dsTijd"><div class="kkleeg">Laden…</div></div></div>
-   <div class="dsvoet"><button class="lnk" type="button" data-dsedit>Gegevens bewerken</button><button class="lnk" type="button" data-dsdel>Verwijderen</button></div>`;
+    ${flowHtml(r)}</div>
+   <details class="flmeer"${DS.meer?" open":""}><summary>Meer over deze klant</summary>
+    <div class="flmrij">${[r.contact&&esc(r.contact)+(r.functie?", "+esc(r.functie):""),r.email&&`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`,adr&&esc(adr)].filter(Boolean).join(" · ")}</div>
+    ${r.notitie?`<p class="dsnot2">${esc(r.notitie)}</p>`:""}
+    ${off.length>1||fact.length||pl.length||fotos.length?`<div class="flmdocs">${off.slice(off.length>1?0:1).map(o=>docRegel(o,"o")).join("")}${fact.map(f=>docRegel(f,"f")).join("")}${pl.slice(0,3).map(g=>`<div class="dsdoc"><div class="dsdl"><b>Planning</b> ${esc(fmtD(g.datum))} ${esc(g.start)}–${esc(g.eind)}${g.hand?"":` <button type="button" class="lnk" data-pa="wijzig" data-bco="${esc(g.key)}">wijzigen</button>`}</div></div>`).join("")}${fotos.length?`<div class="dsbl">${fotos.map(p=>`<button type="button" class="dsth" data-dsfoto="${esc(p)}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}"></button>`).join("")}</div>`:""}</div>`:""}
+    <div id="dsTijd"><div class="kkleeg">Laden…</div></div>
+    <div class="dsvoet">${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail</button>`:""}<button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":"Calculatie"}</button>${klein.join("")}<button class="lnk" type="button" data-dsedit>Bewerken</button><button class="lnk" type="button" data-dsdel>Verwijderen</button></div>
+    <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div></details>`;
   if(DS.mailmenu)dsMailMenu(r);laadThumbs();
   let mails=[];try{if(heeftMail(r)){const l=await laadMails(),adrs=mailAdr(r.email),dom=adrs.map(e=>e.split("@")[1]).filter(x=>x&&!VRIJ2.test(x));mails=l.filter(x=>adrs.includes(x.van)||dom.includes(String(x.van).split("@")[1])).sort((x,y)=>String(y.dat).localeCompare(String(x.dat)))}}catch(e){}
   LEESM=mails;const tl=$("dsTijd");if(!tl||DS.id!==r.id)return;const items=dsTijdlijn(r,mails),d=x=>x?esc(fmtD(String(x).slice(0,10))):"";const toon=DS.alles?items:items.slice(0,3);
@@ -2981,7 +3011,8 @@ function dsMailMenu(r){const m=document.querySelector("#dossier .dsmailmenu");if
 async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id===DS.id);if(!r||!el)return;
   if(e.target.closest("a[href]")&&!e.target.closest("[data-pa]"))return;
   if(e.target.closest("[data-dsuitk]")){DS.uitk=!DS.uitk;const o=el.querySelector(".outs");o.hidden=!DS.uitk;if(DS.uitk){const i=o.querySelector(".nt");if(i)i.focus({preventScroll:true})}return}
-  if(e.target.closest("[data-flownot]")){const i=el.querySelector(".flowx .nt");i.hidden=!i.hidden;if(!i.hidden)i.focus();return}
+  const sm=e.target.closest(".flmeer>summary");if(sm){DS.meer=!sm.parentElement.open;if(DS.meer)setTimeout(laadThumbs,50);return}
+  if(e.target.closest("[data-flownot]")){const i=el.querySelector(".flvraag .nt");i.hidden=!i.hidden;if(!i.hidden)i.focus();return}
   if(e.target.closest("[data-dsalles]")){DS.alles=!DS.alles;renderDossier();return}
   const dm=e.target.closest("[data-dsmail]");if(dm){DS.mailmenu=!DS.mailmenu;if(DS.mailmenu)dsMailMenu(r);else el.querySelector(".dsmailmenu").hidden=true;return}
   const la=e.target.closest("[data-lant]");if(la){openAntw(r,LEESM[+la.dataset.lant]);return}

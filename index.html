@@ -1493,6 +1493,26 @@ a{color:var(--bb2)}
 }
 @media(max-width:700px){table.mbstap tr.mbrow.sel{background:var(--tint)}table.mbstap tr.mbrow.sel>td{background:none!important}
  .wknav{gap:4px}.wknav .btn{padding:6px 9px;font-size:12px;white-space:nowrap}.plwkwrap .wk>.gs{display:none}.wkh{flex-wrap:wrap;gap:6px}}
+/* onderdeel = reiniging + wat er nodig is (één blok) */
+.oreg{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.ocat{background:var(--card,#fff);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.ocatk{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ocatk>b{flex:none;width:86px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--db);padding-top:6px}
+:root[data-theme=dark] .ocatk>b{color:#fff}
+.ocatk .chips{flex:1 1 300px;display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.ocat .chip{font-size:12px;padding:4px 9px}
+.ocat .chip.on{background:var(--db);border-color:var(--db);color:#fff}
+:root[data-theme=dark] .ocat .chip.on{background:var(--bb);border-color:var(--bb);color:var(--db)}
+.okies{flex-basis:100%}.okies>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--db);padding:4px 0;text-decoration:underline;text-decoration-color:var(--bb);text-underline-offset:3px}
+.okies .chips{margin-top:6px}
+.ocat .rg{border-top:1px dashed var(--line2);margin-top:8px;padding-top:8px}
+.osub{margin-left:auto;font-weight:700;font-size:14px;color:var(--db)}
+:root[data-theme=dark] .osub{color:#fff}
+.oh .fc{order:3}
+@media(max-width:600px){.ocatk>b{width:100%;padding-top:0}}
+.oh .fc{margin-left:10px!important}
+.obj .og{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,.8fr);gap:10px}.obj .og .f.w{grid-column:1/-1}
+@media(max-width:600px){.obj .og{grid-template-columns:1fr 1fr}.obj .og .f:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1655,20 +1675,20 @@ a{color:var(--bb2)}
     <div class="calc-grid">
       <div>
         <div class="card cobj">
-          <h2>1. Opname</h2>
-          <p class="sub">Wat moet er gebeuren? De reiniging bepaalt de tekst in de offerte. Maak per onderdeel foto's.</p>
+          <h2>1. Werkzaamheden</h2>
+          <p class="sub">Kies per onderdeel de reiniging en vink aan wat nodig is: personeel, materieel en producten. Vul per regel de personen, dagen, uren of het aantal in.</p>
           <div id="cObjs"></div>
-          <div class="btns"><button class="btn ghost sm" id="cObjAdd" type="button">+ Onderdeel toevoegen</button><button class="btn alt sm" id="cNormZet" type="button">Uren en materieel in de calculatie zetten</button></div>
+          <div class="btns"><button class="btn ghost sm" id="cObjAdd" type="button">+ Onderdeel toevoegen</button><button class="btn alt sm" id="cNormZet" type="button">Uren berekenen uit m²</button></div>
           <p class="msg" id="cNormMsg"></p>
         </div>
         <div class="card cregels">
-          <h2>2. Calculatie</h2>
-          <p class="sub">Bouw de prijs op uit manuren, materieel en producten, net als in het calculatieblad.</p>
+          <h2>Overige regels</h2>
+          <p class="sub">Regels die bij het hele project horen en niet bij één onderdeel.</p>
           <div id="cRegels"></div>
           <div class="cadd"><input id="cZoek" list="cItems" placeholder="+ Regel toevoegen: zoek machine of product" autocomplete="off"><datalist id="cItems"></datalist></div>
         </div>
         <div class="card coff">
-          <h2>4. Offerte</h2>
+          <h2>3. Offerte</h2>
           <p class="sub">Tekst en regels voor Moneybird. Pas gerust aan: dit is wat de klant leest.</p>
           <div class="f"><label>Regels in de offerte</label><div class="seg" id="oModus"><button type="button" data-m="werk" aria-pressed="true">Per werkzaamheid</button><button type="button" data-m="calc" aria-pressed="false">Zoals calculatie</button></div></div>
           <div class="f"><label for="oPre">Tekst boven de regels</label><textarea id="oPre" rows="7"></textarea></div>
@@ -2467,14 +2487,12 @@ function renderCalc(){
   verdKost();
   const D=T.filter(t=>!["opvolg","offerte","opname","algemeen"].includes(t.id));
   $("cObjs").innerHTML=CALC.objecten.map((o,i)=>{const ws=PR.normen.filter(n=>n.dienst===o.dienst);if(ws.length&&!ws.some(n=>n.werk===o.werk))o.werk=ws[0].werk;const nf=(o.fotos||[]).length,st=FSTAT[i];return`<div class="obj" data-i="${i}">
-    <div class="oh"><span class="onr">${i+1}</span><b>${esc(tplById(o.dienst).n)}</b>${o.werk&&ws.length>1?`<span class="ow">${esc(o.werk)}</span>`:""}<span class="fc${nf?" heeft":""}">${nf?nf+" foto"+(nf>1?"'s":""):"nog geen foto's"}</span></div>
+    <div class="oh"><span class="onr">${i+1}</span><b>${esc(tplById(o.dienst).n)}</b>${o.werk&&ws.length>1?`<span class="ow">${esc(o.werk)}</span>`:""}<span class="fc${nf?" heeft":""}">${nf?nf+" foto"+(nf>1?"'s":""):"nog geen foto's"}</span><span class="osub" data-osub="${i}"></span></div>
     <div class="og"><div class="f"><label>Reiniging</label><select data-k="dienst">${D.map(t=>`<option value="${t.id}"${t.id===o.dienst?" selected":""}>${esc(t.n)}</option>`).join("")}</select></div>
     ${ws.length>1?`<div class="f"><label>Werkzaamheid</label><select data-k="werk">${ws.map(n=>`<option${n.werk===o.werk?" selected":""}>${esc(n.werk)}</option>`).join("")}</select></div>`:`<input type="hidden" data-k="werk" value="${esc(o.werk||"")}">`}
     <div class="f sm"><label>m² (optioneel)</label><input data-k="m2" inputmode="decimal" value="${esc(o.m2)}"></div>
     <div class="f w"><label>Omschrijving (komt in de offerte)</label><input data-k="oms" value="${esc(o.oms)}" placeholder="Bijv. voorgevel en zijgevel, 2 verdiepingen, baksteen"></div></div>
-    ${o.dienst!=="koel"?(()=>{const n=ws.find(x=>x.werk===o.werk)||ws[0];const prod=n&&(n[o.vuil]||n.normaal);const muN=prod&&num(o.m2)?Math.round(num(o.m2)/prod*2)/2:"";const mat=o.mat||(n?n.mach:[]);const mi=PR.items.filter(x=>x.cat==="Materiaal");
-     return`<div class="omu"><div class="f sm"><label>Manuren</label><input data-k="mu" inputmode="decimal" value="${esc(o.mu||"")}" placeholder="${muN?muN+" (norm)":"bijv. 16"}"></div><div class="f sm"><label>Personen</label><input data-k="pers" inputmode="numeric" value="${esc(o.pers||"")}" placeholder="${n?n.pers:2}"></div>
-      <div class="f w"><label>Materieel bij deze werkzaamheid</label><div class="chips omat">${mi.map(x=>`<button type="button" class="chip${mat.includes(x.code)?" on":""}" data-omat="${i}|${esc(x.code)}">${esc(x.oms)}</button>`).join("")||"<small>Geen materieel in het prijsbestand.</small>"}</div></div></div>`})():""}
+    <div class="oreg" data-oreg="${i}"></div>
     ${o.dienst==="koel"&&PR.verd?`<div class="verd"><div class="verdh"><b>Verdampers</b><small>Vaste prijs per verdamper (${esc(PR.verdBron)}). Vul per type het aantal in; de regels komen vanzelf in de calculatie en de offerte.</small></div>
      <table><thead><tr><th>Ventilatoren</th><th>Enkele uitblaas</th><th>Dubbele uitblaas</th></tr></thead><tbody>${PR.verd.map(t=>`<tr><td>${t.vent}</td><td><label><input data-vd="${t.vent}|e" inputmode="numeric" value="${esc((o.verd||{})[t.vent+"|e"]||"")}" placeholder="0"><span>× ${eur2(t.e)}</span></label></td><td><label><input data-vd="${t.vent}|d" inputmode="numeric" value="${esc((o.verd||{})[t.vent+"|d"]||"")}" placeholder="0"><span>× ${eur2(t.d)}</span></label></td></tr>`).join("")}</tbody></table>
      ${Object.values(o.verd||{}).some(n=>num(n)>0)?`<p class="verdt">${Object.values(o.verd).reduce((x,n)=>x+num(n),0)} verdamper(s) · ${eur2(Object.entries(o.verd).reduce((x,[k,n])=>{const[v,u]=k.split("|"),t=PR.verd.find(y=>y.vent===+v);return x+(t?num(n)*(u==="d"?t.d:t.e):0)},0))} excl. btw</p>`:""}</div>`:""}
@@ -2485,13 +2503,18 @@ function renderCalc(){
   if(CALC.objecten.length===1)CALC.regels.forEach(r=>{if(r.obj==null&&!r.vast)r.obj=0});
   const chips=cat=>{const al=new Set(CALC.regels.map(r=>r.code));const it=PR.items.filter(x=>x.cat===cat&&!al.has(x.code));return it.length?`<div class="chips"><span>+ ${cat==="Personeel"?"Personeel":cat==="Materiaal"?"Materieel":"Product"}:</span>${it.map(x=>`<button type="button" class="chip" data-add="${esc(x.code)}">${esc(x.oms.replace(/ \(.*\)$/,""))}</button>`).join("")}</div>`:""};
   const CN={Personeel:"Personeel",Materiaal:"Materieel",Producten:"Producten",Verdampers:"Verdampers"};
-  const kies=(oi,cat,al)=>{const it=PR.items.filter(x=>x.cat===cat&&!al.has(x.code));return it.length?`<select class="radd" data-obj="${oi}" aria-label="${CN[cat]} toevoegen"><option value="">+ ${CN[cat]}</option>${it.map(x=>`<option value="${esc(x.code)}">${esc(x.oms.replace(/ \(.*\)$/,""))}</option>`).join("")}</select>`:""};
-  const groep=(oi,titel,rs)=>{const al=new Set(rs.map(([r])=>r.code)),sub=rs.reduce((x,[r])=>x+regelQty(r)*num(r.prijs),0);
-    return`<div class="rgrp"><div class="rgk"><b>${titel}</b><span>${eur2(sub)}</span></div>${cats.map(cat=>{const l=rs.filter(([r])=>r.cat===cat);return l.length?`<h4 class="rch">${CN[cat]}</h4>${l.map(([r,i])=>regelHtml(r,i)).join("")}`:""}).join("")||'<p class="leeg2">Nog geen regels voor dit onderdeel.</p>'}
-     ${oi==null?"":`<div class="radds">${["Personeel","Materiaal","Producten"].map(c=>kies(oi,c,al)).join("")}</div>`}</div>`};
   const alle=CALC.regels.map((r,i)=>[r,i]);
-  $("cRegels").innerHTML=CALC.objecten.map((o,oi)=>groep(oi,`${oi+1}. ${esc(onderdeelNaam(o))}${o.m2?` · ${esc(o.m2)} m²`:""}${o.oms?` <small>${esc(o.oms)}</small>`:""}`,alle.filter(([r])=>r.obj===oi))).join("")
-    +(alle.some(([r])=>r.obj==null||r.obj>=CALC.objecten.length)?groep(null,"Algemeen (hele project)",alle.filter(([r])=>r.obj==null||r.obj>=CALC.objecten.length)):"");
+  const ocat=(oi,cat,rs)=>{const l=rs.filter(([r])=>r.cat===cat),al=new Set(l.map(([r])=>r.code)),it=PR.items.filter(x=>x.cat===cat);
+    const chip=x=>`<button type="button" class="chip${al.has(x.code)?" on":""}" data-tog="${oi}|${esc(x.code)}" aria-pressed="${al.has(x.code)}">${al.has(x.code)?"✓ ":""}${esc(x.oms.replace(/ \(.*\)$/,""))}</button>`;
+    const aan=it.filter(x=>al.has(x.code)),uit=it.filter(x=>!al.has(x.code));
+    const keuze=cat==="Producten"?`${aan.map(chip).join("")}${uit.length?`<details class="okies"><summary>+ ${CN[cat]} kiezen</summary><div class="chips">${uit.map(chip).join("")}</div></details>`:""}`:it.map(chip).join("");
+    return`<div class="ocat"><div class="ocatk"><b>${CN[cat]}</b><div class="chips">${keuze}</div></div>${l.map(([r,i])=>regelHtml(r,i)).join("")}</div>`};
+  CALC.objecten.forEach((o,oi)=>{const el=$("cObjs").querySelector(`[data-oreg="${oi}"]`),rs=alle.filter(([r])=>r.obj===oi);if(!el)return;
+    el.innerHTML=o.dienst==="koel"&&!rs.length?"":["Personeel","Materiaal","Producten"].map(c=>ocat(oi,c,rs)).join("");
+    const sb=$("cObjs").querySelector(`[data-osub="${oi}"]`);if(sb){const v=rs.reduce((x,[r])=>x+regelQty(r)*num(r.prijs),0);sb.textContent=v?eur2(v):""}});
+  const rest=alle.filter(([r])=>r.obj==null||r.obj>=CALC.objecten.length);
+  $("cRegels").innerHTML=rest.length?["Verdampers","Personeel","Materiaal","Producten"].map(c=>{const l=rest.filter(([r])=>r.cat===c);return l.length?`<h4 class="rch">${CN[c]}</h4>${l.map(([r,i])=>regelHtml(r,i)).join("")}`:""}).join(""):"";
+  document.querySelector(".cregels").hidden=!rest.length;
   if(false)$("cRegels").innerHTML=CALC.regels.length?cats.map(cat=>{const rs=CALC.regels.map((r,i)=>[r,i]).filter(([r])=>r.cat===cat);if(!rs.length)return"";return`<h3 class="ch">${cat}</h3>${rs.map(([r,i])=>{const q=regelQty(r);return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b>${r.schat?'<span class="schat">schatting, controleer</span>':""}<small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
       <div class="rq">${r.eenh==="uur"?`<label>Pers.<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label><label>Uur/dag<input data-q="uren" inputmode="decimal" value="${esc(r.uren)}"></label>`:r.eenh==="dag"?`<label>Aantal<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label>`:`<label>${esc(r.eenh)}<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label>`}</div>
       <div class="rt"><b>${eur2(q*num(r.prijs))}</b><small>${r.eenh==="uur"?q+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`}).join("")}`}).join(""):`<p class="empty">Nog geen regels. Kies <b>Bereken uit normen</b> of voeg hieronder een regel toe. Tip: begin met "P01 · Specialistisch reiniger".</p>`;
@@ -2500,7 +2523,7 @@ function renderCalc(){
 function renderTot(){
   if($("oRegels"))setTimeout(renderOfferte,0);
   const t=totalen(CALC),ins=PR.ins,pctTxt=Math.round(t.pct*100)+"%";
-  $("cTot").innerHTML=`<h2>3. Prijs</h2>
+  $("cTot").innerHTML=`<h2>2. Prijs</h2>
    <div class="tl"><span>Totaal calculatie</span><b>${eur2(t.v-t.rk)}</b></div>
    <div class="tl"><span>Afstand enkele reis <input id="cKm" inputmode="decimal" value="${esc(CALC.km)}" placeholder="km" aria-label="Afstand enkele reis in km"> km</span><button class="btn sm ghost" type="button" id="cRoute">Bereken</button></div>
    <p class="hint2 rmsg${ROUTEMSG.startsWith("!")?" fout":""}" id="cRouteMsg">${esc(ROUTEMSG.replace(/^!/,""))}</p>
@@ -2524,7 +2547,7 @@ function normBerekening(){
   readObjs();const uren=num(PR.ins["Werkdag uren"])||8,add={},msg=[];
   const schat=[];let OI=0;const zet=(code,ex)=>{const r=regelVan(code);if(!r)return;const kk=OI+"|"+code;const k=add[kk]||(add[kk]=Object.assign(r,{obj:OI}));if(ex.schat)k.schat=true;if(ex.leeg)k._leeg=1;if(ex.manuren){k._mu=(k._mu||0)+ex.manuren;k.pers=Math.max(num(k.pers)||0,ex.pers||1)}if(ex.machuren)k._mach=(k._mach||0)+ex.machuren;if(ex.aantal)k._aantal=(k._aantal||0)+ex.aantal};
   CALC.objecten.forEach((o,oi)=>{OI=oi;if(o.dienst==="koel")return;const n=PR.normen.find(x=>x.dienst===o.dienst&&x.werk===o.werk)||PR.normen.find(x=>x.dienst===o.dienst)||{pers:2,mach:[],werk:tplById(o.dienst).n};const m2=num(o.m2);
-    const pers=num(o.pers)||n.pers||2,mach=o.mat||n.mach||[],eigen=num(o.mu),prod=n[o.vuil]||n.normaal;
+    const gek=CALC.regels.filter(r=>r.obj===oi&&r.cat==="Materiaal").map(r=>r.code),pp=CALC.regels.find(r=>r.obj===oi&&r.code==="P01");const pers=(pp&&num(pp.pers))||n.pers||2,mach=gek.length?gek:(n.mach||[]),eigen=0,prod=n[o.vuil]||n.normaal;
     if(eigen){zet("P01",{manuren:eigen,pers});mach.forEach(c=>zet(c,{machuren:eigen/pers}))}
     else if(prod&&m2){const mu=m2/prod;zet("P01",{manuren:mu,pers});mach.forEach(c=>zet(c,{machuren:mu/pers}))}
     else{const mu=pers*uren;zet("P01",{manuren:mu,pers,schat:1});mach.forEach(c=>zet(c,{machuren:uren,schat:1}));schat.push(n.werk)}
@@ -2616,8 +2639,9 @@ $("cObjs").addEventListener("click",e=>{const l=e.target.closest(".fbtn");if(!l|
   if(!CALC.klant){e.preventDefault();const el=l.parentElement.querySelector(".fst")||document.createElement("span");el.className="fst fout";el.textContent="Vul bovenaan eerst de klantnaam in.";l.after(el);$("cKlant").focus()}},true);
 $("cObjs").addEventListener("change",e=>{const f=e.target.closest("[data-foto]");if(f&&f.files.length){fotosToevoegen(+f.dataset.foto,[...f.files]);f.value=""}});
 $("cObjs").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const[i,j]=x.dataset.fx.split(":").map(Number);readObjs();CALC.objecten[i].fotos.splice(j,1);renderCalc();return}const d=e.target.closest("[data-del]");if(d){readObjs();const di=+d.dataset.del;CALC.regels=CALC.regels.filter(r=>r.obj!==di).map(r=>r.obj>di?Object.assign(r,{obj:r.obj-1}):r);CALC.objecten.splice(di,1);if(PR.verd)verdSync();renderCalc()}});
-$("cRegels").addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;if(CALC.regels[i].schat){CALC.regels[i].schat=false;const b=e.target.closest(".rg").querySelector(".schat");if(b)b.remove()}const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small>`;renderTot()});
+[$("cRegels"),$("cObjs")].forEach(EL=>EL.addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;if(CALC.regels[i].schat){CALC.regels[i].schat=false;const b=e.target.closest(".rg").querySelector(".schat");if(b)b.remove()}const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small>`;renderTot();const o=e.target.closest(".obj");if(o){const oi=+o.dataset.i,sb=o.querySelector("[data-osub]");if(sb)sb.textContent=eur2(CALC.regels.filter(r=>r.obj===oi).reduce((x,r)=>x+regelQty(r)*num(r.prijs),0))}}));
 $("cRegels").addEventListener("change",e=>{const sl=e.target.closest(".radd");if(!sl||!sl.value)return;const oi=+sl.dataset.obj,p=CALC.regels.find(r=>r.cat==="Personeel"&&r.obj===oi)||CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(sl.value,{obj:oi});if(!r)return;if(r.cat==="Personeel")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=1;CALC.regels.push(r);renderCalc()});
+$("cObjs").addEventListener("click",e=>{const tg=e.target.closest("[data-tog]");if(tg){readObjs();const[oi,code]=tg.dataset.tog.split("|");const o=+oi,k=CALC.regels.findIndex(r=>r.obj===o&&r.code===code);if(k>=0){CALC.regels.splice(k,1)}else{const p=CALC.regels.find(r=>r.cat==="Personeel"&&r.obj===o)||CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(code,{obj:o});if(r){if(r.cat==="Personeel")Object.assign(r,{pers:p?1:2,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=1;CALC.regels.push(r)}}renderCalc();return}const rx=e.target.closest("[data-rx]");if(rx){CALC.regels.splice(+rx.dataset.rx,1);renderCalc()}});
 $("cRegels").addEventListener("click",e=>{const a=e.target.closest("[data-add]");if(a){const p=CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(a.dataset.add);if(r){if(r.cat==="Personeel")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=0;CALC.regels.push(r);renderCalc()}return}const x=e.target.closest("[data-rx]");if(x){CALC.regels.splice(+x.dataset.rx,1);renderCalc()}});
 $("cZoek").addEventListener("change",e=>{const code=e.target.value.split(" · ")[0].trim();const r=regelVan(code,CALC.objecten.length===1?{obj:0}:{});if(r){if(r.cat==="Personeel"){r.pers=2;r.uren=8}CALC.regels.push(r);e.target.value="";renderCalc()}});
 $("cTot").addEventListener("input",e=>{if(e.target.id==="cReis"){CALC.reistijdHand=e.target.value;const p=e.target.selectionStart;renderCalc();const n=$("cReis");n.focus();n.setSelectionRange(p,p);return}if(e.target.id==="cKm"){CALC.km=e.target.value;CALC.route=null;CALC.reistijdAuto=0;if(PR.ins["Gemiddelde snelheid km/u"]&&(CALC.reistijdHand==null||CALC.reistijdHand==="")){const p=e.target.selectionStart;renderCalc();const n=$("cKm");n.focus();n.setSelectionRange(p,p);return}const p=e.target.selectionStart;renderTot();const n=$("cKm");n.focus();n.setSelectionRange(p,p)}if(e.target.id==="cScherp"){CALC.scherp=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cScherp");n.focus();n.setSelectionRange(p,p)}});

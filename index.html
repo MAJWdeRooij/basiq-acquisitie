@@ -1162,6 +1162,25 @@ table.regie td:nth-child(2),table.regie td:nth-child(3){width:90px}table.regie .
 @media(max-width:600px){.flkz{flex:1 1 calc(50% - 8px)}.fldoe .btn.big{flex:1 1 100%;justify-content:center}.fl h4{font-size:20px}}
 .flk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .pjdet2 .todo.dsact{border:0!important;border-left:0!important;padding:0!important}
+/* ===== Vandaag per onderwerp ===== */
+.pjst.vd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pjst.vd .pjk2{text-transform:capitalize}
+.pjst.vd .lnk{background:none;border:0;padding:0;color:var(--bb2,#1f8fd6);font-weight:600;cursor:pointer;font-size:inherit}
+.vdtel{display:flex;flex-wrap:wrap;gap:6px}
+.vdc{display:flex;flex-direction:column;align-items:center;min-width:76px;padding:8px 10px;border-radius:10px;background:var(--soft,#f4f7fb);border:1px solid var(--line2,#e3e8ef);text-decoration:none;color:var(--db,#12213d)}
+.vdc b{font-family:Flounder,Impact,sans-serif;font-size:22px;line-height:1}.vdc span{font-size:11.5px;color:var(--mut,#5b6577);white-space:nowrap}
+.vdc:hover{border-color:var(--bb)}
+.vdgrp{margin:18px 0 6px;scroll-margin-top:80px}
+.vdgrp .pjgh{display:flex;align-items:baseline;gap:8px;margin:0}
+.vdsom{margin-left:auto;font-weight:700;font-size:14px;color:var(--db,#12213d)}
+.vdu{margin:2px 0 8px;font-size:13px;color:var(--mut,#5b6577)}
+.pjrow .pjof em{font-style:normal;color:var(--mut,#5b6577)}
+.vdinbox{margin:14px 0 4px;background:#fff;border:1px solid var(--line2,#e3e8ef);border-radius:12px;padding:10px 14px}
+.vdinbox>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}
+.vdinbox>summary::-webkit-details-marker{display:none}
+.vdinbox>summary .pjgh::after{content:" ▸";color:var(--mut,#5b6577)}.vdinbox[open]>summary .pjgh::after{content:" ▾"}
+.vdinbox>summary .vdu{margin:0}
+.vdinbox .g-inbox>h2{display:none}
 </style>
 </head>
 <body>
@@ -1452,7 +1471,7 @@ let MBOFF=[],MBFACT=null,MBFT=0,LEESM=[],ANTW=null;
 var KOUD_BRON=["Eigen netwerk","Google / website","LinkedIn","Langsgereden","Beurs of evenement","Doorverwezen",""],KOUD_PRE=["Nieuw","Gemaild","Gebeld","Later opnieuw","Geen interesse","Terugbellen"];
 function isKoud(r){return!!r&&KOUD_BRON.includes(String(r.bron||"").trim())&&KOUD_PRE.includes(r.status)}
 function vervalVan(r){const o=MBOFF.find(x=>r.offerteNr&&String(x.nummer||"").trim()===String(r.offerteNr).trim());return(o&&o.geldigTot)||addDays(14,r.offerteDatum||today())}
-let PJOPEN=new Set(),DS={id:"",tab:"overzicht",doc:null,uitk:false,mailmenu:false},MBFILT="actief";
+let VDINBOX=false,PJOPEN=new Set(),DS={id:"",tab:"overzicht",doc:null,uitk:false,mailmenu:false},MBFILT="actief";
 var OST={draft:"Concept",open:"Openstaand",late:"Verlopen",accepted:"Geaccepteerd",rejected:"Afgewezen",billed:"Gefactureerd",archived:"Gearchiveerd"}, FSTK={draft:"Concept",scheduled:"Ingepland",open:"Openstaand",pending_payment:"Wacht op betaling",late:"Te laat",reminded:"Herinnering gestuurd",paid:"Betaald",uncollectible:"Oninbaar"};
 
 function vanKlant(r,o){const nb=normB(r.bedrijf),c=r.mb&&r.mb.c;return!!((c&&String(o.contactId)===String(c))||(r.offerteNr&&String(o.nummer||"").trim()===String(r.offerteNr).trim())||(nb.length>=4&&normB(o.bedrijf)===nb))}
@@ -1940,7 +1959,7 @@ async function runImports(){
   }catch(e){}}
   const leegN=legeDubbels();
   let nabN=0;rows.forEach(r=>{if(r.status!=="Offerte verstuurd")return;const at=r.actieType||"";
-    if(/^Offerte nabellen \(dag (2|5|10)\)$/.test(at)){r.actieType="Offerte nabellen";nabN++}else if(at==="Offerte verloopt: laatste poging"){r.actieType="Offerte vervalt: nog actueel?";nabN++}});
+    if(/^Offerte nabellen \(dag (2|5|10)\)$/.test(at)){r.actieType="Offerte nabellen";r.updatedAt=new Date().toISOString();nabN++}else if(at==="Offerte verloopt: laatste poging"){r.actieType="Offerte vervalt: nog actueel?";r.updatedAt=new Date().toISOString();nabN++}});
   const tlN=await importAanvragen();
   saveSeen();sortRows();
   const p=[];if(mailNew)p.push(mailNew+" aanvra"+(mailNew>1?"gen":"ag")+" per mail");if(tlN)p.push(tlN+" aanvra"+(tlN>1?"gen":"ag")+" van teamleiders");if(newLeads)p.push(newLeads+" nieuwe websiteaanvra"+(newLeads>1?"gen":"ag"));if(mbNew)p.push(mbNew+" offertes uit Moneybird");if(mbAk)p.push(mbAk+" akkoord in Moneybird");if(mbAf)p.push(mbAf+" afgewezen in Moneybird");if(nabN)p.push(nabN+" nabelafspraken omgezet naar het nieuwe ritme");if(leegN)p.push(leegN+" dubbele lege websiteaanvra"+(leegN>1?"gen":"ag")+" samengevoegd");if(reNew)p.push(reNew+" reactie"+(reNew>1?"s":"")+" op mail");
@@ -3073,9 +3092,8 @@ function renderProjecten(){const t=today();if(PJSTAP===null)PJSTAP=pjStart();
      <div class="kdbar"><span style="width:${Math.min(100,Math.round(n/DOEL_WEEK*100))}%"></span></div>`;
     h+=`<div class="pjzoek"><input type="search" id="pjZoek" placeholder="Zoek op bedrijf, plaats of contactpersoon" value="${esc(PJZOEK)}" autocomplete="off"><select id="pjSort" aria-label="Sorteren"><option value="actie">Eerst wat het langst wacht</option><option value="naam">Op naam (A–Z)</option><option value="nieuw">Nieuwste eerst</option></select></div><div id="pjLijst"></div>`;
     $("pjBord").innerHTML=h;$("pjSort").value=PJSORT==="bedrag"?"actie":PJSORT;pjLijst();renderDossier();return}
-  if(PJSTAP===0){
-    h=`<div class="pjst"><div><span class="pjk2">Vandaag · ${due.length} te doen</span><h3>Vandaag te doen</h3><p>Alles wat vandaag of eerder moest gebeuren, per stap. Op elke tegel staat wat je nu doet, met de knop om het te doen.</p></div><div class="pjsx"><button class="btn ghost sm" type="button" data-pjv="planning">Weekplanning</button><button class="btn ghost sm" type="button" data-pjv="factureren">Facturen</button><button class="btn ghost sm" type="button" data-pjv="vandaag">Weekcijfers</button>${uitleg}</div></div>`;
-    if(laat.length>=5)h+=`<div class="pjachter"><div><b>${laat.length} taken zijn te laat.</b> Daardoor valt niet op wat vandaag echt moet. Verdeel ze in één keer over de komende dagen, of zet klanten die niet meer reageren op later of geen interesse.</div><button class="btn" type="button" data-opruim>Achterstand opruimen</button></div>`;
+  if(PJSTAP===0){const vt=vdOnderwerpen(),tot=vt.reduce((x,o)=>x+o.l.length,0);
+    h=`<div class="pjst vd"><div><span class="pjk2">${new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})}</span><h3>Vandaag</h3><p>${tot?`${tot} actie${tot===1?"":"s"}, per onderwerp. Klik op een klant voor de volgende stap.`:"Alles is bijgewerkt."}${laat.length>=5?` <button type="button" class="lnk" data-opruim>${laat.length} taken van eerder opnieuw verdelen</button>`:""}</p></div><div class="vdtel">${INBOX.filter(m=>!m.auto).length?`<a href="#vd-inbox" class="vdc" data-vdinbox><b>${INBOX.filter(m=>!m.auto).length}</b><span>mails beoordelen</span></a>`:""}${vt.filter(o=>o.l.length).map(o=>`<a href="#vd-${o.k}" class="vdc"><b>${o.l.length}</b><span>${esc(o.kort)}</span></a>`).join("")}</div></div>`;
   }else{const f=FASEN.find(x=>x.k===PJSTAP),l=pjPer(f),i=PJSTAPINFO[f.k];
     h=`<div class="pjst"><div><span class="pjk2">${(()=>{const k=pjGroepen(l).length;return k===l.length?l.length+" klant"+(k===1?"":"en"):k+" klant"+(k===1?"":"en")+" · "+l.length+" projecten"})()}</span><h3>${esc(f.n)}</h3><p>${esc(i.w)}</p></div><div class="pjsx">${f.k>1?`<button class="btn ghost sm" type="button" data-st="${f.k-1}">← ${esc(FASEN[f.k-2].n)}</button>`:""}${f.k<5?`<button class="btn ghost sm" type="button" data-st="${f.k+1}">${esc(FASEN[f.k].n)} →</button>`:""}${f.k===4?`<button class="btn ghost sm" type="button" data-pjv="planning">Weekplanning</button><button class="btn ghost sm" type="button" data-pjv="rapporten">Rapporten</button>`:""}${f.k===5?`<button class="btn ghost sm" type="button" data-pjv="factureren">Facturen</button>`:""}${uitleg}</div></div>`}
   h+=`<div class="pjzoek"><input type="search" id="pjZoek" placeholder="Zoek op klant, plaats, offertenummer of contactpersoon" value="${esc(PJZOEK)}" autocomplete="off"><select id="pjSort" aria-label="Sorteren"><option value="actie">Eerst wat het langst wacht</option><option value="bedrag">Hoogste bedrag eerst</option><option value="naam">Op naam (A–Z)</option><option value="nieuw">Nieuwste eerst</option></select></div><div id="pjLijst"></div>`;
@@ -3086,16 +3104,29 @@ function pjFilter(l){const q=PJZOEK.trim().toLowerCase();if(q)l=l.filter(r=>[r.b
 function pjKey(r){return(r.mb&&r.mb.c)?"c"+r.mb.c:"n"+(normB(r.bedrijf)||r.id)}
 function pjGroepen(l){const m=new Map();l.forEach(r=>{const k=pjKey(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return[...m.entries()].map(([key,rs])=>({key,rs}))}
 function pjCompact(l){return`<div class="pjlist">${pjGroepen(l).map(pjRij).join("")}</div>`}
-function pjRij(g){const r=g.rs[0],t=today(),n=pjNu(r);
+function vdOnderwerpen(){const t=today(),due=r=>r.actie&&r.actie<=t,act=pjFilter(rows.filter(r=>faseVan(r)&&due(r)));const gebruikt=new Set();
+  const mo=r=>MBOFF.find(x=>r.offerteNr&&String(x.nummer||"").trim()===String(r.offerteNr).trim());
+  const lm=r=>{const l=(r.log||[]).slice().reverse().find(x=>/^Mail ontvangen van/.test(x.t||""));return l?String(l.t).replace(/^Mail ontvangen van [^:]+:?\s*/,"")||"Mail ontvangen":"Mail ontvangen"};
+  const O=[
+   {k:"mail",kort:"mails",n:"Mails beantwoorden",u:"De klant heeft gereageerd. Lees de mail, antwoord en leg vast wat er is afgesproken.",f:r=>/^(Reactie op mail|Akkoord per mail|Opname-afspraak per mail)/.test(r.actieType||""),info:r=>esc(lm(r))},
+   {k:"nieuw",kort:"aanvragen",n:"Nieuwe aanvragen opvolgen",u:"Bel binnen 4 uur. Spreek een opname af, of maak meteen een offerte als dat zonder bezoek kan.",f:r=>["Nieuw","Gemaild","Gebeld","Later opnieuw","Terugbellen","Klant","Geen interesse"].includes(r.status)&&!(r.status==="Klant"&&factuurOpen(r)),info:r=>esc(tplById(r.dienst).n)+(r.bron?` <em>· ${esc(r.bron.split(" /")[0])}</em>`:"")},
+   {k:"opname",kort:"opnames",n:"Opnames",u:"Langsgaan, opmeten en foto's maken. Alles komt meteen in de calculatie.",f:r=>r.status==="Afspraak opname",info:r=>esc(fmtD(r.actie))+(((r.actieType||"").match(/(\d{1,2}:\d{2})/)||[])[1]?" "+RegExp.$1:"")+(r.plaats?` <em>· ${esc(r.plaats)}</em>`:"")},
+   {k:"maken",kort:"offertes maken",n:"Offertes maken en versturen",u:"Maak de calculatie af en zet hem met één knop als concept in Moneybird. Versturen doe je in Moneybird.",f:r=>r.status==="Offerte maken",info:r=>esc(tplById(r.dienst).n)},
+   {k:"nabel",kort:"nabellen",n:"Offertes nabellen",u:"Vraag of de offerte duidelijk is en of de klant akkoord gaat.",f:r=>r.status==="Offerte verstuurd",info:r=>{const o=mo(r);return esc(r.offerteNr||"")+(o&&o.geldigTot?` <em>· geldig tot ${esc(fmtD(o.geldigTot))}</em>`:"")}},
+   {k:"plan",kort:"inplannen",n:"Inplannen",u:"Akkoord binnen. Kies dag, bus en ploeg; de diensten komen vanzelf in Shiftbase.",f:r=>r.status==="Akkoord",info:r=>esc(r.offerteNr||tplById(r.dienst).n)+(r.mb&&r.mb.regie?` <em>· ${r.mb.vast?"vaste prijs":"op regie"}</em>`:"")},
+   {k:"uitv",kort:"uitvoering",n:"Uitvoering",u:"Werk vandaag of morgen. Check ploeg en materieel; is het klaar, rond het dan af.",f:r=>r.status==="Ingepland",info:r=>r.uitvoer?esc(fmtD(r.uitvoer)):""},
+   {k:"fact",kort:"factureren",n:"Factureren",u:"Project klaar. Rond af, dan zet de app de concept-factuur klaar voor Mariska.",f:r=>["Uitgevoerd","Te factureren"].includes(r.status)||(r.status==="Klant"&&factuurOpen(r)),info:r=>esc(r.offerteNr||"")}];
+  return O.map(o=>{const l=act.filter(r=>!gebruikt.has(r.id)&&o.f(r));l.forEach(r=>gebruikt.add(r.id));return Object.assign(o,{l,som:["nabel","plan","fact"].includes(o.k)?l.reduce((x,r)=>x+(eur(r.bedrag)||0),0):0})})}
+function pjRij(g,info){const r=g.rs[0],t=today(),n=pjNu(r);
   const nrs=[...new Set(g.rs.map(x=>(x.offerteNr||"").trim()).filter(Boolean))];
   const som=g.rs.reduce((x,y)=>x+(eur(y.bedrag)||0),0);
   const mo=MBOFF.find(o=>nrs.includes(String(o.nummer||"").trim()));
   const st=mo?(OST[mo.status]||mo.status):r.status;
   const tel=dsTel(r),laat=r.actie&&r.actie<t;const sp=r.mb&&r.mb.regie&&r.dienst==="calamiteit";
-  const hoofd=r.dienst==="calamiteit"&&!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw"].includes(r.status)?{a:"calregie",l:"Calamiteit aannemen",c:"call2"}:n&&n.k&&!["bel","mail"].includes(n.k.a)?{a:n.k.a==="uitkomst"?"_uitk":n.k.a,l:n.k.l,c:"alt"}:null;
+  const hoofd=r.dienst==="calamiteit"&&!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw"].includes(r.status)?{a:"calregie",l:"Calamiteit aannemen",c:"call2"}:n&&n.k&&!["bel","mail"].includes(n.k.a)?{a:n.k.a==="uitkomst"?"_uitk":n.k.a,l:n.k.a!=="uitkomst"?n.k.l:/^(Reactie op mail|Akkoord per mail|Opname-afspraak per mail)/.test(r.actieType||"")?"Mail beantwoorden":r.status==="Offerte verstuurd"?"Nabellen":"Opvolgen",c:"alt"}:null;
   return`<div class="pjrow${laat?" laat":""}${sp?" spoed":""}${DS.id&&g.rs.some(x=>x.id===DS.id)?" sel open":""}" data-id="${esc(r.id)}" data-ids="${esc(g.rs.map(x=>x.id).join(","))}">
    <button type="button" class="pjr1" data-dsopen="${esc(r.id)}"><span class="pjnm"><b>${esc(r.bedrijf||r.contact||r.email||"(zonder naam)")}</b><small>${esc([r.plaats,r.contact].filter(Boolean).join(" · "))}</small></span>
-    <span class="pjof">${nrs.length>1?nrs.length+" offertes":nrs[0]?esc(nrs[0]):esc(tplById(r.dienst).n)}</span>
+    <span class="pjof">${info!=null?info:nrs.length>1?nrs.length+" offertes":nrs[0]?esc(nrs[0]):esc(tplById(r.dienst).n)}</span>
     <span class="pjbd">${som?fmtE(som):""}</span><span class="mbst2 s-${esc(mo?mo.status:"x")}">${esc(sp?"SPOED":st)}</span>
     <span class="pjac${laat?" red":""}">${esc(r.actieType||ACTIE[r.status]||"")}${r.actie?` · ${esc(fmtD(r.actie))}`:""}</span></button>
    <span class="pjbt">${tel?`<a class="btn sm call" href="tel:${esc(tel)}" aria-label="Bellen">${ICON.tel}</a>`:""}${hoofd&&!(DS.id&&g.rs.some(x=>x.id===DS.id))?`<button type="button" class="btn sm ${hoofd.c}" data-pjgo="${esc(hoofd.a)}">${esc(hoofd.l)}</button>`:""}<span class="pjchev" aria-hidden="true">${DS.id&&g.rs.some(x=>x.id===DS.id)?"▴":"▾"}</span></span>
@@ -3113,7 +3144,8 @@ function mbStap(l){const rs=l,t=today();const regels=[];let dsGetoond=0;
      <td><b>${esc(o.nummer||"—")}</b></td><td>${esc(o.kenmerk||"")}</td><td>${esc(fmtD(String(o.datum||"").slice(0,10)))}</td><td>${esc(r.bedrijf||o.bedrijf||"")}<small>${esc(r.contact||"")}</small></td>
      <td class="num">${o.bedrag?eur2(num(o.bedrag)):eur(r.bedrag)?fmtE(eur(r.bedrag)):""}</td><td>${o.status?`<span class="mbst2 s-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span>`:`<span class="mbst2">${esc(r.status)}</span>`}</td>
      <td class="${laat?"red":""}">${r.actie?esc(fmtD(r.actie)):""}${dsTel(r)?` <a class="btn sm call" href="tel:${esc(dsTel(r))}" aria-label="Bellen">${ICON.tel}</a>`:""}</td></tr>${DS.id===r.id&&!dsGetoond?(dsGetoond=1,`<tr class="mbdet"><td colspan="7"><div class="pjdet2" id="dossier"></div></td></tr>`):""}`}).join("")||`<tr><td colspan="7" class="kkleeg">Geen offertes met deze status.</td></tr>`}</tbody></table>`}
-$("pjBord").addEventListener("click",e=>{if(e.target.closest("#dossier")){e.stopPropagation();dsKlik(e);return}if(e.target.closest("a[href^='tel:']"))return;
+$("pjBord").addEventListener("toggle",e=>{if(e.target.id==="vd-inbox")VDINBOX=e.target.open},true);
+$("pjBord").addEventListener("click",e=>{if(e.target.closest("[data-vdinbox]")){VDINBOX=true;const d=$("vd-inbox");if(d)d.open=true}if(e.target.closest("#dossier")){e.stopPropagation();dsKlik(e);return}if(e.target.closest("a[href^='tel:']"))return;
   const mf=e.target.closest("[data-mbf]");if(mf){MBFILT=mf.dataset.mbf;pjLijst();e.stopPropagation();return}
   const go=e.target.closest("[data-pjgo]");if(go){const rw=go.closest("[data-id]");const r=rows.find(y=>y.id===rw.dataset.id);if(!r)return;const a=go.dataset.pjgo;e.stopPropagation();
     if(a==="_uitk"){openDossier(r,{uitk:true});return}openDossier(r);setTimeout(()=>{const b=document.querySelector(`#dossier [data-pa="${CSS.escape(a)}"]`);if(b)b.click()},60);return}
@@ -3122,10 +3154,11 @@ function pjLijst(){const t=today(),el=$("pjLijst");if(!el)return;let h="";
   if(PJSTAP===9){const k=pjFilter(rows.filter(isKoud));const nu=k.filter(r=>r.status!=="Geen interesse"&&r.actie&&r.actie<=t),straks=k.filter(r=>r.status!=="Geen interesse"&&r.status!=="Later opnieuw"&&!(r.actie&&r.actie<=t)),later=k.filter(r=>(r.status==="Later opnieuw"||r.status==="Geen interesse")&&!(r.actie&&r.actie<=t));
     const blok=(tt,l,uit)=>l.length?`<h4 class="pjgh">${tt} <small>${l.length}</small></h4>${uit?`<details class="kdlater"><summary>Toon</summary>${pjCompact(l)}</details>`:pjCompact(l)}`:"";
     el.innerHTML=(blok("Vandaag benaderen",nu)+blok("Ingepland",straks)+blok("Later opnieuw of nu geen interesse",later,1))||`<p class="pjleeg">${PJZOEK?"Niets gevonden.":"Nog geen bedrijven in de koude acquisitie. Voeg er een toe met + Bedrijf toevoegen."}</p>`;renderDossier();return}
-  if(PJSTAP===0){const gr=FASEN.map(f=>[f,pjFilter(pjPer(f).filter(r=>r.actie&&r.actie<=t))]).filter(x=>x[1].length);
-    h=gr.length?gr.map(([f,l])=>`<h4 class="pjgh">${esc(f.n)} <small>${pjGroepen(l).length}</small><button type="button" class="lnk" data-st="${f.k}">hele stap ${esc(f.n.toLowerCase())} →</button></h4>${pjCompact(l)}`).join(""):`<p class="pjleeg">${PJZOEK?"Niets gevonden.":"Niets meer te doen vandaag."}</p>`}
+  if(PJSTAP===0){const vt=vdOnderwerpen();
+    h=vt.filter(o=>o.l.length).map(o=>`<section class="vdgrp" id="vd-${o.k}"><h4 class="pjgh">${esc(o.n)} <small>${o.l.length}</small>${o.som?`<span class="vdsom">${fmtE(o.som)}</span>`:""}</h4><p class="vdu">${esc(o.u)}</p><div class="pjlist">${pjGroepen(o.l).map(g=>pjRij(g,o.info(g.rs[0]))).join("")}</div></section>`).join("")||`<p class="pjleeg">${PJZOEK?"Niets gevonden.":"Niets meer te doen vandaag."}</p>`}
   else{const l=pjFilter(pjPer(FASEN.find(x=>x.k===PJSTAP)));h=l.length?(PJSTAP===3?mbStap(l):pjCompact(l)):`<p class="pjleeg">${PJZOEK?"Niets gevonden in deze stap.":"Geen projecten in deze stap."}</p>`}
-  if(PJSTAP===0||PJSTAP===1)h=inboxHtml()+h;
+  if(PJSTAP===1)h=inboxHtml()+h;
+  if(PJSTAP===0){const ne=INBOX.filter(m=>!m.auto).length;if(INBOX.length)h=`<details class="vdinbox" id="vd-inbox"${VDINBOX?" open":""}><summary><span class="pjgh">Mails beoordelen <small>${ne}</small></span><span class="vdu">Mails van onbekende afzenders: is het een aanvraag, hoort het bij een klant, of niets?</span></summary>${inboxHtml()}</details>`+h}
   el.innerHTML=h;renderDossier()}
 $("pjBord").addEventListener("input",e=>{if(e.target.id==="pjZoek"){PJZOEK=e.target.value;pjLijst()}});
 $("pjBord").addEventListener("change",e=>{if(e.target.id==="pjSort"){PJSORT=e.target.value;pjLijst()}});

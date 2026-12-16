@@ -1513,6 +1513,8 @@ a{color:var(--bb2)}
 .oh .fc{margin-left:10px!important}
 .obj .og{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,.8fr);gap:10px}.obj .og .f.w{grid-column:1/-1}
 @media(max-width:600px){.obj .og{grid-template-columns:1fr 1fr}.obj .og .f:first-child{grid-column:1/-1}}
+.mbpers{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line2);border-left:4px solid var(--bb);border-radius:8px;background:var(--soft)}
+.mbpers label{font-weight:600;font-size:13px}.mbpers select{max-width:460px}.mbpers small{color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
@@ -1690,7 +1692,7 @@ a{color:var(--bb2)}
         <div class="card coff">
           <h2>3. Offerte</h2>
           <p class="sub">Tekst en regels voor Moneybird. Pas gerust aan: dit is wat de klant leest.</p>
-          <div class="f"><label>Regels in de offerte</label><div class="seg" id="oModus"><button type="button" data-m="werk" aria-pressed="true">Per werkzaamheid</button><button type="button" data-m="calc" aria-pressed="false">Zoals calculatie</button></div></div>
+          <div class="f"><label>Regels in de offerte</label><div class="seg" id="oModus"><button type="button" data-m="werk" aria-pressed="true">Werkzaamheid en materieel</button><button type="button" data-m="calc" aria-pressed="false">Alle regels (met uren)</button></div></div>
           <div class="f"><label for="oPre">Tekst boven de regels</label><textarea id="oPre" rows="7"></textarea></div>
           <div class="f"><label for="oPost">Tekst onder de regels</label><textarea id="oPost" rows="6"></textarea></div>
           <div class="f"><label>Zo komt de offerte in Moneybird</label><div id="oRegels" class="mbdoc"></div></div>
@@ -2631,10 +2633,22 @@ $("cObjs").addEventListener("click",e=>{const af=e.target.closest("[data-afoto]"
     o.fotos=(o.fotos||[]).concat(((kr&&kr.mb&&kr.mb.fotos)||[]).filter(p=>!al.has(p)).map(p=>({pad:p,naam:p.split("/").pop(),dienst:o.dienst,klant:1})));renderCalc();return}
   const c=e.target.closest("[data-omat]");if(!c)return;readObjs();const[i,code]=c.dataset.omat.split("|");const o=CALC.objecten[+i];const ws=PR.normen.filter(n=>n.dienst===o.dienst);const n=ws.find(x=>x.werk===o.werk)||ws[0];
   const m=new Set(o.mat||(n?n.mach:[]));m.has(code)?m.delete(code):m.add(code);o.mat=[...m];renderCalc()});
-$("cObjAdd").addEventListener("click",()=>{readObjs();CALC.objecten.push({dienst:CALC.objecten[0].dienst,werk:"",m2:"",vuil:"normaal",oms:""});renderCalc();const l=[...document.querySelectorAll(".obj")].pop();if(l)l.scrollIntoView({behavior:"smooth",block:"center"})});
+$("cObjAdd").addEventListener("click",()=>{readObjs();{const d=CALC.objecten[0].dienst,ws=PR.normen.filter(n=>n.dienst===d);CALC.objecten.push({dienst:d,werk:ws[0]?ws[0].werk:"",m2:"",vuil:"normaal",oms:""});normVoorObj(CALC.objecten.length-1)}renderCalc();const l=[...document.querySelectorAll(".obj")].pop();if(l)l.scrollIntoView({behavior:"smooth",block:"center"})});
 
 $("cObjs").addEventListener("change",e=>{const vd=e.target.dataset.vd;if(vd){readObjs();const o=CALC.objecten[+e.target.closest(".obj").dataset.i];o.verd=Object.assign({},o.verd||{});const n=Math.max(0,Math.round(num(e.target.value)||0));if(n)o.verd[vd]=n;else delete o.verd[vd];verdSync();renderCalc();return}
-  if(e.target.dataset.k==="dienst"){readObjs();CALC.objecten[+e.target.closest(".obj").dataset.i].werk="";if(PR.verd)verdSync();renderCalc()}else if(e.target.dataset.k==="werk"){readObjs();renderCalc()}else{readObjs();renderOfferte()}});
+  if(e.target.dataset.k==="dienst"||e.target.dataset.k==="werk"){readObjs();const oi=+e.target.closest(".obj").dataset.i,o=CALC.objecten[oi];
+    if(e.target.dataset.k==="dienst"){const ws=PR.normen.filter(n=>n.dienst===o.dienst);o.werk=ws[0]?ws[0].werk:""}
+    if(PR.verd)verdSync();const t=normVoorObj(oi);renderCalc();if(t)toast(t);return}
+  readObjs();if(e.target.dataset.k==="m2"){const oi=+e.target.closest(".obj").dataset.i,o=CALC.objecten[oi],n=PR.normen.find(x=>x.dienst===o.dienst&&x.werk===o.werk)||PR.normen.find(x=>x.dienst===o.dienst);
+    const pr=n&&n.prod&&CALC.regels.find(r=>r.obj===oi&&r.code===n.prod);if(pr&&n.verbr&&num(o.m2)&&!num(pr.pers)){pr.pers=Math.ceil(num(o.m2)*n.verbr*10)/10;renderCalc();return}}
+  renderOfferte()});
+/* reiniging of werkzaamheid gewijzigd: materieel en producten van dit onderdeel aanpassen aan de nieuwe werkzaamheid (personeel blijft) */
+function normVoorObj(oi){const o=CALC.objecten[oi];if(!o||o.dienst==="koel")return"";const n=PR.normen.find(x=>x.dienst===o.dienst&&x.werk===o.werk)||PR.normen.find(x=>x.dienst===o.dienst);
+  CALC.regels=CALC.regels.filter(r=>!(r.obj===oi&&(r.cat==="Materiaal"||r.cat==="Producten")));
+  let p=CALC.regels.find(r=>r.obj===oi&&r.cat==="Personeel");if(!p){p=regelVan("P01",{obj:oi,pers:(n&&n.pers)||2,dagen:1,uren:8});if(p)CALC.regels.push(p)}
+  if(!n)return"";(n.mach||[]).forEach(c=>{const r=regelVan(c,{obj:oi});if(r){Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:r.eenh==="uur"?(p?p.uren:8):""});CALC.regels.push(r)}});
+  if(n.prod){const r=regelVan(n.prod,{obj:oi});if(r){r.pers=n.verbr&&num(o.m2)?Math.ceil(num(o.m2)*n.verbr*10)/10:0;CALC.regels.push(r)}}
+  return`Materieel en producten aangepast aan ${zonderHaakjes(n.werk||tplById(o.dienst).n)}.`}
 $("cObjs").addEventListener("click",e=>{const l=e.target.closest(".fbtn");if(!l||!CALC)return;if(!CALC.klant)CALC.klant=$("cKlant").value.trim();
   if(!CALC.klant){e.preventDefault();const el=l.parentElement.querySelector(".fst")||document.createElement("span");el.className="fst fout";el.textContent="Vul bovenaan eerst de klantnaam in.";l.after(el);$("cKlant").focus()}},true);
 $("cObjs").addEventListener("change",e=>{const f=e.target.closest("[data-foto]");if(f&&f.files.length){fotosToevoegen(+f.dataset.foto,[...f.files]);f.value=""}});
@@ -2728,7 +2742,10 @@ function mbDubbels(){if(!CALC||!MBC.length)return[];const k=Object.assign({},row
     return{c,w}}).filter(x=>x.w.length&&!(x.w.length===1&&x.w[0]==="e-maildomein")).sort((x,y)=>y.w.length-x.w.length).slice(0,3)}
 function mbDubToon(){const el=$("kMbDub");if(!el)return;if(!CALC){el.innerHTML="";return}const gek=mbGekoppeld(),gc=gek&&MBC.find(c=>String(c.id)===gek),d=mbDubbels();
   const adr=c=>[c.adres,[c.postcode,c.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const ps=gc&&gc.bedrijf?[...(gc.contact?[{id:"",naam:gc.contact,email:gc.email,tel:gc.telefoon,hoofd:1}]:[]),...(gc.personen||[])]:[];const kd=CALC.klantData||{};
+  const pm=ps.find(p=>p.naam&&normB(p.naam)===normB(kd.contact||"")),selVal=CALC.contactPersoonId||(pm?(pm.id||"_hoofd"):"");
   el.innerHTML=(gc?`<div class="mbok">✓ Gekoppeld aan Moneybird-contact <b>${esc(mbNaam(gc))}</b>${adr(gc)?` · ${esc(adr(gc))}`:""}. Er wordt geen nieuw contact aangemaakt.</div>`:"")
+   +(ps.length?`<div class="mbpers"><label for="kPers">Contactpersoon in Moneybird</label><select id="kPers"><option value="">Kies wie de offerte krijgt…</option>${ps.map(p=>`<option value="${esc(p.id||"_hoofd")}"${(p.id||"_hoofd")===selVal?" selected":""}>${esc(p.naam)}${p.email?" · "+esc(p.email):""}${p.hoofd?" (hoofdcontact)":""}</option>`).join("")}<option value="_nieuw">+ Andere persoon: vul de naam hieronder in</option></select><small>De offerte wordt aan deze persoon gericht ("T.a.v."). Een nieuwe persoon wordt in Moneybird aan het bedrijf toegevoegd.</small></div>`:"")
    +(d.length?`<div class="mbdub"><b>Let op: deze klant lijkt al in Moneybird te staan.</b> Koppel aan het bestaande contact, dan ontstaat er geen dubbel contact.${d.map(x=>`<div class="mbdr"><span><b>${esc(mbNaam(x.c))}</b>${x.c.bedrijf&&x.c.contact?` · ${esc(x.c.contact)}`:""}<small>${esc([adr(x.c),x.c.email,x.c.telefoon].filter(Boolean).join(" · "))}</small><em>Komt overeen op: ${esc(x.w.join(", "))}</em></span><button type="button" class="btn sm alt" data-mbkop="${esc(x.c.id)}">Koppel aan dit contact</button><button type="button" class="btn sm ghost" data-mbniet="${esc(x.c.id)}">Andere klant</button></div>`).join("")}</div>`:"")}
 let MBDT=0;function mbDubLater(){clearTimeout(MBDT);MBDT=setTimeout(mbDubToon,350)}
 function checkMb(){if(!CALC)return;readObjs();if($("oPre")){const o=CALC.offerte=CALC.offerte||{};o.pre=$("oPre").value;o.post=$("oPost").value}
@@ -2787,7 +2804,7 @@ function maakTekst(){const k=Object.assign({},rows.find(r=>isK(r,CALC.klantId))|
     const kop=`${CALC.objecten.length>1?(oi+1)+". ":""}${onderdeelNaam(o)}${o.oms?" – "+o.oms:""}${o.m2?` (circa ${o.m2} m²)`:""}`;
     const wsp=lijn((OTXT[o.dienst+"|"+(o.werk||"")]||{}).w),ww=uniek(wsp.length?wsp:lijn(T0(o.dienst).w));
     const inzet=[p?`${p} ${p===1?"medewerker":"medewerkers"}${dg?`, ${String(dg).replace(".",",")} ${dg===1?"dag":"dagen"}`:""}`:"",mat.length?"materieel: "+[...new Set(mat.map(r=>kortN(r.oms).toLowerCase()))].join(", "):"",prd.length?"middelen: "+[...new Set(prd.map(r=>kortN(r.oms)))].join(", "):""].filter(Boolean);
-    return[kop,...ww.map(x=>"- "+x),...(inzet.length?["- Inzet: "+inzet.join("; ")]:[])].join("\n")});
+    return[kop,...ww.map(x=>"- "+x)].join("\n")});
   const pre=[naam?`Beste ${naam},`:"Beste heer/mevrouw,","",vulIn(T0("_inleiding").w||"Hierbij ontvangt u van ons de prijsopgave voor onderstaande diensten.",k),...(k.adres||k.plaats?["","Werklocatie: "+[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")]:[]),"","Werkzaamheden:",blok.join("\n\n"),...(uits.length?["","Uitsluitingen:",...uits.map(x=>"- "+x)]:[])].join("\n");
   CALC.offerte=Object.assign(CALC.offerte||{modus:"werk"},{pre,post:vulIn(T0("_slot").w||"We hopen u hiermee voldoende geïnformeerd te hebben.",k)});}
 /* naam van een onderdeel in de offerte: dienstnaam, of de gekozen werkzaamheid als die afwijkt van de standaard; nooit interne toelichting tussen haakjes (zoals "hogedruk/osmose") */
@@ -2802,9 +2819,16 @@ function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"wer
     const vastTot=vast.reduce((x,r)=>x+regelQty(r)*num(r.prijs),0),obj=CALC.objecten.filter(o=>!heeftVerd(o)),werkTot=t.aanb-t.rk-vastTot,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
     const naamO=o=>`${onderdeelNaam(o)}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`;
     const eigen=CALC.regels.some(r=>r.obj!=null&&!r.vast);
-    if(eigen&&obj.length){const basis=obj.map(o=>{const oi=CALC.objecten.indexOf(o);return CALC.regels.filter(r=>r.obj===oi&&!r.vast&&!r.alleenKost).reduce((x,r)=>x+regelQty(r)*num(r.prijs),0)}),alg=CALC.regels.filter(r=>(r.obj==null||r.obj>=CALC.objecten.length)&&!r.vast&&!r.alleenKost).reduce((x,r)=>x+regelQty(r)*num(r.prijs),0),som=basis.reduce((x,y)=>x+y,0)+alg,f=som?werkTot/som:0;
-      obj.forEach((o,i)=>{if(!basis[i])return;const deel=r2(basis[i]*f);rest=r2(rest-deel);uit.push({dienst:o.dienst,omschrijving:naamO(o),aantal:1,prijs:deel})});
-      if(Math.abs(rest)>=0.01){if(alg>0||!uit.length)uit.push({omschrijving:"Overige werkzaamheden",aantal:1,prijs:rest});else uit[uit.length-1].prijs=r2(uit[uit.length-1].prijs+rest)}}
+    if(eigen&&obj.length){/* per onderdeel: één regel voor de werkzaamheid (personeel en producten erin verwerkt) en een aparte regel per materieel */
+      const raw=[],zon=r=>!r.vast&&!r.alleenKost&&regelQty(r)>0,val=r=>regelQty(r)*num(r.prijs);
+      obj.forEach(o=>{const oi=CALC.objecten.indexOf(o),rs=CALC.regels.filter(r=>r.obj===oi&&zon(r)),w=rs.filter(r=>r.cat!=="Materiaal").reduce((x,r)=>x+val(r),0);
+        if(w)raw.push({dienst:o.dienst,omschrijving:naamO(o),aantal:1,prijs:w,werk:1});
+        rs.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:o.dienst,omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}))});
+      const alg=CALC.regels.filter(r=>(r.obj==null||r.obj>=CALC.objecten.length)&&zon(r)),aw=alg.filter(r=>r.cat!=="Materiaal").reduce((x,r)=>x+val(r),0);
+      if(aw)raw.push({dienst:"",omschrijving:"Overige werkzaamheden",aantal:1,prijs:aw,werk:1});alg.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:"",omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}));
+      const som=raw.reduce((x,r)=>x+r.prijs,0),f=som?werkTot/som:0;raw.forEach(r=>{r.prijs=r2(r.prijs*f);rest=r2(rest-r.prijs)});
+      if(Math.abs(rest)>=0.01&&raw.length){const t0=raw.find(r=>r.werk)||raw[0];t0.prijs=r2(t0.prijs+rest)}
+      raw.forEach(r=>{delete r.werk;uit.push(r)})}
     else if(!obj.length){if(Math.abs(r2(werkTot))>=0.01)uit.push({omschrijving:werkTot<0?"Projectkorting":"Overige werkzaamheden",aantal:1,prijs:r2(werkTot)})}
     /* niet elk onderdeel heeft m²: dan kunnen we de prijs niet eerlijk verdelen -> één regel met alle werkzaamheden */
     else if(obj.length>1&&obj.some(o=>!num(o.m2)))uit.push({omschrijving:obj.map(naamO).join(" + ").slice(0,900),aantal:1,prijs:r2(werkTot)});
@@ -2841,8 +2865,9 @@ async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("o
   const k=Object.assign({},rows.find(r=>isK(r,CALC.klantId))||{},CALC.klantData||{});const naam=`${CALC.datum} ${veilig(CALC.klant)} ${CALC.id.slice(-4)}.json`;
   const part=k.klanttype?k.klanttype==="Particulier":k.branche==="Particulier",verl=!part&&k.verlegd==="ja";
   if(verl&&!k.btw){$("oMsg").textContent="Btw verlegd staat aan, maar het btw-nummer van de klant ontbreekt. Vul het in bij de klantgegevens.";return}
-  const fa=k.fAdres||k.fPlaats?{adres:k.fAdres||"",postcode:k.fPostcode||"",plaats:k.fPlaats||""}:{adres:k.adres||"",postcode:k.postcode||"",plaats:k.plaats||""};
-  const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",adres:fa.adres,postcode:fa.postcode,plaats:fa.plaats,particulier:part,kvk:part?"":(k.kvk||""),btwNummer:part?"":(k.btw||""),factuurEmail:k.fEmail||"",mbContactId:CALC.mbContactId||((rows.find(r=>isK(r,CALC.klantId))||{}).mb||{}).c||"",werkadres:[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")},
+  /* adres van het contact in Moneybird = bedrijfsadres. De werklocatie gaat alleen mee als expliciet is aangevinkt dat die hetzelfde is. */
+  const zelfde=$("kZelfde").checked&&!(k.fAdres||k.fPlaats);const fa=zelfde?{adres:k.adres||"",postcode:k.postcode||"",plaats:k.plaats||""}:{adres:k.fAdres||"",postcode:k.fPostcode||"",plaats:k.fPlaats||""};
+  const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",adres:fa.adres,postcode:fa.postcode,plaats:fa.plaats,particulier:part,kvk:part?"":(k.kvk||""),btwNummer:part?"":(k.btw||""),factuurEmail:k.fEmail||"",mbContactId:CALC.mbContactId||((rows.find(r=>isK(r,CALC.klantId))||{}).mb||{}).c||"",contactPersoonId:CALC.contactPersoonId||"",werkadres:[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")},
     btwVerlegd:verl,po:part?"":(k.po||""),
     referentie:`${dienstenTxt(CALC)} – ${CALC.klant}`,pre_text:o.pre,post_text:o.post,btw:num(PR.ins["Btw %"]??21),regels:offerteRegels(),fotos:CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)),
     diensten:[...new Set(CALC.objecten.map(x=>tplById(x.dienst).n))],school:SCHOOLRE.test(CALC.klant||"")||rapportType(rows.find(r=>isK(r,CALC.klantId)))==="school",
@@ -2863,7 +2888,11 @@ $("oMb").addEventListener("click",checkMb);
 document.querySelector(".cadr").addEventListener("change",e=>{if(["adres","postcode","plaats"].includes(e.target.dataset.kk)&&CALC&&(!CALC.km||CALC.route))berekenAfstand(true)});
 document.querySelector(".cadr").addEventListener("click",e=>{const kb=e.target.closest("[data-mbkop]");if(kb&&CALC){const c=MBC.find(x=>String(x.id)===kb.dataset.mbkop);if(!c)return;CALC.mbContactId=String(c.id);const md=mbKlantData(c),kd=CALC.klantData=CALC.klantData||{};Object.entries(md).forEach(([x,v])=>{if(v&&!kd[x])kd[x]=v});vulKlantVelden();mbDubToon();toast("Gekoppeld aan "+mbNaam(c)+" in Moneybird. Er komt geen nieuw contact.");return}
   const kn=e.target.closest("[data-mbniet]");if(kn&&CALC){CALC.mbNiet=[...(CALC.mbNiet||[]),kn.dataset.mbniet];mbDubToon()}});
-document.querySelector(".cadr").addEventListener("input",e=>{if(!CALC)return;mbDubLater();CALC.klantData=CALC.klantData||{};
+document.querySelector(".cadr").addEventListener("change",e=>{if(e.target.id!=="kPers"||!CALC)return;const gc=MBC.find(c=>String(c.id)===mbGekoppeld());if(!gc)return;const v=e.target.value,kd=CALC.klantData=CALC.klantData||{};
+  if(v==="_nieuw"){CALC.contactPersoonId="";["contact","email","tel"].forEach(x=>{kd[x]="";const i=document.querySelector(`[data-kk="${x}"]`);if(i)i.value=""});const i=document.querySelector('[data-kk="contact"]');if(i)i.focus();return}
+  const p=v==="_hoofd"?{id:"",naam:gc.contact,email:gc.email,tel:gc.telefoon}:(gc.personen||[]).find(x=>x.id===v);if(!p)return;CALC.contactPersoonId=p.id||"";
+  kd.contact=p.naam||"";if(p.email)kd.email=p.email;if(p.tel)kd.tel=p.tel;vulKlantVelden();toast("Offerte wordt gericht aan "+(p.naam||"het hoofdcontact")+".")});
+document.querySelector(".cadr").addEventListener("input",e=>{if(!CALC)return;if(e.target.dataset.kk==="contact")CALC.contactPersoonId="";mbDubLater();CALC.klantData=CALC.klantData||{};
   if(e.target.id==="kZelfde"){CALC.klantData.zelfde=e.target.checked?"ja":"";if(e.target.checked)["fAdres","fPostcode","fPlaats"].forEach(x=>{CALC.klantData[x]="";const i=document.querySelector(`[data-kk="${x}"]`);if(i)i.value=""});toonFact();return}
   const k=e.target.dataset.kk;if(!k)return;CALC.klantData[k]=kkVal(e.target);toonFact();if(["contact","plaats","adres","postcode"].includes(k))renderOfferte()});
 $("kType").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!CALC)return;CALC.klantData=CALC.klantData||{};CALC.klantData.klanttype=b.dataset.t;if(b.dataset.t==="Particulier")CALC.klantData.verlegd="";toonFact();renderOfferte()});

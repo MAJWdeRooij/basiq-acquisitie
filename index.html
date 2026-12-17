@@ -1521,6 +1521,32 @@ a{color:var(--bb2)}
 .fkt img{width:100%;height:100%;object-fit:cover;display:block;opacity:.75}.fkt.on{border-color:var(--bb)}.fkt.on img{opacity:1}
 .fkt.on::after{content:"✓";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:var(--bb);color:var(--db);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .fkm .kklnk{margin-top:4px;font-size:12px}
+/* mobiel: regels netjes onder elkaar (naam + bedrag, daaronder de invulvelden over de volle breedte) */
+@media(max-width:700px){
+ .rg{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px 10px!important;padding:10px 30px 10px 0!important}
+ .rg .ro{grid-column:1!important;grid-row:1!important}
+ .rg .rt{grid-column:2!important;grid-row:1!important;min-width:0!important;text-align:right}
+ .rg .rt small{font-size:11px}
+ .rg .rq{grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .rg .rq label{min-width:0}.rg .rq input{width:100%!important;min-width:0}
+ .rg .rx{position:absolute;top:6px;right:0;grid-column:auto!important;grid-row:auto!important}
+ .rg .ro b{display:block;line-height:1.25}.rg .ro small{display:block}
+ .obj{padding-left:10px!important;padding-right:10px!important}.ocat{padding:10px}
+ .ocatk>b{width:100%}
+}
+.btn.nwroute{background:var(--card,#fff);color:var(--db);border:1px solid var(--db);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;padding:8px 10px;border-radius:8px;flex:none}
+.btn.nwroute svg,.btn.nwbel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.btn.nwbel svg{stroke:var(--bb)}
+:root[data-theme=dark] .btn.nwroute{color:#fff;border-color:#fff}
+.kkrt{color:var(--mut);font-weight:400}
+@media(max-width:600px){
+ .nwvoet{gap:6px}
+ .nwvoet .btn.nwbel,.nwvoet .btn.nwroute{flex:none;width:46px;padding:10px 0}
+ .nwvoet .btn.nwbel span,.nwvoet .btn.nwroute span{display:none}
+ .nwvoet .btn.nwgo{flex:1;min-width:0}
+ .nwvoet .ofmeer{width:46px}
+ .ofwan{flex-wrap:wrap}.ofdat{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1929,7 +1955,7 @@ async function applyOutcome(id,key,val,note){
 
 /* ---------- vandaag ---------- */
 function bucket(){const t=today(),wk=addDays(7);const open=rows.filter(r=>r.actie);return{late:open.filter(r=>r.actie<t),now:open.filter(r=>r.actie===t),soon:open.filter(r=>r.actie>t&&r.actie<=wk)}}
-const ICON={tel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-1.9 1.3a12 12 0 0 0 6.6 6.6l1.3-1.9 4 1.3v2.6c0 1-.8 1.8-1.8 1.8C10.5 19.2 4.8 13.5 4.8 5.3c0-1 .8-1.8 1.8-1.8z"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'};
+const ICON={route:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',tel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.3 4-1.9 1.3a12 12 0 0 0 6.6 6.6l1.3-1.9 4 1.3v2.6c0 1-.8 1.8-1.8 1.8C10.5 19.2 4.8 13.5 4.8 5.3c0-1 .8-1.8 1.8-1.8z"/></svg>',mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'};
 const GROUPS=[
   {k:"direct",t:"Direct reageren",s:"Websiteaanvragen en klanten die op een mail reageerden. Binnen 4 uur bellen.",m:r=>/^(Reactie op mail|Bellen binnen 4 uur|Afspraak opname plannen)/.test(r.actieType||"")},
   {k:"uitvoer",t:"Akkoord: inplannen en uitvoeren",s:"Getekende opdrachten. Hier zit de omzet.",m:r=>["Akkoord","Ingepland","Uitgevoerd"].includes(r.status)},
@@ -3477,7 +3503,7 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
     ${leeg?`<div class="dub leeg">Lege aanvraag: geen naam, telefoon of e-mail. <button type="button" class="btn sm" data-pa="leegweg">Verwijderen</button></div>`:""}
     ${db.length?`<div class="dub">Lijkt dezelfde klant als <b>${esc(db[0].bedrijf||db[0].email)}</b> (${esc(db[0].status)}) <button type="button" class="btn sm" data-pa="samen" data-met="${esc(db[0].id)}">Samenvoegen</button></div>`:""}
    </div>
-   ${SAMST.includes(r.status)?`<div class="sam" data-id="${esc(r.id)}"><div class="samkl"><b>${esc(r.contact||r.bedrijf||"")}</b>${tel?`<a href="tel:${esc(tel)}">${esc(r.tel)}</a>`:""}${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}${adr?`<span>${esc(adr)}</span>`:""}</div>
+   ${SAMST.includes(r.status)?`<div class="sam" data-id="${esc(r.id)}"><div class="samkl"><b>${esc(r.contact||r.bedrijf||"")}</b>${tel?`<a href="tel:${esc(tel)}">${esc(r.tel)}</a>`:""}${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}${adr?`<a href="${esc(routeUrl(r))}" target="_blank" rel="noopener">${esc(adr)} · route</a>`:""}</div>
      <div class="samg"><section class="samoff" id="samOff"><p class="kkleeg">Offerte laden…</p></section><div class="samr"><section class="kkb" id="samCalc"><h5>Calculatie</h5><p class="kkleeg">Laden…</p></section><section class="kkb" id="samFoto">${samFotoHtml(r,plOff(r),null)}</section></div></div></div>`:""}
    <div class="kkg" data-id="${esc(r.id)}"${SAMST.includes(r.status)?" hidden":""}>
     <section class="kkb"><h5>Klant</h5>
@@ -3485,7 +3511,7 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
       ${r.contact?`<div class="kkr"><span>Contact</span><b>${esc(r.contact)}${r.functie?`<small> · ${esc(r.functie)}</small>`:""}</b></div>`:""}
       <div class="kkr"><span>Telefoon</span>${tel?`<a href="tel:${esc(tel)}">${esc(r.tel)}</a>`:`<em>onbekend</em>`}</div>
       <div class="kkr"><span>E-mail</span>${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:`<em>onbekend</em>`}</div>
-      <div class="kkr"><span>Adres</span>${adr?esc(adr):`<em>onbekend</em>`}</div></section>
+      <div class="kkr"><span>Werklocatie</span>${adr?`<a href="${esc(routeUrl(r))}" target="_blank" rel="noopener">${esc(adr)} <small class="kkrt">· route</small></a>`:`<em>onbekend</em>`}</div>${r.fAdres?`<div class="kkr"><span>Bedrijf</span>${esc([r.fAdres,[r.fPostcode,r.fPlaats].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</div>`:""}</section>
     <section class="kkb"><h5>Aanvraag</h5>
       <div class="kktags">${dnm?`<span class="kktag">${esc(dnm)}</span>`:""}${binnen?`<span>binnen ${esc(fmtD(String(binnen).slice(0,10)))}</span>`:""}${r.bron?`<span>via ${esc(r.bron)}</span>`:""}</div>
       ${r.notitie?`<p class="kktxt">${esc(r.notitie)}</p>${r.notitie.length>220||r.notitie.split("\n").length>6?`<button type="button" class="kklnk" data-dshist="aanvraag">Hele aanvraag lezen</button>`:""}`:`<p class="kkleeg">Geen omschrijving bij deze aanvraag.</p>`}</section>
@@ -3697,11 +3723,11 @@ function offerteKaart(r){const tel=dsTel(r),op=DS.id===r.id,w=offWeg(r),st=offSt
   return`<div class="ofk ${w}${op?" open":""}" data-id="${esc(r.id)}">
    <div class="nwkop"><span class="ofweg">${w==="opname"?"Opname gepland":w==="na"?"Na opname":"Zonder opname"}</span>${openBadge(r)}<span class="nwbron">${esc((r.bron||"").split(" /")[0])}</span></div>
    <button type="button" class="nwnm" data-dsopen="${esc(r.id)}"><b>${esc(r.bedrijf||r.contact||"(zonder naam)")}</b><small>${esc([tplById(r.dienst).n,r.contact].filter(Boolean).join(" · "))}</small></button>
-   ${w==="opname"?`<div class="ofwan"><div class="ofdat"><b>${esc(r.actie?fmtD(r.actie):"datum?")}</b>${tijd?`<span>${esc(tijd)}</span>`:""}</div><div class="ofadr">${adr?esc(adr):"<em>adres onbekend</em>"}<span>${adr?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adr)}" target="_blank" rel="noopener">Route</a>`:""}${r.actie?`<a href="${esc(agendaLink(r,r.actie,tijd,"opname"))}" target="_blank" rel="noopener">In agenda</a>`:""}</span></div></div>`:adr?`<div class="ofadr1">${esc(adr)}</div>`:""}
+   ${w==="opname"?`<div class="ofwan"><div class="ofdat"><b>${esc(r.actie?fmtD(r.actie):"datum?")}</b>${tijd?`<span>${esc(tijd)}</span>`:""}</div><div class="ofadr">${adr?esc(adr):"<em>adres onbekend</em>"}<span>${r.actie?`<a href="${esc(agendaLink(r,r.actie,tijd,"opname"))}" target="_blank" rel="noopener">In agenda</a>`:""}</span></div></div>`:adr?`<div class="ofadr1">${esc(adr)}</div>`:""}
    ${op?"":`<div class="ofaanv"><h6>Aanvraag</h6>${[inf.uitv,inf.m2?inf.m2+" m²":""].filter(Boolean).length?`<div class="ofchips">${inf.uitv?`<span>${esc(inf.uitv)}</span>`:""}${inf.m2?`<span>${inf.m2} m²</span>`:""}</div>`:""}${txt?`<p>${esc(txt.slice(0,220))}${txt.length>220?"…":""}</p>`:`<p class="kkleeg">Geen omschrijving.</p>`}</div>
-   <div class="offoto">${fo.length?`<button type="button" class="nwfoto" data-dsopen="${esc(r.id)}">${fo.slice(0,5).map((p,i)=>`<span><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===4&&fo.length>5?`<b>+${fo.length-5}</b>`:""}</span>`).join("")}<em>${fo.length} foto${fo.length>1?"'s":""} van de klant · gaan mee als bijlage</em></button>`:`<p class="kkleeg">${w==="opname"?"Nog geen foto's: maak ze tijdens de opname.":"Geen foto's van de klant. Vraag ze op, of plan toch een opname."}</p>`}</div>
+   <div class="offoto">${fo.length?`<button type="button" class="nwfoto" data-dsopen="${esc(r.id)}">${fo.slice(0,5).map((p,i)=>`<span><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===4&&fo.length>5?`<b>+${fo.length-5}</b>`:""}</span>`).join("")}<em>${fo.length} foto${fo.length>1?"'s":""} van de klant · ${fotoMappen(fo).length>1?"kies in de calculatie welke meegaan":"gaan mee als bijlage"}</em></button>`:`<p class="kkleeg">${w==="opname"?"Nog geen foto's: maak ze tijdens de opname.":"Geen foto's van de klant. Vraag ze op, of plan toch een opname."}</p>`}</div>
    <div class="ofvg">${chip(true,"Aanvraag")}${w==="direct"?"":chip(w!=="opname","Opname")}${chip(st.calc,"Calculatie")}${chip(st.mb,"Concept in Moneybird")}</div>`}
-   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nwgeen">geen telefoon</span>`}<button type="button" class="btn nwgo" ${knop.a}>${knop.l}</button><button type="button" class="ofmeer" data-dsopen="${esc(r.id)}" aria-label="Klantkaart">${op?"▴":"▾"}</button></div>
+   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nwgeen">geen telefoon</span>`}${routeKnop(r)}<button type="button" class="btn nwgo" ${knop.a}>${knop.l}</button><button type="button" class="ofmeer" data-dsopen="${esc(r.id)}" aria-label="Klantkaart">${op?"▴":"▾"}</button></div>
    ${op?`<div class="pjdet2" id="dossier"></div>`:""}</div>`}
 
 /* ---------- stap Nabellen & inplannen ---------- */
@@ -3771,6 +3797,8 @@ function planBalk(r){const t=today(),pl=sbGroepen(r).filter(g=>g.datum>=t),open=
    <div class="pbvoet"><button type="button" class="kklnk" data-wkplan="">Inplannen zonder dag te kiezen, of meerdere dagen</button></div>`}
 async function samVul(r){try{await laadPrijzen()}catch(e){}const o=plOff(r),cc=await calcVan(r);if(DS.id!==r.id)return;
   const a=$("samOff"),b=$("samCalc"),c=$("samFoto");if(a)a.innerHTML=samOffHtml(r,o,cc);if(b)b.innerHTML=samCalcHtml(cc);if(c)c.innerHTML=samFotoHtml(r,o,cc);laadThumbs()}
+function routeUrl(r){const a=[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");return a?"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a):""}
+function routeKnop(r){const u=routeUrl(r);return u?`<a class="btn nwroute" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Route">${ICON.route}<span>Route</span></a>`:""}
 function openSinds(r){return String((r.status==="Offerte verstuurd"&&r.offerteDatum)||r.createdAt||((r.log||[])[0]||{}).d||r.updatedAt||today())}
 function openTijd(r){const s=openSinds(r),d=new Date(s.length<=10?s+"T09:00":s),ms=Date.now()-d;const u=Math.max(0,Math.floor(ms/36e5)),dg=Math.floor(ms/864e5);
   const off=r.status==="Offerte verstuurd";const nw=r.status==="Nieuw";
@@ -3787,7 +3815,7 @@ function nieuwKaart(r){const tel=dsTel(r),o=openTijd(r),cal=r.dienst==="calamite
    ${fo.length?`<button type="button" class="nwfoto" data-dsopen="${esc(r.id)}">${fo.slice(0,4).map((p,i)=>`<span><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===3&&fo.length>4?`<b>+${fo.length-4}</b>`:""}</span>`).join("")}<em>${fo.length} foto${fo.length>1?"'s":""} gekoppeld · gaan mee in de offerte</em></button>`:""}
    ${nw||!r.actie?"":`<div class="nwvolg">Volgende: <b>${esc(String(r.actieType||"").replace(/\s*\(dag \d+\)/,""))}</b> · ${esc(fmtD(r.actie))}</div>`}
    ${cal?"":`<div class="nwklaar"><button type="button" class="nwk2" data-nwantw ${r.email?"":"disabled"}><i>✉</i><span><b>Antwoord klaar</b><small>${r.email?"Controleer en verstuur":"geen e-mailadres"}</small></span></button><button type="button" class="nwk2" data-nwoff><i>€</i><span><b>Offerte-voorstel</b><small>${esc([inf.m2?inf.m2+" m²":"",fo.length?fo.length+" foto"+(fo.length>1?"'s":""):""].filter(Boolean).join(" · ")||"vanuit de aanvraag")}</small></span></button></div>`}`}
-   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nwgeen">geen telefoon</span>`}<button type="button" class="btn nwgo${cal?" cal":""}" data-dsopen="${esc(r.id)}">${op?"Sluiten":cal?"Calamiteit oppakken":"Oppakken"}</button></div>
+   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nwgeen">geen telefoon</span>`}${routeKnop(r)}<button type="button" class="btn nwgo${cal?" cal":""}" data-dsopen="${esc(r.id)}">${op?"Sluiten":cal?"Calamiteit oppakken":"Oppakken"}</button></div>
    ${op?`<div class="pjdet2" id="dossier"></div>`:""}</div>`}
 function pjRij(g,info,opt){const r=g.rs[0],t=today(),n=pjNu(r);
   const nrs=[...new Set(g.rs.map(x=>(x.offerteNr||"").trim()).filter(Boolean))];

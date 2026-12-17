@@ -1594,6 +1594,23 @@ a{color:var(--bb2)}
 .fbbeh{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.fbbeh select{flex:0 0 auto}.fbbeh input{flex:1 1 200px;min-width:0;border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font:300 13px "Acumin",sans-serif}
 .fbbeh{align-items:center}.fbbeh select{width:150px!important;flex:0 0 150px;padding:6px 8px!important;font-size:13px!important;height:auto!important}.fbbeh input{padding:8px!important}
 .verd .verdh.cond{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}.verd input:disabled{background:#f3f3f3;cursor:not-allowed}
+/* feedback-icoon in de donkerblauwe balk */
+.fbico{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer}
+.fbico:hover,.fbico:focus-visible{background:rgba(255,255,255,.12);border-color:var(--bb)}
+.fbico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fbico i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--rood);color:#fff;font:600 11px/18px "Acumin",sans-serif;font-style:normal;text-align:center}
+@media(max-width:700px){.fbico{width:34px;height:34px;margin-left:auto}}
+/* nabellen-tabel: strak uitgelijnd */
+.mbstap td{vertical-align:middle}
+.mbstap th:nth-child(5),.mbstap td:nth-child(5){text-align:right;white-space:nowrap}
+.mbstap th:nth-child(6){width:128px}.mbstap th:nth-child(7){width:150px}
+.mbstap td:nth-child(6){white-space:nowrap}.mbstap .mbst2{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+.mbstap td:nth-child(4) small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbstap .nbw{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+.mbstap .nbw>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mbstap .nbw .call,.mbstap .nbw .callph{flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;margin:0}
+.mbstap td.nbc.red .nbw>span:first-child{color:var(--rood);font-weight:600}
+@media(max-width:700px){table.mbstap tr.mbrow>td.nbc{display:block!important}.mbstap .nbw{justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -1615,12 +1632,13 @@ a{color:var(--bb2)}
     <button class="tab" role="tab" aria-selected="false" data-v="mails" data-w="x" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Mails</span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="inzicht" data-w="acq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span>Inzicht</span></button>
   </nav>
+    <button class="fbico" id="fbBtn" type="button" title="Feedback: opmerking of idee over de tool" aria-label="Feedback geven"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><i id="fbBadge" hidden></i></button>
     <div class="wp" role="tablist" aria-label="Werkplek"><button type="button" data-w="acq" aria-selected="true">Acquisitie</button><button type="button" data-w="off" aria-selected="false">Offertes</button><button type="button" data-w="uit" aria-selected="false">Uitvoering</button></div>
   </div>
   <nav id="stappen" class="pjtabs" role="tablist" aria-label="Stappen"></nav>
 </header>
 <div class="accent"></div>
-<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost fbknop" id="fbBtn" type="button" title="Opmerking of idee over de tool">Feedback</button><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
+<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <div id="terug" class="terug" hidden><button class="btn ghost sm" type="button" id="terugBtn"></button></div>
   <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn" type="button" id="pjLos" hidden title="Calculatie zonder aanvraag, bijvoorbeeld voor een prijsindicatie of een bestaande klant">+ Losse calculatie</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
@@ -2041,7 +2059,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("#fbGo")){await fbVerstuur();return}
   const sv=e.target.closest("[data-fbsave]");if(sv){await fbOpslaan(sv.closest("[data-fbf]"));return}});
 async function fbTeller(){if(!GF||!fbBeheer())return;try{const l=(await GF.list(FBMAP)).filter(x=>x.file&&/\.json$/.test(x.name));if(!$("dlgFb").open){const a=await Promise.all(l.map(async x=>{try{const j=JSON.parse(new TextDecoder().decode(await GF.read(FBMAP+"/"+x.name)));j._f=x.name;return j}catch(e){return null}}));FBL=a.filter(Boolean)}
-  const n=FBL.filter(x=>(x.status||"Nieuw")==="Nieuw").length;$("fbBtn").innerHTML="Feedback"+(n?` <i>${n}</i>`:"")}catch(e){}}
+  const n=FBL.filter(x=>(x.status||"Nieuw")==="Nieuw").length;const bd=$("fbBadge");if(bd){bd.textContent=n||"";bd.hidden=!n}}catch(e){}}
 setTimeout(fbTeller,8000);setInterval(()=>{if(!document.hidden)fbTeller()},15*60000);
 const STAPVELD=["status","actie","actieType","pogingen","offerteNr","offerteDatum","reden","uitvoer","notitie"];
 function stapFoto(r){const o={};STAPVELD.forEach(k=>o[k]=r[k]);return JSON.parse(JSON.stringify(o))}
@@ -3997,7 +4015,7 @@ function mbStap(l){const rs=l,t=today();const regels=[];let dsGetoond=0;
    <table class="mbt mbstap"><thead><tr><th>Offertenummer</th><th>Kenmerk</th><th>Offertedatum</th><th>Contact</th><th class="num">Bedrag</th><th>Status</th><th>Nabellen</th></tr></thead><tbody>${f.map(({r,o})=>{const laat=r.actie&&r.actie<t;return`<tr class="klik mbrow${DS.id===r.id?" sel":""}" data-id="${esc(r.id)}" data-dsopen="${esc(r.id)}" data-doc="${o._eigen?"":esc("o|"+(o.id||o.nummer))}">
      <td><b>${esc(o.nummer||"—")}</b></td><td>${esc(o.kenmerk||"")}</td><td>${esc(fmtD(String(o.datum||"").slice(0,10)))}</td><td>${esc(r.bedrijf||o.bedrijf||"")}<small>${esc(r.contact||"")}</small></td>
      <td class="num">${o.bedrag?eur2(offEx(o)):eur(r.bedrag)?fmtE(eur(r.bedrag)):""}</td><td>${o.status?`<span class="mbst2 s-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span>`:`<span class="mbst2">${esc(r.status)}</span>`}</td>
-     <td class="${laat?"red":""}">${r.actie?esc(fmtD(r.actie)):""}${dsTel(r)?` <a class="btn sm call" href="tel:${esc(dsTel(r))}" aria-label="Bellen">${ICON.tel}</a>`:""}</td></tr>${DS.id===r.id&&!dsGetoond?(dsGetoond=1,`<tr class="mbdet"><td colspan="7"><div class="pjdet2" id="dossier"></div></td></tr>`):""}`}).join("")||`<tr><td colspan="7" class="kkleeg">Geen offertes met deze status.</td></tr>`}</tbody></table>`}
+     <td class="nbc${laat?" red":""}"><div class="nbw"><span>${r.actie?esc(fmtD(r.actie)):""}</span>${dsTel(r)?`<a class="btn sm call" href="tel:${esc(dsTel(r))}" aria-label="Bellen">${ICON.tel}</a>`:`<span class="callph" aria-hidden="true"></span>`}</div></td></tr>${DS.id===r.id&&!dsGetoond?(dsGetoond=1,`<tr class="mbdet"><td colspan="7"><div class="pjdet2" id="dossier"></div></td></tr>`):""}`}).join("")||`<tr><td colspan="7" class="kkleeg">Geen offertes met deze status.</td></tr>`}</tbody></table>`}
 $("pjBord").addEventListener("toggle",e=>{if(e.target.id==="vd-inbox")VDINBOX=e.target.open},true);
 $("pjBord").addEventListener("click",async e=>{if(e.target.closest("[data-vdinbox]")){VDINBOX=true;const d=$("vd-inbox");if(d)d.open=true}if(e.target.closest("#dossier")&&!e.target.closest(".sbp")){e.stopPropagation();dsKlik(e);return}if(e.target.closest("a[href^='tel:']"))return;
   const mf=e.target.closest("[data-mbf]");if(mf){MBFILT=mf.dataset.mbf;pjLijst();e.stopPropagation();return}

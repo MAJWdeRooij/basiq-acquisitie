@@ -1570,6 +1570,29 @@ a{color:var(--bb2)}
 .tgrij{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r)}
 .tgrij div{display:flex;flex-direction:column;gap:2px;min-width:0}.tgrij b{color:var(--db)}.tgrij span{font-size:12px;color:var(--mut)}
 @media(max-width:620px){.tgst{grid-template-columns:1fr 1fr}}
+/* feedback */
+.btn.fbknop i{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;border-radius:999px;background:var(--rood);color:#fff;font-style:normal;font-size:11px;line-height:16px;text-align:center}
+.dlgfb{width:min(680px,94vw)}
+.fbtabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin:6px 0 12px}
+.fbtab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font:600 14px/1 "Acumin",sans-serif;color:var(--mut);cursor:pointer}
+.fbtab.on{color:var(--db);border-bottom-color:var(--bb)}.fbtab i{font-style:normal;color:var(--rood);margin-left:3px}
+.fbsoort{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.fbs{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 14px;font:600 13px "Acumin",sans-serif;color:var(--db);cursor:pointer}
+.fbs.on{background:var(--db);border-color:var(--db);color:#fff}
+#fbTekst{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;font:300 15px/1.45 "Acumin",sans-serif;resize:vertical}
+#fbTekst:focus{outline:2px solid var(--bb);border-color:var(--bb)}
+.dlgfb .btns{margin-top:10px}
+#fbLijst{max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.fbit{border:1px solid var(--line2);border-left:4px solid var(--bb);border-radius:var(--r);padding:10px 12px;background:#fff}
+.fbit.st-Opgelost{border-left-color:var(--groen)}.fbit.st-Nietdoen{border-left-color:var(--grey,#B2B2B2);opacity:.8}.fbit.st-Meebezig{border-left-color:#E8A33D}
+.fbkop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.fbkop b{color:var(--db);font-size:13px}
+.fbsrt{background:var(--tint);color:var(--db);border-radius:999px;padding:2px 8px;font-weight:600}
+.fbstat{margin-left:auto;font-weight:600;color:var(--db)}
+.fbtxt{margin:6px 0 4px;white-space:pre-wrap;color:var(--ink,#12213D);font-size:14px;line-height:1.45}
+.fbctx{margin:0;font-size:12px;color:var(--mut)}
+.fbantw{margin:8px 0 0;padding:8px 10px;background:var(--soft);border-radius:6px;font-size:13px}
+.fbbeh{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.fbbeh select{flex:0 0 auto}.fbbeh input{flex:1 1 200px;min-width:0;border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font:300 13px "Acumin",sans-serif}
+.fbbeh{align-items:center}.fbbeh select{width:150px!important;flex:0 0 150px;padding:6px 8px!important;font-size:13px!important;height:auto!important}.fbbeh input{padding:8px!important}
 </style>
 </head>
 <body>
@@ -1596,7 +1619,7 @@ a{color:var(--bb2)}
   <nav id="stappen" class="pjtabs" role="tablist" aria-label="Stappen"></nav>
 </header>
 <div class="accent"></div>
-<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
+<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost fbknop" id="fbBtn" type="button" title="Opmerking of idee over de tool">Feedback</button><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <div id="terug" class="terug" hidden><button class="btn ghost sm" type="button" id="terugBtn"></button></div>
   <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
@@ -1805,6 +1828,13 @@ a{color:var(--bb2)}
 <dialog id="dlgLees" class="dlg dlglees" aria-label="Mail lezen"><div class="dlgh"><b>Mail</b><button class="btn sm ghost" type="button" data-lx>Sluiten</button></div><div id="leesBody"></div></dialog>
 <dialog id="dlgOp" class="dlg dlgop" aria-label="Achterstand opruimen"><div class="dlgh"><b>Achterstand opruimen</b><button class="btn sm ghost" type="button" data-opx>Sluiten</button></div><div id="opBody"></div></dialog>
 <dialog id="dlgTour" class="dlg dlgtour" aria-label="Uitleg"><div id="tourBody"></div></dialog>
+<dialog id="dlgFb" class="dlg dlgfb" aria-label="Feedback"><div class="dlgh"><b>Feedback op de tool</b><button class="btn sm ghost" type="button" data-fbx>Sluiten</button></div>
+ <div class="fbtabs"><button type="button" class="fbtab on" data-fbtab="nieuw">Nieuwe opmerking</button><button type="button" class="fbtab" data-fbtab="lijst">Overzicht <i id="fbN"></i></button></div>
+ <div id="fbNieuw"><p class="tgu">Loop je ergens tegenaan, mis je iets of heb je een idee? Schrijf het op. Op welke pagina en bij welke klant je zit, gaat automatisch mee.</p>
+  <div class="fbsoort" role="radiogroup" aria-label="Soort"><button type="button" class="fbs on" data-fbs="Fout">Iets werkt niet</button><button type="button" class="fbs" data-fbs="Idee">Idee / wens</button><button type="button" class="fbs" data-fbs="Vraag">Vraag</button></div>
+  <textarea id="fbTekst" rows="5" placeholder="Wat ging er mis of wat zou je willen? Hoe concreter, hoe beter."></textarea>
+  <p class="gs" id="fbCtx"></p><div class="btns"><button class="btn alt" type="button" id="fbGo">Versturen</button></div><p class="gs" id="fbMsg"></p></div>
+ <div id="fbLijst" hidden></div></dialog>
 <dialog id="dlgTerug" class="dlg dlgterug" aria-label="Terugzetten"><div class="dlgh"><b id="tgKop">Stap terugzetten</b><button class="btn sm ghost" type="button" data-tgx>Sluiten</button></div><div id="tgBody"></div></dialog>
 <dialog id="dlg" class="dlg" aria-label="Uitkomst vastleggen"><div class="dlgh"><b>Uitkomst vastleggen</b><button class="btn sm ghost" id="dlgX" type="button">Sluiten</button></div><p class="gs">Ook als de geplande actie pas later is: wat je hier vastlegt, vervangt de geplande actie.</p><div id="dlgBody"></div></dialog>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -1978,6 +2008,40 @@ let toastT=0,TUNDO=null;function toast(t,undo){const m=$("vMsg");if(m.parentNode
   if(TUNDO){const b=document.createElement("button");b.type="button";b.className="tundo";b.textContent="Ongedaan maken";b.onclick=async()=>{const f=TUNDO;TUNDO=null;m.classList.remove("show","metundo");if(f)await f()};m.append(" ",b)}
   m.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>{m.classList.remove("show","metundo");TUNDO=null},TUNDO?12000:6000)}
 /* ---------- herstellen: ongedaan maken, stap terugzetten, prullenbak ---------- */
+/* ---------- feedback: opmerkingen van gebruikers, één bestand per opmerking in Basiq Cleaning Office/Feedback ---------- */
+const FBMAP="Debiteuren (klanten)/Projecten/Basiq Cleaning Office/Feedback",FBST=["Nieuw","Mee bezig","Opgelost","Niet doen"];let FBSOORT="Fout",FBL=[];
+const fbBeheer=()=>/mathijs|de rooij|\broy\b/i.test(me());
+function fbContext(){const t=document.querySelector('.tab[aria-selected="true"] span'),st=document.querySelector('#stappen [data-st][aria-selected="true"]'),k=DS&&DS.id&&rows.find(x=>x.id===DS.id);
+  return{pagina:[t&&t.textContent.trim(),st&&st.textContent.replace(/\s+/g," ").replace(/\s*\d+\s*$/,"").trim()].filter(Boolean).join(" › "),klant:k?k.bedrijf:"",klantId:k?k.id:"",scherm:innerWidth<700?"mobiel":"computer"}}
+function openFb(tab){const c=fbContext();$("fbCtx").textContent=`Pagina: ${c.pagina||"onbekend"}${c.klant?" · klant: "+c.klant:""} · ${c.scherm}`;$("fbMsg").textContent="";fbTab(tab||"nieuw");if(!$("dlgFb").open)$("dlgFb").showModal();if(!tab||tab==="nieuw")setTimeout(()=>$("fbTekst").focus(),50)}
+function fbTab(t){document.querySelectorAll("[data-fbtab]").forEach(b=>b.classList.toggle("on",b.dataset.fbtab===t));$("fbNieuw").hidden=t!=="nieuw";$("fbLijst").hidden=t!=="lijst";if(t==="lijst")fbLaad()}
+async function fbLaad(){const el=$("fbLijst");if(!GF){el.innerHTML=`<p class="kkleeg">Log eerst in.</p>`;return}el.innerHTML=`<p class="gs">Ophalen…</p>`;
+  try{const l=(await GF.list(FBMAP)).filter(x=>x.file&&/\.json$/.test(x.name));const a=await Promise.all(l.map(async x=>{try{const b=await GF.read(FBMAP+"/"+x.name);const j=JSON.parse(new TextDecoder().decode(b));j._f=x.name;return j}catch(e){return null}}));
+    FBL=a.filter(Boolean).sort((x,y)=>String(y.datum).localeCompare(String(x.datum)))}catch(e){el.innerHTML=`<p class="gs warn">Ophalen lukte niet: ${esc(e.message||e)}</p>`;return}
+  fbToon()}
+function fbToon(){const el=$("fbLijst"),beh=fbBeheer(),l=beh?FBL:FBL.filter(x=>x.door===me());const open=l.filter(x=>x.status==="Nieuw"||x.status==="Mee bezig").length;$("fbN").textContent=open||"";
+  el.innerHTML=(beh?`<p class="tgu">Alle opmerkingen van gebruikers. Zet de status en geef eventueel een antwoord; de melder ziet dat terug.</p>`:`<p class="tgu">Jouw opmerkingen en wat ermee gebeurt.</p>`)+
+   (l.length?l.map(x=>`<article class="fbit st-${esc(String(x.status||"Nieuw").replace(/\s/g,""))}" data-fbf="${esc(x._f)}"><div class="fbkop"><span class="fbsrt">${esc(x.soort||"")}</span><b>${esc(x.door||"")}</b><span>${esc(fmtD(String(x.datum||"").slice(0,10)))} ${esc(String(x.datum||"").slice(11,16))}</span><span class="fbstat">${esc(x.status||"Nieuw")}</span></div>
+     <p class="fbtxt">${esc(x.tekst||"")}</p><p class="fbctx">${esc([x.pagina,x.klant&&"klant: "+x.klant,x.scherm].filter(Boolean).join(" · "))}</p>
+     ${x.antwoord?`<p class="fbantw"><b>Antwoord${x.antwoordDoor?" van "+esc(x.antwoordDoor):""}:</b> ${esc(x.antwoord)}</p>`:""}
+     ${beh?`<div class="fbbeh"><select data-fbstat aria-label="Status">${FBST.map(s=>`<option${s===(x.status||"Nieuw")?" selected":""}>${s}</option>`).join("")}</select><input data-fbantw type="text" placeholder="Antwoord aan ${esc((x.door||"").split(" ")[0])} (optioneel)" value="${esc(x.antwoord||"")}"><button type="button" class="btn sm" data-fbsave>Opslaan</button></div>`:""}</article>`).join(""):`<p class="kkleeg">Nog geen opmerkingen.</p>`)}
+async function fbVerstuur(){const t=$("fbTekst").value.trim();if(t.length<3){$("fbMsg").textContent="Schrijf eerst je opmerking.";$("fbMsg").className="gs warn";return}if(!GF){$("fbMsg").textContent="Log eerst in.";return}
+  const id=Date.now().toString(36),c=fbContext(),it={id,datum:new Date().toISOString(),door:me()||"onbekend",soort:FBSOORT,tekst:t,...c,status:"Nieuw"};
+  const b=$("fbGo");b.disabled=true;try{await GF.write(`${FBMAP}/${today()} ${veilig(it.door)} ${id}.json`,new Blob([JSON.stringify(it,null,1)],{type:"application/json"}));$("fbTekst").value="";$("dlgFb").close();toast("Bedankt! Je opmerking is opgeslagen.")}
+  catch(e){$("fbMsg").textContent="Opslaan lukte niet: "+(e.message||e);$("fbMsg").className="gs warn"}finally{b.disabled=false}}
+async function fbOpslaan(art){const x=FBL.find(y=>y._f===art.dataset.fbf);if(!x)return;const st=art.querySelector("[data-fbstat]").value,an=art.querySelector("[data-fbantw]").value.trim();
+  const nw=Object.assign({},x,{status:st,antwoord:an,antwoordDoor:an?me():"",bijgewerkt:new Date().toISOString()});delete nw._f;
+  try{await GF.write(`${FBMAP}/${x._f}`,new Blob([JSON.stringify(nw,null,1)],{type:"application/json"}));Object.assign(x,nw);fbToon();toast("Feedback bijgewerkt.")}catch(e){toast("Opslaan lukte niet: "+(e.message||e))}}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#fbBtn")){openFb();return}
+  if(e.target.closest("[data-fbx]")){$("dlgFb").close();return}
+  const tb=e.target.closest("[data-fbtab]");if(tb){fbTab(tb.dataset.fbtab);return}
+  const sb=e.target.closest("[data-fbs]");if(sb){FBSOORT=sb.dataset.fbs;document.querySelectorAll("[data-fbs]").forEach(b=>b.classList.toggle("on",b===sb));return}
+  if(e.target.closest("#fbGo")){await fbVerstuur();return}
+  const sv=e.target.closest("[data-fbsave]");if(sv){await fbOpslaan(sv.closest("[data-fbf]"));return}});
+async function fbTeller(){if(!GF||!fbBeheer())return;try{const l=(await GF.list(FBMAP)).filter(x=>x.file&&/\.json$/.test(x.name));if(!$("dlgFb").open){const a=await Promise.all(l.map(async x=>{try{const j=JSON.parse(new TextDecoder().decode(await GF.read(FBMAP+"/"+x.name)));j._f=x.name;return j}catch(e){return null}}));FBL=a.filter(Boolean)}
+  const n=FBL.filter(x=>(x.status||"Nieuw")==="Nieuw").length;$("fbBtn").innerHTML="Feedback"+(n?` <i>${n}</i>`:"")}catch(e){}}
+setTimeout(fbTeller,8000);setInterval(()=>{if(!document.hidden)fbTeller()},15*60000);
 const STAPVELD=["status","actie","actieType","pogingen","offerteNr","offerteDatum","reden","uitvoer","notitie"];
 function stapFoto(r){const o={};STAPVELD.forEach(k=>o[k]=r[k]);return JSON.parse(JSON.stringify(o))}
 async function stapHerstel(id,foto,wat){const r=rows.find(x=>x.id===id);if(!r){toast("Deze klant staat niet meer in de lijst.");return}

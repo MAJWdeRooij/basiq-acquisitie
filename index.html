@@ -3680,7 +3680,7 @@ function vdOnderwerpen(){const t=today(),due=r=>r.actie&&r.actie<=t,act=pjFilter
    {k:"uitv",sec:"c",kort:"uitvoering",n:"Uitvoering",u:"Werk vandaag of morgen. Check ploeg en materieel; is het klaar, rond het dan af.",f:r=>r.status==="Ingepland",info:r=>r.uitvoer?esc(fmtD(r.uitvoer)):""},
    {k:"fact",sec:"c",kort:"factureren",n:"Factureren",u:"Project klaar. Rond af, dan zet de app de concept-factuur klaar voor Mariska.",f:r=>["Uitgevoerd","Te factureren"].includes(r.status)||(r.status==="Klant"&&factuurOpen(r)),info:r=>esc(r.offerteNr||"")}];
   const oud=(a,b)=>openSinds(a).localeCompare(openSinds(b));
-  return O.map(o=>{const l=act.filter(r=>!gebruikt.has(r.id)&&o.f(r));if(o.sec!=="c")l.sort((a,b)=>(o.k==="nieuw"?(a.dienst==="calamiteit"?0:1)-(b.dienst==="calamiteit"?0:1):0)||oud(a,b));l.forEach(r=>gebruikt.add(r.id));return Object.assign(o,{l,som:["nabel","plan","fact"].includes(o.k)?l.reduce((x,r)=>x+(eur(r.bedrag)||0),0):0})})}
+  return O.map(o=>{const l=act.filter(r=>!gebruikt.has(r.id)&&o.f(r));if(o.sec!=="c"&&PJSORT==="actie")l.sort((a,b)=>(o.k==="nieuw"?(a.dienst==="calamiteit"?0:1)-(b.dienst==="calamiteit"?0:1):0)||oud(a,b));l.forEach(r=>gebruikt.add(r.id));return Object.assign(o,{l,som:["nabel","plan","fact"].includes(o.k)?l.reduce((x,r)=>x+(eur(r.bedrag)||0),0):0})})}
 
 /* ---------- aanvragen: info uit de aanvraag, inhoudelijk antwoord en offerte-voorstel ---------- */
 var AANVR_ST=["Nieuw","Gebeld","Gemaild","Later opnieuw","Terugbellen"];
@@ -3879,19 +3879,19 @@ function pjLijst(){const t=today(),el=$("pjLijst");if(!el)return;let h="";
      +(C.length?sec("c","Werk & factuur","Opnames, offertes maken, inplannen, uitvoeren en factureren.",C.map(grp).join("")):"");
     if(PJZOEK&&!nw.length&&!B.length&&!C.length)h=`<p class="pjleeg">Niets gevonden.</p>`}
   else if(PJSTAP===1){const l=pjFilter(pjPer(FASEN.find(x=>x.k===1))),oud=(a,b)=>openSinds(a).localeCompare(openSinds(b));
-    const nw=l.filter(r=>r.status==="Nieuw").sort((a,b)=>(a.dienst==="calamiteit"?0:1)-(b.dienst==="calamiteit"?0:1)||oud(a,b)),rest=l.filter(r=>r.status!=="Nieuw").sort((a,b)=>(a.actie||"9").localeCompare(b.actie||"9"));
+    const eig=PJSORT==="actie",nw=l.filter(r=>r.status==="Nieuw"),rest=l.filter(r=>r.status!=="Nieuw");if(eig){nw.sort((a,b)=>(a.dienst==="calamiteit"?0:1)-(b.dienst==="calamiteit"?0:1)||oud(a,b));rest.sort((a,b)=>(a.actie||"9").localeCompare(b.actie||"9"))}
     const sec=(id,t,u,ls,leeg)=>`<section class="vdsec" id="${id}"><div class="vdsk"><h3>${t} <small>${ls.length}</small></h3><p>${u}</p></div>${ls.length?`<div class="nwgrid">${ls.map(nieuwKaart).join("")}</div>`:`<p class="vdleeg">${leeg}</p>`}</section>`;
     const ne=INBOX.filter(m=>!m.auto).length,inb=INBOX.length?`<details class="vdinbox" id="vd-inbox"${VDINBOX?" open":""}><summary><span class="pjgh">Mails beoordelen <small>${ne}</small></span><span class="vdu">Onbekende afzender: is het een aanvraag, hoort het bij een klant, of niets?</span></summary>${inboxHtml()}</details>`:"";
     h=sec("aa-nieuw","Nieuw binnen","Nog niet gesproken. Bel binnen 4 uur, of stuur het klaarstaande antwoord.",nw,PJZOEK?"Niets gevonden.":"Geen nieuwe aanvragen. Alles is opgepakt.")+inb
      +sec("aa-gesprek","In gesprek","Al contact gehad. Op de kaart staat de volgende stap.",rest,PJZOEK?"Niets gevonden.":"Niemand in gesprek.")}
   else if(PJSTAP===2){const l=pjFilter(pjPer(FASEN.find(x=>x.k===2)));
-    const op=l.filter(r=>r.status==="Afspraak opname").sort((a,b)=>(a.actie||"9").localeCompare(b.actie||"9")),ca=l.filter(r=>r.status!=="Afspraak opname").sort((a,b)=>openSinds(a).localeCompare(openSinds(b)));
+    const op=l.filter(r=>r.status==="Afspraak opname"),ca=l.filter(r=>r.status!=="Afspraak opname");if(PJSORT==="actie"){op.sort((a,b)=>(a.actie||"9").localeCompare(b.actie||"9"));ca.sort((a,b)=>openSinds(a).localeCompare(openSinds(b)))}
     const sec=(id,t,u,ls,leeg)=>`<section class="vdsec" id="${id}"><div class="vdsk"><h3>${t} <small>${ls.length}</small></h3><p>${u}</p></div>${ls.length?`<div class="ofgrid">${ls.map(offerteKaart).join("")}</div>`:`<p class="vdleeg">${leeg}</p>`}</section>`;
     h=`<div class="ofwegen"><div><b>1</b><span><strong>Met opname</strong>Langsgaan, meten en foto's maken. Na de opname schuift de klant door naar Calculeren.</span></div><div><b>2</b><span><strong>Zonder opname</strong>Genoeg info en foto's in de aanvraag? Dan meteen calculeren; het voorstel is al ingevuld.</span></div></div>`
      +sec("of-opname","Opname gepland","Eerstvolgende opname bovenaan. Klik Opname starten op locatie: aanvraag en foto's staan al in de calculatie.",op,PJZOEK?"Niets gevonden.":"Geen opnames gepland.")
      +sec("of-calc","Calculeren","Na een opname of direct vanuit de aanvraag. Wie het langst wacht staat bovenaan.",ca,PJZOEK?"Niets gevonden.":"Geen offertes te maken.")}
   else if(PJSTAP===3){const l=pjFilter(pjPer(FASEN.find(x=>x.k===3)));
-    const ak=l.filter(r=>r.status==="Akkoord"),nb=l.filter(r=>r.status==="Offerte verstuurd"),gp=l.filter(r=>["Ingepland","Uitgevoerd"].includes(r.status)).sort((a,b)=>String(a.uitvoer||a.actie||"9").localeCompare(String(b.uitvoer||b.actie||"9")));
+    const ak=l.filter(r=>r.status==="Akkoord"),nb=l.filter(r=>r.status==="Offerte verstuurd"),gp=l.filter(r=>["Ingepland","Uitgevoerd"].includes(r.status));if(PJSORT==="actie")gp.sort((a,b)=>String(a.uitvoer||a.actie||"9").localeCompare(String(b.uitvoer||b.actie||"9")));
     const som=ls=>ls.reduce((x,r)=>x+(eur(r.bedrag)||0),0);
     const sec=(id,t2,u,ls,inh,leeg)=>`<section class="vdsec" id="${id}"><div class="vdsk"><h3>${t2} <small>${ls.length}</small></h3><p>${u}</p>${som(ls)?`<span class="vdsom">${fmtE(som(ls))}</span>`:""}</div>${ls.length?inh:`<p class="vdleeg">${leeg}</p>`}</section>`;
     h=sec("pl-ak","Akkoord: nu inplannen","Klik een klant: je ziet offerte, calculatie en foto's, met het weekoverzicht eronder om direct in te plannen.",ak,akTabel(ak),"Geen akkoorden die nog ingepland moeten worden.")

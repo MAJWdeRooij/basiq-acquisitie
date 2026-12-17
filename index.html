@@ -1593,6 +1593,7 @@ a{color:var(--bb2)}
 .fbantw{margin:8px 0 0;padding:8px 10px;background:var(--soft);border-radius:6px;font-size:13px}
 .fbbeh{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.fbbeh select{flex:0 0 auto}.fbbeh input{flex:1 1 200px;min-width:0;border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font:300 13px "Acumin",sans-serif}
 .fbbeh{align-items:center}.fbbeh select{width:150px!important;flex:0 0 150px;padding:6px 8px!important;font-size:13px!important;height:auto!important}.fbbeh input{padding:8px!important}
+.verd .verdh.cond{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}.verd input:disabled{background:#f3f3f3;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -2591,7 +2592,8 @@ async function laadPrijzen(force){
   const ins={},insTxt={};js("Instellingen").forEach(r=>{if(r.Instelling){ins[r.Instelling]=r.Waarde===""?null:num(r.Waarde);insTxt[r.Instelling]=String(r.Waarde??"").trim()}});
   const vr=js("Verdampers").map(r=>({vent:num(r.Ventilatoren),e:num(r["Enkele uitblaas"]),d:num(r["Dubbele uitblaas"])})).filter(r=>r.vent&&(r.e||r.d));
   if(!normen.some(n=>n.dienst==="zonnepanelen"))normen.push({dienst:"zonnepanelen",werk:"Zonnepanelen reinigen",licht:0,normaal:0,zwaar:0,pers:2,mach:[],prod:"",verbr:0});
-  PR={items,normen,ins,insTxt,verd:vr.length?vr:VERD_STD,verdBron:vr.length?"prijsbestand":"tarieven 2026"};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
+  const cr=js("Condensors").map(r=>({vent:num(r.Ventilatoren),e:num(r["Enkele uitblaas"]??r.Prijs),d:num(r["Dubbele uitblaas"]??r.Prijs)})).filter(r=>r.vent&&(r.e||r.d));
+  PR={items,normen,ins,insTxt,verd:vr.length?vr:VERD_STD,verdBron:vr.length?"prijsbestand":"tarieven 2026",cond:cr.length?cr:(vr.length?vr:VERD_STD),condBron:cr.length?"prijsbestand":"zelfde tarieven als verdampers, zoals in offerte BC2026-0294"};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
 }
 const itemBy=c=>PR.items.find(i=>i.code===c);
 /* verdampers: vaste prijs per verdamper naar aantal ventilatoren en enkele/dubbele uitblaas (Verdampers tarieven 2026).
@@ -2599,11 +2601,15 @@ const itemBy=c=>PR.items.find(i=>i.code===c);
 const VERD_STD=[[1,265,290],[2,290,315],[3,315,340],[4,340,365],[5,390,415],[6,415,440],[8,515,540],[10,615,640],[12,715,740]].map(([vent,e,d])=>({vent,e,d}));
 /* alleen verdampers in deze calculatie: personeel, machines en producten zitten in de vaste prijs en tellen alleen als kostprijs (voor de marge) */
 function verdKost(){if(!CALC)return;const alleen=CALC.objecten.length&&CALC.objecten.every(o=>o.dienst==="koel")&&CALC.objecten.some(o=>Object.values(o.verd||{}).some(n=>num(n)>0));CALC.regels.forEach(r=>{if(!r.vast)r.alleenKost=alleen})}
+/* prijs bij een sleutel: "4|e" / "4|d" = verdamper, "c|4" = condensor (tabblad Condensors: Ventilatoren | Prijs) */
+/* sleutel: "4|e" / "4|d" = verdamper, "c4|e" / "c4|d" = condensor (tabblad Condensors: Ventilatoren | Enkele uitblaas | Dubbele uitblaas) */
+function verdPrijs(k){const[a,b]=k.split("|"),c=a[0]==="c",t=(c?PR.cond:PR.verd).find(x=>x.vent===+(c?a.slice(1):a));return t?(b==="d"?t.d:t.e):0}
+function condOms(v,u){return`Reinigen en desinfecteren condensor ${v} ventilator${v>1?"en":""} (${u==="d"?"dubbele":"enkele"} uitblaas)`}
 function verdOms(v,u){return`Reinigen en desinfecteren verdamper ${v} ventilator${v>1?"en":""} (${u==="d"?"dubbele":"enkele"} uitblaas)`}
 function verdSync(){verdKost();const tel={};CALC.objecten.forEach(o=>{if(o.dienst!=="koel")return;Object.entries(o.verd||{}).forEach(([k,n])=>{if(num(n)>0)tel[k]=(tel[k]||0)+num(n)})});
   CALC.regels=CALC.regels.filter(r=>!r.vast||tel[r.code.slice(1)]);
-  Object.entries(tel).forEach(([k,n])=>{const[v,u]=k.split("|"),t=PR.verd.find(x=>x.vent===+v);if(!t)return;const prijs=u==="d"?t.d:t.e,code="V"+k,r=CALC.regels.find(x=>x.code===code);
-    if(r)Object.assign(r,{pers:n,prijs});else CALC.regels.push({code,cat:"Verdampers",oms:verdOms(+v,u),eenh:"stuk",prijs,kost:null,pers:n,dagen:1,uren:"",vast:true})});verdKost()}
+  Object.entries(tel).forEach(([k,n])=>{const[v,u]=k.split("|"),cond=v[0]==="c",prijs=verdPrijs(k);if(!prijs)return;const code="V"+k,r=CALC.regels.find(x=>x.code===code);
+    if(r)Object.assign(r,{pers:n,prijs});else CALC.regels.push({code,cat:"Verdampers",oms:cond?condOms(+v.slice(1),u):verdOms(+v,u),eenh:"stuk",prijs,kost:null,pers:n,dagen:1,uren:"",vast:true})});verdKost()}
 const reistijd=()=>{if(!CALC)return 0;if(CALC.reistijdHand!=null&&CALC.reistijdHand!=="")return num(CALC.reistijdHand);if(CALC.reistijdAuto)return CALC.reistijdAuto;const v=PR&&num(PR.ins["Gemiddelde snelheid km/u"]);return v&&num(CALC.km)?Math.round(2*num(CALC.km)/v*4)/4:0};
 /* afstand en reistijd: adres via PDOK (Kadaster), route via OSRM; correctie voor zwaar beladen bus */
 const VERTREK_STD="Gasthuisstraat 14, 5061 PB Oisterwijk",CORR_STD=1.15;let VERTREK=null;
@@ -2662,14 +2668,17 @@ function renderCalc(){
     <div class="oreg" data-oreg="${i}"></div>
     ${o.dienst==="koel"&&PR.verd?`<div class="verd"><div class="verdh"><b>Verdampers</b><small>Vaste prijs per verdamper (${esc(PR.verdBron)}). Vul per type het aantal in; de regels komen vanzelf in de calculatie en de offerte.</small></div>
      <table><thead><tr><th>Ventilatoren</th><th>Enkele uitblaas</th><th>Dubbele uitblaas</th></tr></thead><tbody>${PR.verd.map(t=>`<tr><td>${t.vent}</td><td><label><input data-vd="${t.vent}|e" inputmode="numeric" value="${esc((o.verd||{})[t.vent+"|e"]||"")}" placeholder="0"><span>× ${eur2(t.e)}</span></label></td><td><label><input data-vd="${t.vent}|d" inputmode="numeric" value="${esc((o.verd||{})[t.vent+"|d"]||"")}" placeholder="0"><span>× ${eur2(t.d)}</span></label></td></tr>`).join("")}</tbody></table>
-     ${Object.values(o.verd||{}).some(n=>num(n)>0)?`<p class="verdt">${Object.values(o.verd).reduce((x,n)=>x+num(n),0)} verdamper(s) · ${eur2(Object.entries(o.verd).reduce((x,[k,n])=>{const[v,u]=k.split("|"),t=PR.verd.find(y=>y.vent===+v);return x+(t?num(n)*(u==="d"?t.d:t.e):0)},0))} excl. btw</p>`:""}</div>`:""}
+     <div class="verdh cond"><b>Condensors</b><small>Vaste prijs per condensor (${esc(PR.condBron)}). Vul per type het aantal in.</small></div>
+     <table><thead><tr><th>Ventilatoren</th><th>Enkele uitblaas</th><th>Dubbele uitblaas</th></tr></thead><tbody>${PR.cond.map(t=>`<tr><td>${t.vent}</td>${["e","d"].map(u=>`<td><label><input data-vd="c${t.vent}|${u}" inputmode="numeric" value="${esc((o.verd||{})["c"+t.vent+"|"+u]||"")}" placeholder="0"><span>× ${eur2(u==="d"?t.d:t.e)}</span></label></td>`).join("")}</tr>`).join("")}</tbody></table>
+     ${Object.values(o.verd||{}).some(n=>num(n)>0)?(()=>{const e=Object.entries(o.verd).filter(([,n])=>num(n)>0),nv=e.filter(([k])=>k[0]!=="c").reduce((x,[,n])=>x+num(n),0),nc=e.filter(([k])=>k[0]==="c").reduce((x,[,n])=>x+num(n),0);
+       return`<p class="verdt">${[nv?nv+" verdamper(s)":"",nc?nc+" condensor(s)":""].filter(Boolean).join(" + ")} · ${eur2(e.reduce((x,[k,n])=>x+num(n)*verdPrijs(k),0))} excl. btw</p>`})():""}</div>`:""}
     <div class="fotos"><label class="btn ${nf?"ghost":"alt"} sm fbtn">${nf?"+ Meer foto's":"Foto's maken of kiezen"}<input type="file" accept="image/*" multiple data-foto="${i}" hidden></label>${CALC.klant||$("cKlant").value.trim()?"":'<span class="fst">Vul bovenaan eerst de klantnaam in, dan weet de app in welke map de foto\'s horen.</span>'}${st?`<span class="fst${st.fout?" fout":""}">${esc(st.t)}</span>`:""}${(()=>{const kr=rows.find(r=>isK(r,CALC.klantId));const al=new Set(CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)));const nw=((kr&&kr.mb&&kr.mb.fotos)||[]).filter(p=>!al.has(p));return nw.length?`<button class="btn sm ghost" type="button" data-afoto="${i}">+ ${nw.length} foto${nw.length>1?"'s":""} van de klant (uit de mail)${fotoMappen(nw).length>1?": kiezen":""}</button>`:""})()}${FPICK.oi===i?fotoKiezerHtml(i):""}<div class="thumbs">${thumbsHtml(o,i)}</div></div>
     ${CALC.objecten.length>1?`<button class="btn sm ghost odel" type="button" data-del="${i}">Verwijder onderdeel</button>`:""}</div>`}).join("");
   const cats=[...(CALC.regels.some(r=>r.vast)?["Verdampers"]:[]),"Personeel","Materiaal","Producten"];
   if(!CALC.regels.length&&!CALC._start){const p=regelVan("P01",{pers:2,dagen:1,uren:8,obj:0});if(p)CALC.regels.push(p);CALC._start=1}
   if(CALC.objecten.length===1)CALC.regels.forEach(r=>{if(r.obj==null&&!r.vast)r.obj=0});
   const chips=cat=>{const al=new Set(CALC.regels.map(r=>r.code));const it=PR.items.filter(x=>x.cat===cat&&!al.has(x.code));return it.length?`<div class="chips"><span>+ ${cat==="Personeel"?"Personeel":cat==="Materiaal"?"Materieel":"Product"}:</span>${it.map(x=>`<button type="button" class="chip" data-add="${esc(x.code)}">${esc(x.oms.replace(/ \(.*\)$/,""))}</button>`).join("")}</div>`:""};
-  const CN={Personeel:"Personeel",Materiaal:"Materieel",Producten:"Producten",Verdampers:"Verdampers"};
+  const CN={Personeel:"Personeel",Materiaal:"Materieel",Producten:"Producten",Verdampers:"Verdampers en condensors"};
   const alle=CALC.regels.map((r,i)=>[r,i]);
   const ocat=(oi,cat,rs)=>{const l=rs.filter(([r])=>r.cat===cat),al=new Set(l.map(([r])=>r.code)),it=PR.items.filter(x=>x.cat===cat);
     const chip=x=>`<button type="button" class="chip${al.has(x.code)?" on":""}" data-tog="${oi}|${esc(x.code)}" aria-pressed="${al.has(x.code)}">${al.has(x.code)?"✓ ":""}${esc(x.oms.replace(/ \(.*\)$/,""))}</button>`;

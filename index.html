@@ -1547,6 +1547,12 @@ a{color:var(--bb2)}
  .nwvoet .ofmeer{width:46px}
  .ofwan{flex-wrap:wrap}.ofdat{min-width:0}
 }
+/* knoppenrij op kaarten: Bel en Route compact en even breed, hoofdknop vult de rest */
+.nwvoet{display:flex;align-items:stretch;gap:6px}
+.nwvoet .btn.nwbel,.nwvoet .btn.nwroute{flex:0 0 auto;min-width:78px;justify-content:center;white-space:nowrap;padding:8px 10px}
+.nwvoet .btn.nwgo{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.2}
+.nwvoet .ofmeer{flex:0 0 38px}
+@media(max-width:600px){.nwvoet .btn.nwbel,.nwvoet .btn.nwroute{min-width:0;width:46px}}
 </style>
 </head>
 <body>
@@ -3727,7 +3733,7 @@ function offerteKaart(r){const tel=dsTel(r),op=DS.id===r.id,w=offWeg(r),st=offSt
    ${op?"":`<div class="ofaanv"><h6>Aanvraag</h6>${[inf.uitv,inf.m2?inf.m2+" m²":""].filter(Boolean).length?`<div class="ofchips">${inf.uitv?`<span>${esc(inf.uitv)}</span>`:""}${inf.m2?`<span>${inf.m2} m²</span>`:""}</div>`:""}${txt?`<p>${esc(txt.slice(0,220))}${txt.length>220?"…":""}</p>`:`<p class="kkleeg">Geen omschrijving.</p>`}</div>
    <div class="offoto">${fo.length?`<button type="button" class="nwfoto" data-dsopen="${esc(r.id)}">${fo.slice(0,5).map((p,i)=>`<span><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===4&&fo.length>5?`<b>+${fo.length-5}</b>`:""}</span>`).join("")}<em>${fo.length} foto${fo.length>1?"'s":""} van de klant · ${fotoMappen(fo).length>1?"kies in de calculatie welke meegaan":"gaan mee als bijlage"}</em></button>`:`<p class="kkleeg">${w==="opname"?"Nog geen foto's: maak ze tijdens de opname.":"Geen foto's van de klant. Vraag ze op, of plan toch een opname."}</p>`}</div>
    <div class="ofvg">${chip(true,"Aanvraag")}${w==="direct"?"":chip(w!=="opname","Opname")}${chip(st.calc,"Calculatie")}${chip(st.mb,"Concept in Moneybird")}</div>`}
-   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nwgeen">geen telefoon</span>`}${routeKnop(r)}<button type="button" class="btn nwgo" ${knop.a}>${knop.l}</button><button type="button" class="ofmeer" data-dsopen="${esc(r.id)}" aria-label="Klantkaart">${op?"▴":"▾"}</button></div>
+   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}" title="Bel ${esc(r.tel)}" aria-label="Bel ${esc(r.tel)}">${ICON.tel}<span>Bel</span></a>`:`<span class="nwgeen">geen telefoon</span>`}${routeKnop(r)}<button type="button" class="btn nwgo" ${knop.a}>${knop.l}</button><button type="button" class="ofmeer" data-dsopen="${esc(r.id)}" aria-label="Klantkaart">${op?"▴":"▾"}</button></div>
    ${op?`<div class="pjdet2" id="dossier"></div>`:""}</div>`}
 
 /* ---------- stap Nabellen & inplannen ---------- */
@@ -3743,7 +3749,7 @@ function planKaart(r,mode){const tel=dsTel(r),op=DS.id===r.id,o=plOff(r),t=today
      ${thumbs.length?`<div class="plth">${thumbs.map(x=>`<button type="button" ${x.f?`data-plfoto="${esc(r.id)}|${esc(x.p)}"`:`data-pldoc="${esc(r.id)}|${x.k.split("|")[2]}"`}><img alt="" data-tp="${esc(x.p)}" src="${THUMBS[x.p]||""}"></button>`).join("")}</div>`:""}</div>
    ${mode==="nabel"?`<div class="plvolg${laat?" laat":""}">${esc(String(r.actieType||"Nabellen").replace(/\s*\(dag \d+\)/,""))} · <b>${esc(r.actie?fmtD(r.actie):"")}</b></div>`:""}
    ${mode!=="nabel"&&pl.length?`<div class="plplan">${pl.slice(0,3).map(g=>`<span><b>${esc(fmtD(g.datum))}</b> ${esc(g.start)}–${esc(g.eind)}${g.mw&&g.mw.length?" · "+esc(g.mw.length+" pers."):""}</span>`).join("")}</div>`:""}`}
-   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:""}
+   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}" title="Bel ${esc(r.tel)}" aria-label="Bel ${esc(r.tel)}">${ICON.tel}<span>Bel</span></a>`:""}
      ${mode==="nabel"?`<button type="button" class="btn plja" data-plja>Akkoord → inplannen</button><button type="button" class="btn nwgo" data-pjgo="_uitk">Andere uitkomst</button>`
       :mode==="akkoord"?`<button type="button" class="btn nwgo" data-plplan>Inplannen</button>`
       :(()=>{const n=pjNu(r);return n&&n.k&&!["bel","mail","geen"].includes(n.k.a)?`<button type="button" class="btn nwgo" data-pjgo="${esc(n.k.a==="uitkomst"?"_uitk":n.k.a)}">${esc(n.k.l)}</button>`:""})()}
@@ -3815,7 +3821,7 @@ function nieuwKaart(r){const tel=dsTel(r),o=openTijd(r),cal=r.dienst==="calamite
    ${fo.length?`<button type="button" class="nwfoto" data-dsopen="${esc(r.id)}">${fo.slice(0,4).map((p,i)=>`<span><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===3&&fo.length>4?`<b>+${fo.length-4}</b>`:""}</span>`).join("")}<em>${fo.length} foto${fo.length>1?"'s":""} gekoppeld · gaan mee in de offerte</em></button>`:""}
    ${nw||!r.actie?"":`<div class="nwvolg">Volgende: <b>${esc(String(r.actieType||"").replace(/\s*\(dag \d+\)/,""))}</b> · ${esc(fmtD(r.actie))}</div>`}
    ${cal?"":`<div class="nwklaar"><button type="button" class="nwk2" data-nwantw ${r.email?"":"disabled"}><i>✉</i><span><b>Antwoord klaar</b><small>${r.email?"Controleer en verstuur":"geen e-mailadres"}</small></span></button><button type="button" class="nwk2" data-nwoff><i>€</i><span><b>Offerte-voorstel</b><small>${esc([inf.m2?inf.m2+" m²":"",fo.length?fo.length+" foto"+(fo.length>1?"'s":""):""].filter(Boolean).join(" · ")||"vanuit de aanvraag")}</small></span></button></div>`}`}
-   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}">${ICON.tel}<span>${esc(r.tel)}</span></a>`:`<span class="nwgeen">geen telefoon</span>`}${routeKnop(r)}<button type="button" class="btn nwgo${cal?" cal":""}" data-dsopen="${esc(r.id)}">${op?"Sluiten":cal?"Calamiteit oppakken":"Oppakken"}</button></div>
+   <div class="nwvoet">${tel?`<a class="btn nwbel" href="tel:${esc(tel)}" title="Bel ${esc(r.tel)}" aria-label="Bel ${esc(r.tel)}">${ICON.tel}<span>Bel</span></a>`:`<span class="nwgeen">geen telefoon</span>`}${routeKnop(r)}<button type="button" class="btn nwgo${cal?" cal":""}" data-dsopen="${esc(r.id)}">${op?"Sluiten":cal?"Calamiteit oppakken":"Oppakken"}</button></div>
    ${op?`<div class="pjdet2" id="dossier"></div>`:""}</div>`}
 function pjRij(g,info,opt){const r=g.rs[0],t=today(),n=pjNu(r);
   const nrs=[...new Set(g.rs.map(x=>(x.offerteNr||"").trim()).filter(Boolean))];

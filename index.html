@@ -1878,7 +1878,11 @@ function vervalVan(r){const o=MBOFF.find(x=>r.offerteNr&&String(x.nummer||"").tr
 let MAILTOKEN=null,VDINBOX=false,PJOPEN=new Set(),DS={id:"",tab:"overzicht",doc:null,uitk:false,mailmenu:false},MBFILT="actief";
 var OST={draft:"Concept",open:"Openstaand",late:"Verlopen",accepted:"Geaccepteerd",rejected:"Afgewezen",billed:"Gefactureerd",archived:"Gearchiveerd"}, FSTK={draft:"Concept",scheduled:"Ingepland",open:"Openstaand",pending_payment:"Wacht op betaling",late:"Te laat",reminded:"Herinnering gestuurd",paid:"Betaald",uncollectible:"Oninbaar"};
 
-function vanKlant(r,o){const nb=normB(r.bedrijf),c=r.mb&&r.mb.c;return!!((c&&String(o.contactId)===String(c))||(r.offerteNr&&String(o.nummer||"").trim()===String(r.offerteNr).trim())||(nb.length>=4&&normB(o.bedrijf)===nb))}
+function nrGelijk(a,b){a=String(a||"").trim().toUpperCase();b=String(b||"").trim().toUpperCase();if(!a||!b)return false;if(a===b)return true;if(/^\d+$/.test(a))return b.split("-").pop()===a.padStart(4,"0");if(/^\d+$/.test(b))return a.split("-").pop()===b.padStart(4,"0");return false}
+/* offertebedrag excl. btw, net als de calculatie (oudere bestanden: incl.) */
+function offEx(o){return o?(o.bedragExcl!=null&&o.bedragExcl!==""?num(o.bedragExcl):num(o.bedrag)):0}
+function offExTxt(o){return o&&(o.bedragExcl!=null&&o.bedragExcl!=="")?" excl.":""}
+function vanKlant(r,o){const nb=normB(r.bedrijf),c=r.mb&&r.mb.c;return!!((c&&String(o.contactId)===String(c))||(r.offerteNr&&nrGelijk(o.nummer,r.offerteNr))||(nb.length>=4&&normB(o.bedrijf)===nb))}
 const tplById=id=>T.find(t=>t.id===id)||T.find(t=>t.id==="algemeen");
 const aanhef=c=>{c=(c||"").trim().replace(/[,;:.\s]+$/,"");if(!c||/^(heer|mevrouw|dhr|mevr)\.?\s*\/\s*(heer|mevrouw|mevr|dhr)\.?$/i.test(c)||/^(geachte|beste)?\s*(heer|mevrouw|heer\/mevrouw|heer\/ mevrouw)$/i.test(c))return"Geachte heer/mevrouw";const w=c.split(/\s+/);if(/^(dhr|mevr|heer|mevrouw)\.?$/i.test(w[0]))return"Geachte "+c;return"Beste "+w[0]};
 const fill=(t,r)=>({s:t.s.replaceAll("[Bedrijf]",r.bedrijf||"[Bedrijf]").replaceAll("[Datum]",r.status==="Afspraak opname"&&r.actie?fmtD(r.actie):""),b:t.b.replaceAll("[Aanhef]",r.contact?aanhef(r.contact):"Beste [Naam]").replaceAll("[Bedrijf]",r.bedrijf||"[Bedrijf]").replaceAll("[Offerte]",r.offerteNr||"").replaceAll("[Datum]",r.status==="Afspraak opname"&&r.actie?fmtD(r.actie):"[Datum]").replaceAll("[Tijd]",((r.actieType||"").match(/Opname\s+(.+)$/)||[])[1]||"[Tijd]").replaceAll("[Adres]",[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")||"[Adres]")+SIG+PS});
@@ -2365,19 +2369,13 @@ async function runImports(){
   {const cf=await readText("Moneybird-contacten.json");if(cf){try{MBC=(JSON.parse(await cf.text()).contacten||[]).filter(c=>c.bedrijf||c.contact)}catch(e){}}}
   const mf=await readText(MB);
   if(mf){try{const data=JSON.parse(await mf.text());const list=Array.isArray(data)?data:(data.offertes||[]);MBOFF=list;
-    for(const o of list){const nr=String(o.nummer||"").trim();if(!nr)continue;const st=String(o.status||"").toLowerCase();let r=rows.find(x=>(x.offerteNr||"").trim()===nr);
-      if(!r&&["open","late","accepted"].includes(st)){const em=String(o.email||"").toLowerCase(),bn=normB(o.bedrijf);r=rows.find(x=>!(x.offerteNr||"").trim()&&KOPPEL.includes(x.status)&&((em&&String(x.email||"").toLowerCase().includes(em))||(bn&&normB(x.bedrijf)===bn)));
-        if(r){Object.assign(r,{offerteNr:nr,status:"Offerte verstuurd",offerteDatum:o.datum||today(),pogingen:0},offerteNext({offerteDatum:o.datum||today()},0));logPush(r,"Offerte gekoppeld uit Moneybird: "+nr,o.kenmerk||"");if(st==="open")continue}}
-      if(r){if(o.bedrag&&!r.bedrag)r.bedrag=String(o.bedrag);
+    /* koppelen en nieuwe offertes als klant toevoegen doet de koppeling (zelfde bestand, elke 5 min): de app volgt alleen de stap van de eigen offerte */
+    for(const o of list){const nr=String(o.nummer||"").trim();if(!nr)continue;const st=String(o.status||"").toLowerCase();const r=rows.find(x=>nrGelijk(x.offerteNr,nr));
+      if(r){if(o.bedragExcl!=null&&o.bedragExcl!==""&&eur(r.bedrag)!==num(o.bedragExcl))r.bedrag=String(o.bedragExcl);
         if(st==="accepted"&&["Offerte maken","Offerte verstuurd","Gemaild","Gebeld","Afspraak opname","Later opnieuw","Nieuw"].includes(r.status)){Object.assign(r,{status:"Akkoord",actie:today(),actieType:"Inplannen in Shiftbase",pogingen:0});logPush(r,"Akkoord (getekend in Moneybird)");mbAk++}
         else if(st==="rejected"&&r.status==="Offerte verstuurd"){Object.assign(r,{status:"Geen interesse",actie:today(),actieType:"Nabellen: reden afwijzing vragen",reden:r.reden||"Afgewezen in Moneybird"});logPush(r,"Afgewezen in Moneybird");mbAf++}
         else if(st==="billed"&&!["Klant","Geen interesse"].includes(r.status)){Object.assign(r,{status:"Klant",actie:seizoen(r.dienst),actieType:"Vervolgvoorstel / onderhoud"});logPush(r,"Gefactureerd in Moneybird")}
-        else if(st==="open"&&r.status==="Offerte maken"){Object.assign(r,{status:"Offerte verstuurd",offerteDatum:o.datum||today(),pogingen:0},offerteNext({offerteDatum:o.datum||today()},0));logPush(r,"Offerte verstuurd (Moneybird)")}
-        continue}
-      const id="m"+nr;if(seen.has(id))continue;seen.add(id);
-      if(!["open","late"].includes(st)||!o.datum||o.datum<addDays(-30))continue;
-      const rec={id,bedrijf:o.bedrijf||o.contact||nr,contact:o.contact||"",email:o.email||"",tel:o.telefoon||"",plaats:o.plaats||"",branche:"",dienst:guessDienst(o.kenmerk),bron:"Moneybird (offerte)",status:"Offerte verstuurd",offerteNr:nr,offerteDatum:o.datum,bedrag:o.bedrag?String(o.bedrag):"",notitie:o.kenmerk||"",createdAt:now,updatedAt:now,wie:"Automatisch",log:[{d:now,t:"Offerte uit Moneybird: "+nr,n:o.kenmerk||"",w:"Automatisch"}],pogingen:0};
-      Object.assign(rec,offerteNext(rec,0));rows.push(rec);mbNew++}
+        else if(st==="open"&&r.status==="Offerte maken"){Object.assign(r,{status:"Offerte verstuurd",offerteDatum:o.datum||today(),pogingen:0},offerteNext({offerteDatum:o.datum||today()},0));logPush(r,"Offerte verstuurd (Moneybird)")}}}
     /* eenmalig (nov 2026): alle verlopen offertes, ook ouder dan 30 dagen, 2 per werkdag nabellen */
     const oud=list.filter(o=>String(o.status||"").toLowerCase()==="late"&&String(o.nummer||"").trim()&&!seen.has("L"+String(o.nummer).trim())&&!rows.some(x=>(x.offerteNr||"").trim()===String(o.nummer).trim()))
       .sort((a,b)=>parseFloat(b.bedrag||0)-parseFloat(a.bedrag||0));
@@ -3240,6 +3238,20 @@ const sbP=()=>document.querySelector(".sbp");
 function sbStand(u,d){const o=SBO;if(!o)return{t:"",k:""};const af=o.afwezig.find(a=>a.mw===u&&a.van<=d&&d<=(a.tot||a.van));if(af)return{t:af.status==="aangevraagd"?"Verlof aangevraagd":"Afwezig",k:"x",s:3};
   const ro=o.rooster.filter(r=>r.mw===u&&r.datum===d&&!(SBEDIT&&r.bco+"|"+r.datum===SBEDIT)).sort((a,b)=>a.start.localeCompare(b.start));if(ro.length){const tn=id=>((o.teams.find(t=>t.id===id)||{}).naam||"").trim();return{t:ro.map(r=>r.start+"–"+r.eind).join(", "),w:[...new Set(ro.map(r=>tn(r.team)||(r.oms==="andere afdeling"?"andere afdeling":"")).filter(Boolean))].join(", "),k:"w",s:2}}return{t:"Vrij",k:"ok",s:1}}
 function sbOms(r){const adr=[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");return[`Klant: ${r.bedrijf}`,adr?`Adres: ${adr}`:"",[r.contact,r.tel].filter(Boolean).length?`Contactpersoon: ${[r.contact,r.tel].filter(Boolean).join(" ")}`:"",`Werk: ${[tplById(r.dienst).n,r.offerteNr].filter(Boolean).join(" · ")}`].filter(Boolean).join("\n")}
+/* rooster-omschrijving met werklocatie en werkzaamheden uit de calculatie die bij de offerte hoort */
+function sbOmsVol(r,cc){const c=cc&&cc.c,k=Object.assign({},r,(c&&c.klantData)||{});
+  const adr=[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const L=[`Klant: ${r.bedrijf}`,adr?`Werklocatie: ${adr}`:"",[k.contact||r.contact,k.tel||r.tel].filter(Boolean).length?`Contact: ${[k.contact||r.contact,k.tel||r.tel].filter(Boolean).join(" ")}`:"",r.offerteNr?`Offerte: ${r.offerteNr}`:""];
+  if(c&&(c.objecten||[]).length){const rg=c.regels||[];L.push("Werkzaamheden:");
+    c.objecten.forEach((o,i)=>{let n="";try{n=onderdeelNaam(o)}catch(e){n=o.werk||tplById(o.dienst).n}
+      const mt=rg.filter(q=>q.obj===i&&q.cat==="Materieel"&&regelQty(q)).map(q=>zonderHaakjes(q.oms));
+      L.push(`- ${n}${o.m2?` · ${o.m2} m²`:""}${o.oms?` · ${String(o.oms).replace(/\s+/g," ").slice(0,120)}`:""}${mt.length?` · ${mt.join(", ")}`:""}`)});
+    const pr=rg.filter(q=>q.cat==="Personeel"&&regelQty(q)),pers=Math.max(0,...pr.map(q=>num(q.pers)||0)),dg=Math.max(0,...pr.map(q=>num(q.dagen)||0));
+    const mtA=rg.filter(q=>(q.obj==null||!c.objecten[q.obj])&&q.cat==="Materieel"&&regelQty(q)).map(q=>zonderHaakjes(q.oms));
+    const prod=[...new Set(rg.filter(q=>q.cat==="Materiaal"&&regelQty(q)).map(q=>zonderHaakjes(q.oms)))];
+    if(pers)L.push(`Ploeg: ${pers} pers. × ${dg||1} dag`);if(mtA.length)L.push(`Materieel: ${mtA.join(", ")}`);if(prod.length)L.push(`Producten: ${prod.join(", ")}`)}
+  else L.push(`Werk: ${[tplById(r.dienst).n,r.notitie&&String(r.notitie).replace(/\s+/g," ").slice(0,200)].filter(Boolean).join(" · ")}`);
+  return L.filter(Boolean).join("\n").slice(0,850)}
 function openVan(r){if(!SBO||!SBO.open)return[];const kn=sbNorm(r.bedrijf);return SBO.open.filter(e=>isK(r,e.klant)||(kn&&kn.length>2&&(sbNorm(e.dienstNaam).includes(kn)||sbNorm(((e.oms||"").match(/Klant: ([^\n]+)/)||[])[1]||"")===kn))).sort((a,b)=>(a.datum+a.start).localeCompare(b.datum+b.start))}
 const openHtml=r=>openVan(r).filter(e=>e.datum>=today()).map(e=>`<div class="sbd sbopen2"><span><b>${esc(fmtD(e.datum))} ${esc(e.start)}–${esc(e.eind)}</b> · Open dienst${e.aantal>1?` (${e.aantal} plekken)`:""}${sbTeam(e.team)?` · ${esc(sbTeam(e.team))}`:""}<small>Nog niemand ingeroosterd. Vul in Shiftbase in of plan via Extra dag.</small></span></div>`).join("");
 const nbK=t=>String(t||"").toLowerCase().replace(/\b(b\.?v\.?|v\.?o\.?f\.?|holding|groep|nederland)\b/g,"").replace(/[^a-z0-9]/g,"");
@@ -3267,13 +3279,14 @@ async function sbDialoog(r,knop,g){const art=knop&&knop.closest(".plwkwrap,.plk,
      <p class="gs" id="sbDN"></p></section>
     <section class="sbs"><h4><i>2</i>Bus en dienst</h4><div class="sbrij"><div class="f"><label for="sbT">Bus / team</label><select id="sbT">${o.teams.map(t=>`<option value="${esc(t.id)}"${t.id===tm?" selected":""}>${esc(t.naam.trim())}</option>`).join("")}</select></div>
      <div class="f"><label for="sbK">Dienst</label><select id="sbK"></select></div></div>
-     <details class="sbom"><summary>Omschrijving in het rooster (klant, adres, contact) — aanpassen</summary><textarea id="sbO" rows="4">${esc(g&&g.oms?g.oms:sbOms(r))}</textarea></details></section>
+     <details class="sbom" open><summary>Omschrijving in het rooster: werklocatie en werkzaamheden (aan te passen)</summary><textarea id="sbO" rows="8">${esc(g&&g.oms?g.oms:sbOmsVol(r,null))}</textarea></details></section>
    </div><div class="sbr2">
     <section class="sbs"><h4><i>3</i>Wie gaat er <span id="sbN0" class="sbcnt"></span></h4><div id="sbM" class="sbm"></div></section>
    </div></div>
    <div class="sbft"><p class="sbsam" id="sbSam"></p><div class="sbft2"><label class="chk"><input type="checkbox" id="sbN" checked> Medewerkers een melding sturen</label><span class="gs" id="sbMsg">Rooster van ${esc(new Date(o.gemaakt).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</span>
     <div class="btns">${g?`<button class="btn ghost" type="button" data-sbann>Planning annuleren</button><button class="btn alt" type="button" id="sbGo">Wijziging opslaan</button>`:`<button class="btn ghost" type="button" data-sbdatum>Alleen datum vastleggen</button><button class="btn alt" type="button" id="sbGo">Inplannen</button>`}</div></div></div>`;
   sbKies(true);if(g){if(g.dienst&&[...$("sbK").options].some(x=>x.value===g.dienst))$("sbK").value=g.dienst;$("sbS").value=g.start;$("sbE").value=g.eind;$("sbP").value=g.pauze||0;g.mw.forEach(u=>{const c=document.querySelector(`#sbM input[value="${u}"]`);if(c)c.checked=true});sbTel()}else{const s=SBO.diensten.find(x=>x.id===$("sbK").value);if(s&&s.start){$("sbS").value=s.start;$("sbE").value=s.eind;$("sbP").value=s.pauze||0}}
+  if(!(g&&g.oms)){const st=$("sbO").value;calcVan(r).then(cc=>{const t=$("sbO");if(cc&&t&&t.value===st&&sbP()&&sbP().dataset.sb===r.id)t.value=sbOmsVol(r,cc)}).catch(()=>{})}
   p.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function sbDatums(){const d1=$("sbD").value,e2=$("sbD2"),d2=e2?e2.value:"";if(!d1)return[];if(!d2||d2<=d1)return[d1];
   const wd=new Set([...document.querySelectorAll("#sbWD input:checked")].map(x=>+x.value)),uit=[];let d=new Date(d1+"T12:00");const eind=new Date(d2+"T12:00");
@@ -3431,7 +3444,7 @@ function klantHtml(r,ovz,fact){const tel=(r.tel||"").replace(/\s/g,""),adr=[r.ad
    ${(r.mb&&r.mb.fotos||[]).length?`<section class="kks2"><h4>Foto's van de klant</h4><div class="kkfoto">${r.mb.fotos.map(p=>`<img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">`).join("")}</div><p class="kkleeg">Meegestuurd bij de mail. Ze gaan mee in de calculatie en als bijlage bij de offerte.</p></section>`:""}
    ${["Offerte verstuurd","Offerte maken","Akkoord","Afspraak opname","Gebeld","Gemaild","Nieuw","Later opnieuw"].includes(r.status)?bezetHtml():""}
    <section class="kks2"><h4>Planning</h4>${pl.length?`<ul class="kkl">${pl.map(g=>`<li class="${g.datum<t?"voorbij":""}"><span>${d(g.datum)}</span><b>${esc(g.start)}–${esc(g.eind)}</b> ${esc(g.mw.map(sbNaam).map(n=>n.replace(/\s*\(.*\)$/,"")).join(", "))}${g.hand?` <em>handmatig in Shiftbase</em>`:""}</li>`).join("")}</ul>`:leeg(SBO?"Nog niets ingepland.":"Rooster niet geladen.")}</section>
-   <section class="kks2"><h4>Offertes in Moneybird</h4>${off.length?`<ul class="kkl">${off.map(o=>`<li><span>${d(o.datum)}</span><b>${esc(o.nummer||"concept")}</b> ${esc(o.kenmerk||"")} <span class="amt">${o.bedrag?fmtE(num(o.bedrag)):""}</span><span class="pill ${o.status==="accepted"||o.status==="billed"?"ok":o.status==="late"||o.status==="rejected"?"red":"soft"}">${esc(OST[o.status]||o.status)}</span>${o.pdf?`<button class="kka" type="button" data-kdoc="o|${esc(o.id||o.nummer)}">Bekijk${(o.bijlagen||[]).length?" + "+o.bijlagen.length+" bijlage"+(o.bijlagen.length>1?"n":""):""}</button>`:""}${o.id?`<a class="kka" target="_blank" rel="noopener" href="https://moneybird.com/${MBADM}/estimates/${esc(o.id)}">Moneybird</a>`:""}</li>`).join("")}</ul><p class="kkleeg">Bedragen incl. btw.${off.some(o=>["open","late","accepted","rejected","billed"].includes(o.status)&&!o.pdf)?" De pdf van een net verstuurde offerte staat er binnen 5 minuten.":""}</p>`:leeg("Geen offertes in Moneybird gevonden.")}</section>
+   <section class="kks2"><h4>Offertes in Moneybird</h4>${off.length?`<ul class="kkl">${off.map(o=>`<li><span>${d(o.datum)}</span><b>${esc(o.nummer||"concept")}</b> ${esc(o.kenmerk||"")} <span class="amt">${o.bedrag?fmtE(offEx(o))+offExTxt(o):""}</span><span class="pill ${o.status==="accepted"||o.status==="billed"?"ok":o.status==="late"||o.status==="rejected"?"red":"soft"}">${esc(OST[o.status]||o.status)}</span>${o.pdf?`<button class="kka" type="button" data-kdoc="o|${esc(o.id||o.nummer)}">Bekijk${(o.bijlagen||[]).length?" + "+o.bijlagen.length+" bijlage"+(o.bijlagen.length>1?"n":""):""}</button>`:""}${o.id?`<a class="kka" target="_blank" rel="noopener" href="https://moneybird.com/${MBADM}/estimates/${esc(o.id)}">Moneybird</a>`:""}</li>`).join("")}</ul><p class="kkleeg">Bedragen incl. btw.${off.some(o=>["open","late","accepted","rejected","billed"].includes(o.status)&&!o.pdf)?" De pdf van een net verstuurde offerte staat er binnen 5 minuten.":""}</p>`:leeg("Geen offertes in Moneybird gevonden.")}</section>
    <section class="kks2"><h4>Calculaties</h4>${ovz==null?leeg("Laden…"):ovz.length?`<ul class="kkl">${ovz.map(c=>`<li><span>${d(c.Datum)}</span><b>${esc(c.Werkzaamheden||"Calculatie")}</b> <span class="amt">${fmtE(num(c["Prijs excl. btw"]))}</span><span class="pill soft">${esc(c.Moneybird||"")}</span><button class="kka" type="button" data-kovz="${esc(c.ID)}">Open</button></li>`).join("")}</ul><p class="kkleeg">Bedragen excl. btw.</p>`:leeg("Nog geen calculatie.")}</section>
    <section class="kks2"><h4>Facturen</h4>${fact==null?leeg("Laden…"):fact.length?`<ul class="kkl">${fact.map(f=>`<li><span>${d(f.datum)}</span><b>${esc(f.nummer||"concept")}</b> ${esc(f.kenmerk||"")} <span class="amt">${f.bedrag?fmtE(num(f.bedrag)):""}</span><span class="pill ${f.status==="paid"?"ok":/late|reminded|uncollectible/.test(f.status)?"red":"soft"}">${esc(FSTK[f.status]||f.status)}</span>${f.pdf?`<button class="kka" type="button" data-kdoc="f|${esc(f.id||f.nummer)}">Bekijk${(f.bijlagen||[]).length?" + "+f.bijlagen.length+" bijlage"+(f.bijlagen.length>1?"n":""):""}</button>`:""}${f.id?`<a class="kka" target="_blank" rel="noopener" href="https://moneybird.com/${MBADM}/sales_invoices/${esc(f.id)}">Moneybird</a>`:""}</li>`).join("")}</ul>`:leeg("Geen facturen.")}</section>
    <section class="kks2"><h4>Statusverloop</h4>${log.length?`<ul class="kkl kklog">${log.slice(0,40).map(l=>`<li><span>${d(l.d)}</span><b>${esc(l.t||"")}</b>${l.n?` <small>${esc(String(l.n).replace(/\s+/g," ").slice(0,160))}${String(l.n).length>160?"…":""}</small>`:""}${wieL(l)}</li>`).join("")}</ul>`:leeg("Nog geen historie.")}</section>`}
@@ -3797,9 +3810,9 @@ function offerteKaart(r){const tel=dsTel(r),op=DS.id===r.id,w=offWeg(r),st=offSt
    ${op?`<div class="pjdet2" id="dossier"></div>`:""}</div>`}
 
 /* ---------- stap Nabellen & inplannen ---------- */
-function plOff(r){return MBOFF.find(o=>r.offerteNr&&String(o.nummer||"").trim()===String(r.offerteNr).trim())||null}
+function plOff(r){return MBOFF.find(o=>r.offerteNr&&nrGelijk(o.nummer,r.offerteNr))||null}
 function planKaart(r,mode){const tel=dsTel(r),op=DS.id===r.id,o=plOff(r),t=today(),fo=(r.mb&&r.mb.fotos)||[],bl=o?dsBijl(o):[],laat=r.actie&&r.actie<t;
-  const bed=o&&o.bedrag?eur2(num(o.bedrag)):eur(r.bedrag)?fmtE(eur(r.bedrag)):"";const pl=sbGroepen(r).filter(g=>g.datum>=t);
+  const bed=o&&o.bedrag?eur2(offEx(o)):eur(r.bedrag)?fmtE(eur(r.bedrag)):"";const pl=sbGroepen(r).filter(g=>g.datum>=t);
   const tag={nabel:"Nabellen",akkoord:"Akkoord",gepland:r.status==="Uitgevoerd"?"Uitgevoerd":"Ingepland"}[mode];
   const thumbs=[...bl.filter(b=>/^image\//.test(b.type||"")||/\.(jpe?g|png|webp)$/i.test(b.naam||"")).map((b,i)=>({p:b.pad,k:"o|"+(o.id||o.nummer)+"|"+(bl.indexOf(b)+1)})),...fo.map(p=>({p,f:1}))].slice(0,5);
   return`<div class="plk ${mode}${op?" open":""}" data-id="${esc(r.id)}">
@@ -3822,10 +3835,11 @@ var SAMST=["Offerte verstuurd","Akkoord","Ingepland","Uitgevoerd"];const CCACHE=
 function akTabel(l){const t=today();let getoond=0;
   return`<table class="mbt mbstap"><thead><tr><th>Offertenummer</th><th>Kenmerk</th><th>Akkoord</th><th>Contact</th><th class="num">Bedrag</th><th>Planning</th><th></th></tr></thead><tbody>${l.map(r=>{const o=plOff(r)||{},ak=laatsteLog(r,/^Akkoord/),pl=sbGroepen(r).filter(g=>g.datum>=t)[0],op=DS.id===r.id;
    return`<tr class="klik mbrow${op?" sel":""}" data-id="${esc(r.id)}" data-dsopen="${esc(r.id)}"><td><b>${esc(r.offerteNr||o.nummer||"—")}</b></td><td>${esc(o.kenmerk||tplById(r.dienst).n)}</td><td>${ak?esc(fmtD(String(ak.d).slice(0,10))):""}</td><td>${esc(r.bedrijf)}<small>${esc(r.contact||"")}</small></td>
-    <td class="num">${o.bedrag?eur2(num(o.bedrag)):eur(r.bedrag)?fmtE(eur(r.bedrag)):""}</td><td>${pl?`<span class="mbst2 s-accepted">${esc(fmtD(pl.datum))}</span>`:`<span class="mbst2 s-late">nog inplannen</span>`}</td><td><span class="btn sm alt">${op?"Sluiten":"Inplannen"}</span></td></tr>${op&&!getoond++?`<tr class="mbdet"><td colspan="7"><div class="pjdet2" id="dossier"></div></td></tr>`:""}`}).join("")}</tbody></table>`}
+    <td class="num">${o.bedrag?eur2(offEx(o)):eur(r.bedrag)?fmtE(eur(r.bedrag)):""}</td><td>${pl?`<span class="mbst2 s-accepted">${esc(fmtD(pl.datum))}</span>`:`<span class="mbst2 s-late">nog inplannen</span>`}</td><td><span class="btn sm alt">${op?"Sluiten":"Inplannen"}</span></td></tr>${op&&!getoond++?`<tr class="mbdet"><td colspan="7"><div class="pjdet2" id="dossier"></div></td></tr>`:""}`}).join("")}</tbody></table>`}
 async function calcVan(r){if(!GF)return null;if(CCACHE[r.id]!==undefined)return CCACHE[r.id];let res=null;
   try{const l=(await laadOvz()).filter(c=>normB(String(c.Klant))===normB(r.bedrijf)).sort((a,b)=>String(b.Datum).localeCompare(String(a.Datum)));const nr=String(r.offerteNr||"").trim();
-    const c=(nr&&l.find(x=>String(x.Moneybird||"").includes(nr)))||l[0];
+    const o=plOff(r),cid=o&&r.mb&&r.mb.calcs&&r.mb.calcs[String(o.id)];
+    const c=(cid&&(await laadOvz()).find(x=>String(x.ID)===String(cid)))||(nr&&l.find(x=>String(x.Moneybird||"").includes(nr)))||(o&&l.find(x=>Math.abs(num(x["Prijs excl. btw"])-offEx(o))<1))||l[0];
     if(c){const b=await GF.read(`${CALCMAP}/${c.Klantmap}/${String(c.Bestand).replace(/\.xlsx$/,"")} (app-gegevens).json`);if(b)res={c:JSON.parse(new TextDecoder().decode(b)),ovz:c}}}catch(e){}
   CCACHE[r.id]=res;return res}
 function samOffHtml(r,o,cc){const c=cc&&cc.c;let rg=[],t=null;
@@ -3909,7 +3923,7 @@ function mbStap(l){const rs=l,t=today();const regels=[];let dsGetoond=0;
   return`<div class="mbflt">${flt.map(([k,lb])=>`<button type="button" class="chip${MBFILT===k?" on":""}" data-mbf="${k}">${lb}${k!=="alles"&&tel[k]!=null?` <small>${tel[k]}</small>`:""}</button>`).join("")}</div>
    <table class="mbt mbstap"><thead><tr><th>Offertenummer</th><th>Kenmerk</th><th>Offertedatum</th><th>Contact</th><th class="num">Bedrag</th><th>Status</th><th>Nabellen</th></tr></thead><tbody>${f.map(({r,o})=>{const laat=r.actie&&r.actie<t;return`<tr class="klik mbrow${DS.id===r.id?" sel":""}" data-id="${esc(r.id)}" data-dsopen="${esc(r.id)}" data-doc="${o._eigen?"":esc("o|"+(o.id||o.nummer))}">
      <td><b>${esc(o.nummer||"—")}</b></td><td>${esc(o.kenmerk||"")}</td><td>${esc(fmtD(String(o.datum||"").slice(0,10)))}</td><td>${esc(r.bedrijf||o.bedrijf||"")}<small>${esc(r.contact||"")}</small></td>
-     <td class="num">${o.bedrag?eur2(num(o.bedrag)):eur(r.bedrag)?fmtE(eur(r.bedrag)):""}</td><td>${o.status?`<span class="mbst2 s-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span>`:`<span class="mbst2">${esc(r.status)}</span>`}</td>
+     <td class="num">${o.bedrag?eur2(offEx(o)):eur(r.bedrag)?fmtE(eur(r.bedrag)):""}</td><td>${o.status?`<span class="mbst2 s-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span>`:`<span class="mbst2">${esc(r.status)}</span>`}</td>
      <td class="${laat?"red":""}">${r.actie?esc(fmtD(r.actie)):""}${dsTel(r)?` <a class="btn sm call" href="tel:${esc(dsTel(r))}" aria-label="Bellen">${ICON.tel}</a>`:""}</td></tr>${DS.id===r.id&&!dsGetoond?(dsGetoond=1,`<tr class="mbdet"><td colspan="7"><div class="pjdet2" id="dossier"></div></td></tr>`):""}`}).join("")||`<tr><td colspan="7" class="kkleeg">Geen offertes met deze status.</td></tr>`}</tbody></table>`}
 $("pjBord").addEventListener("toggle",e=>{if(e.target.id==="vd-inbox")VDINBOX=e.target.open},true);
 $("pjBord").addEventListener("click",async e=>{if(e.target.closest("[data-vdinbox]")){VDINBOX=true;const d=$("vd-inbox");if(d)d.open=true}if(e.target.closest("#dossier")&&!e.target.closest(".sbp")){e.stopPropagation();dsKlik(e);return}if(e.target.closest("a[href^='tel:']"))return;

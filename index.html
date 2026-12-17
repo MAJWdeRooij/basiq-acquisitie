@@ -1622,7 +1622,7 @@ a{color:var(--bb2)}
 <div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost fbknop" id="fbBtn" type="button" title="Opmerking of idee over de tool">Feedback</button><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <div id="terug" class="terug" hidden><button class="btn ghost sm" type="button" id="terugBtn"></button></div>
-  <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
+  <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn" type="button" id="pjLos" hidden title="Calculatie zonder aanvraag, bijvoorbeeld voor een prijsindicatie of een bestaande klant">+ Losse calculatie</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
   <section class="view" id="v-project" hidden><div id="project"></div></section>
   <section class="view" id="v-vandaag" hidden>
     <div class="focus" aria-live="polite">
@@ -2285,7 +2285,7 @@ document.querySelectorAll(".tab").forEach(t=>t.hidden=t.dataset.w!==WERK);
 $("terugBtn").addEventListener("click",()=>{const v=((document.querySelector(".view:not([hidden])")||{}).id||"").slice(2);const pr=PJTERUG&&v!=="project"&&rows.find(x=>x.id===PJTERUG);if(pr){PJ=pr.id;view("project")}else view(OUDER[v]||"projecten")});
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{PJTERUG=""}),true);
 $("lNieuw").addEventListener("click",()=>{if(typeof resetForm==="function")resetForm();view("nieuw")});$("lMails").addEventListener("click",()=>view("mails"));
-$("offNieuw").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjCalcs").addEventListener("click",()=>view("offertes"));$("offOpen").addEventListener("click",()=>view("calc"));
+$("offNieuw").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjLos").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjCalcs").addEventListener("click",()=>view("offertes"));$("offOpen").addEventListener("click",()=>view("calc"));
 
 
 /* ---------- lijst ---------- */
@@ -3774,7 +3774,7 @@ function pjKaartVol(r){const n=pjNu(r),t=today(),a=n.k.a;
 let pjSbLaden=false;
 function pjStart(){try{const v=localStorage.getItem("pj_stap");if(v!==null&&v!=="")return +v}catch(e){}return /mariska/i.test(me()||"")?5:0}
 let PJZOEK="",PJSORT="actie";
-function renderProjecten(){const t=today();if(PJSTAP===null)PJSTAP=pjStart();if(PJSTAP===4)PJSTAP=3;
+function renderProjecten(){const t=today();if(PJSTAP===null)PJSTAP=pjStart();if(PJSTAP===4)PJSTAP=3;if($("pjLos"))$("pjLos").hidden=PJSTAP!==2;
   if(!SBO&&GF&&!pjSbLaden){pjSbLaden=true;sbLaad().then(()=>{if(!$("v-projecten").hidden)renderProjecten()})}
   renderStappen();if($("pjBord").querySelector(".sbp"))return;if(document.activeElement&&document.activeElement.id==="pjZoek"&&$("pjLijst")){pjLijst();return}
   const act=rows.filter(r=>faseVan(r)),due=act.filter(r=>r.actie&&r.actie<=t),laat=due.filter(r=>r.actie<t);let h="";

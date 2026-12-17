@@ -1611,6 +1611,9 @@ a{color:var(--bb2)}
 .mbstap .nbw .call,.mbstap .nbw .callph{flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;margin:0}
 .mbstap td.nbc.red .nbw>span:first-child{color:var(--rood);font-weight:600}
 @media(max-width:700px){table.mbstap tr.mbrow>td.nbc{display:block!important}.mbstap .nbw{justify-content:flex-end}}
+.lcat{display:inline-flex;gap:6px;margin-left:auto}
+.lcat .lc-l{border-color:var(--rood)!important;color:var(--rood)!important}.lcat .lc-k{border-color:var(--groen)!important;color:var(--groen)!important}
+.lcat .btn:hover{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -2218,6 +2221,7 @@ async function inboxAct(a,id){
   if(a==="all"){INBOX.forEach(m=>seen.add(m.id));INBOX=[];saveSeen();await persist();toast("Alle mails gemarkeerd als geen aanvraag.");return}
   const m=INBOX.find(x=>x.id===id);if(!m)return;seen.add(id);INBOX=INBOX.filter(x=>x.id!==id);saveSeen();
   if(a==="skip"){await persist();return}
+  if(m.gid)outlookCat(m.gid,"lopend").then(ok=>{if(ok)toast("In Outlook staat de mail nu op Lopend.")});
   if(a==="calamiteit"){const now=new Date().toISOString(),dom=m.van.split("@")[1]||"",kk0=domeinKlant(m.van);const[ad,pc,pl]=splitsAdres(calAdres(m.txt),"","");
     const r={id:"c"+hash(id),bedrijf:(kk0&&kk0.bedrijf)||(VRIJ2.test(dom)?"":dom.split(".").slice(-2,-1)[0].replace(/^./,c=>c.toUpperCase()))||m.van,contact:groetNaam(m.txt),functie:"",email:m.van,tel:((m.txt||"").match(/(\+31|0031|\b0)[\s-]?(\(0\))?[\s-]?\d(?:[\s-]?\d){7,9}/)||[""])[0].trim(),adres:ad,postcode:pc,plaats:pl,branche:"",dienst:"calamiteit",bron:"Mail info@",status:"Akkoord",actie:today(),actieType:"SPOED calamiteit: vandaag inplannen (regie, achteraf factureren)",offerteNr:"",offerteDatum:"",bedrag:"",uitvoer:"",wie:me(),
       notitie:[m.ond,(m.txt||"").replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").slice(0,400)].filter(Boolean).join(" · "),reden:"",createdAt:now,updatedAt:now,log:[{d:now,t:"Calamiteit aangenomen per mail (op regie, achteraf factureren)",n:m.ond||"",w:me()}],pogingen:0,mb:Object.assign({regie:true},kk0&&kk0.mb&&kk0.mb.c?{c:kk0.mb.c}:{})};
@@ -2432,6 +2436,16 @@ const AANV_NEE=/vacature|sollicit|kandidat|sponsor|nieuwsbrief|webinar|seminar|u
 const CALAM_W=/hydraul|olie|diesel|lekkage|morsing|gemorst|brand|roet|calamit|ongeval|chemisch|overstroming|wateroverlast|rioolverstopping|vervuiling op (de )?weg/i,SPOED_W=/spoed|zo snel mogelijk|asap|vandaag nog|deze week|direct|met voorrang|morgen al/i;
 const isCalamiteit=(ond,txt)=>CALAM_W.test((ond||"")+" "+(txt||""))&&(SPOED_W.test((ond||"")+" "+(txt||""))||/hydraul|olie|brand|lekkage/i.test((ond||"")+" "+(txt||"")));
 const isAanvraag=(ond,txt)=>{ond=ond||"";txt=txt||"";let s=0;if(DIENST_W.test(ond))s+=2;if(DIENST_W.test(txt))s+=1;if(VRAAG_W.test(ond))s+=2;if(VRAAG_W.test(txt))s+=2;if(AANV_NEE.test(ond+" "+txt))s-=4;return s>=3};
+/* ---------- status van een mail in Outlook (info@): alleen de categorie Lopend (rood) of Afgewerkt (groen) zetten ----------
+   Slot: alleen info@, alleen het veld categories, andere categorieën (bv. Mariska) blijven staan. Nooit verplaatsen, wijzigen of verwijderen. */
+const OCAT={lopend:"lopend",klaar:"afgewerkt"} /* precies zoals de categorieën in info@ heten (kleine letters) */,OCAT_ST=/^(lopend|afgewerkt|afgehandeld|gereed|nog oppakken)$/i;
+async function outlookCat(gid,st){try{if(!gid||!OCAT[st]||!MAILTOKEN||!/^[A-Za-z0-9_\-=+\/]{20,400}$/.test(gid))return false;
+  const tk=await MAILTOKEN(["Mail.ReadWrite.Shared"]),u="https://graph.microsoft.com/v1.0/users/info@basiq-cleaning.nl/messages/"+encodeURIComponent(gid);
+  const g=await fetch(u+"?$select=categories",{headers:{Authorization:"Bearer "+tk}});if(!g.ok)return false;
+  const oud=(await g.json()).categories||[],nw=[...oud.filter(c=>!OCAT_ST.test(String(c).trim())),OCAT[st]];
+  if(oud.length===nw.length&&oud.every(c=>nw.includes(c)))return true;
+  const p=await fetch(u,{method:"PATCH",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({categories:nw})});return p.ok}catch(e){return false}}
+const zetGid=(r,gid)=>{if(r&&gid)r.mb=Object.assign({},r.mb||{},{gid})};
 function mailKlant(id,dat,van,ond,txt,vrij){const now=new Date().toISOString(),dom=van.split("@")[1]||"",lok=van.split("@")[0]||"";
   const cap=w=>w?w[0].toUpperCase()+w.slice(1):"";const bed=vrij?"":dom.split(".")[0].split(/[-_]/).map(cap).join(" ");
   const tel=((txt||"").match(/(\+31|0031|\b0)[\s-]?(\(0\))?[\s-]?\d(?:[\s-]?\d){7,9}/)||[""])[0].replace(/\s+/g," ").trim();
@@ -2477,19 +2491,19 @@ async function runImports(){
     const grens=addDays(-14);
     for(const r of a.slice(1)){if(!r.some(v=>v!==""))continue;
       const dat=g(r,"datum"),van=adr(g(r,"van"))[0]||"",ond=g(r,"onderwerp"),txt=g(r,"tekst");
-      const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld|afgewerkt|afgerond|klaar|gedaan/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
+      const id="r"+hash([dat,van,ond].join("|"));if(/groen|green|afgehandeld|afgewerkt|afgerond|klaar|gedaan|gereed/i.test(g(r,"categorie"))){seen.add(id);continue}if(seen.has(id))continue;
       if(/^\s*\[(spam|junk|ongewenst)[^\]]*\]/i.test(ond)){seen.add(id);continue} /* spam: niet tonen */
       if(/^\s*(fw:|fwd:)?\s*nieuwe lead offerte/i.test(ond))continue; /* offertetool-mail: de koppeling maakt hier zelf een tegel van */
-      const link=g(r,"link"),eerder=g(r,"eerder");
+      const link=g(r,"link"),eerder=g(r,"eerder"),gid=g(r,"id");
       if(!van||(dat&&dat.slice(0,10)<grens)){seen.add(id);continue}
       if(/basiq|heessels/.test(van)&&!/^\s*(fw|fwd|doorgestuurd)\s*:/i.test(ond)){seen.add(id);MSTAT.intern++;continue}
       const dom=van.split("@")[1];
       let hit=rows.filter(x=>adr(x.email).includes(van));
       if(!hit.length&&!VRIJ.test(dom))hit=rows.filter(x=>adr(x.email).some(e=>e.split("@")[1]===dom));
-      if(!hit.length){const m={id,dat,van,ond,txt,eerder,link};if(RUIS(van,ond)){m.auto=true;INBOX.push(m)}else if(isAanvraag(ond,txt)&&!/basiq|heessels/.test(van)){seen.add(id);rows.push(mailKlant(id,dat,van,ond,txt,VRIJ.test(dom)));mailNew++;MSTAT.aanvraag++}else INBOX.push(m);continue}
+      if(!hit.length){const m={id,dat,van,ond,txt,eerder,link,gid};if(RUIS(van,ond)){m.auto=true;INBOX.push(m)}else if(isAanvraag(ond,txt)&&!/basiq|heessels/.test(van)){seen.add(id);rows.push(mailKlant(id,dat,van,ond,txt,VRIJ.test(dom)));zetGid(rows[rows.length-1],gid);mailNew++;MSTAT.aanvraag++}else INBOX.push(m);continue}
       MSTAT.klant++;
       seen.add(id);const k=hit.sort((x,y)=>(y.updatedAt||"").localeCompare(x.updatedAt||""))[0];
-      Object.assign(k,{actie:today(),actieType:"Reactie op mail: lezen en reageren"});
+      Object.assign(k,{actie:today(),actieType:"Reactie op mail: lezen en reageren"});zetGid(k,gid);
       logPush(k,"Mail ontvangen van "+van+(ond?": "+ond:""),txt.slice(0,300));reNew++}
   }catch(e){}}
   const leegN=legeDubbels();
@@ -3580,7 +3594,7 @@ $("aSit").addEventListener("change",()=>{if(!ANTW)return;$("aTxt").value=antwTek
 $("aTxt").addEventListener("input",antwLink);
 $("dlgAntw").addEventListener("click",async e=>{if(e.target.closest("[data-ax]")){$("dlgAntw").close();return}
   if(e.target.id==="aSend"&&ANTW){const{r,x}=ANTW;const ond=x&&x.ond?(/^re:/i.test(x.ond)?x.ond:"RE: "+x.ond):"Uw bericht aan Basiq Cleaning";const sit=(ASIT.find(a=>a.id===$("aSit").value)||{}).n;
-    $("dlgAntw").close();openSend({r,aan:(x&&x.van)||r.email||"",ond,txt:$("aTxt").value,na:async rr=>{logPush(rr,"Antwoord verstuurd: "+(sit||""),ond);rr.log[rr.log.length-1].w=me();await persist()}});return}
+    $("dlgAntw").close();openSend({r,gid:x&&x.gid,aan:(x&&x.van)||r.email||"",ond,txt:$("aTxt").value,na:async rr=>{logPush(rr,"Antwoord verstuurd: "+(sit||""),ond);rr.log[rr.log.length-1].w=me();await persist()}});return}
   if(e.target.id==="aKop"||e.target.id==="aOut"){const ok=await kopieer($("aTxt").value.split("\n\n\n----- Op ")[0]);
     if(e.target.id==="aOut"){const l=ANTW&&ANTW.x&&ANTW.x.link;window.open(l||"https://outlook.office.com/mail/info@basiq-cleaning.nl/","_blank","noopener");$("aMsg").textContent=ok?"Tekst gekopieerd. Klik in Outlook op Beantwoorden en plak de tekst (Ctrl+V).":"Kopiëren lukte niet: selecteer de tekst en kopieer hem zelf."}
     else $("aMsg").textContent=ok?"Gekopieerd.":"Kopiëren lukte niet: selecteer de tekst en kopieer hem zelf.";
@@ -3708,9 +3722,11 @@ let HISTR=null;
 $("dlgHist").addEventListener("click",e=>{if(e.target.closest("[data-hx]")||e.target===$("dlgHist")){$("dlgHist").close();return}
   const la=e.target.closest("[data-lant]");if(la&&HISTR){$("dlgHist").close();openAntw(HISTR,(LEESM||[])[+la.dataset.lant])}});
 function dsMailMenu(r){const m=document.querySelector("#dossier .dsmailmenu");if(!m)return;const mails=LEESM||[];
-  m.innerHTML=`${mails.slice(0,3).map((x,i)=>`<button type="button" class="dsmi" data-lant="${i}"><b>Beantwoorden</b><small>${esc(x.ond||"(geen onderwerp)")} · ${esc(String(x.dat).slice(0,10))}</small></button>`).join("")}${r.email?`<button type="button" class="dsmi" data-o="_mail"><b>Nieuwe mail</b><small>Standaardmail voor deze stap</small></button>`:""}`;m.hidden=false}
+  m.innerHTML=`${mails.slice(0,3).map((x,i)=>`<button type="button" class="dsmi" data-lant="${i}"><b>Beantwoorden</b><small>${esc(x.ond||"(geen onderwerp)")} · ${esc(String(x.dat).slice(0,10))}</small></button>`).join("")}${r.email?`<button type="button" class="dsmi" data-o="_mail"><b>Nieuwe mail</b><small>Standaardmail voor deze stap</small></button>`:""}${mails[0]&&mails[0].gid?`<button type="button" class="dsmi" data-dscat="klaar"><b>Mail afgewerkt</b><small>Laatste mail in Outlook op groen (Afgewerkt)</small></button>`:""}`;m.hidden=false}
 async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id===DS.id);if(!r||!el)return;
   if(e.target.closest("a[href]")&&!e.target.closest("[data-pa]"))return;
+  const dc=e.target.closest("[data-dscat]");if(dc){const x=(LEESM||[])[0];const ok=x&&await outlookCat(x.gid,dc.dataset.dscat);if(ok){x.cat=OCAT[dc.dataset.dscat];MAILS=null;DS.mailmenu=false;const mm=el.querySelector(".dsmailmenu");if(mm)mm.hidden=true}
+    toast(ok?"Laatste mail staat in Outlook op Afgewerkt (groen). Binnen 5 minuten verdwijnt de taak.":"Status zetten in Outlook lukte niet. Heb je toestemming gegeven, en staat de mail nog in info@?");return}
   if(e.target.closest("[data-dsuitk]")){DS.uitk=!DS.uitk;const o=el.querySelector(".outs");o.hidden=!DS.uitk;if(DS.uitk){const i=o.querySelector(".nt");if(i)i.focus({preventScroll:true})}return}
   const sm=e.target.closest(".flmeer>summary");if(sm){DS.meer=!sm.parentElement.open;if(DS.meer)setTimeout(laadThumbs,50);return}
   if(e.target.closest("[data-flownot]")){const i=el.querySelector(".flvraag .nt");i.hidden=!i.hidden;if(!i.hidden)i.focus();return}
@@ -3765,22 +3781,25 @@ $("dlgSend").addEventListener("click",async e=>{if(e.target.closest("[data-sx]")
   e.target.disabled=true;e.target.textContent="Bezig…";
   try{await mailVerstuur(aan,ond,txt,$("sVan").value);$("sMsg").style.color="#1c7a43";$("sMsg").textContent="Verstuurd.";
     if(SEND.r){const r=rows.find(x=>x.id===SEND.r.id);if(r){if(SEND.na)await SEND.na(r);else{logPush(r,"Mail verstuurd: "+ond,txt.slice(0,300));r.log[r.log.length-1].w=me();await persist()}}}
+    const gid=SEND.gid||(SEND.r&&((rows.find(x=>x.id===SEND.r.id)||SEND.r).mb||{}).gid);if(gid)outlookCat(gid,"lopend");
     toast("Mail verstuurd aan "+aan+".");setTimeout(()=>$("dlgSend").close(),600)}
   catch(err){$("sMsg").textContent=err.message||String(err);e.target.disabled=false;e.target.textContent="Versturen"}});
 function heeftMail(r){return(r.log||[]).some(l=>/^(Mail ontvangen van|Aanvraag per mail|Websiteaanvraag binnengekomen \(mail offertetool\))/.test(l.t||""))}
 async function laadMails(){if(MAILS&&Date.now()-MAILST<120e3)return MAILS;try{const b=GF?await GF.read(ACQMAP+"/Reacties.xlsx"):null;
   const a=b?XLSX.utils.sheet_to_json(XLSX.read(b,{type:"array"}).Sheets[XLSX.read(b,{type:"array"}).SheetNames[0]],{header:1,raw:false,defval:""}):[];const h=(a[0]||[]).map(x=>String(x).trim().toLowerCase()),g=(r,n)=>{const i=h.indexOf(n);return i>=0?String(r[i]??""):""};
-  MAILS=a.slice(1).filter(r=>r.some(v=>v!=="")).map(r=>({dat:g(r,"datum"),van:(mailAdr(g(r,"van"))[0]||g(r,"van")),ond:g(r,"onderwerp"),txt:g(r,"tekst"),cat:g(r,"categorie"),link:g(r,"link")}));MAILST=Date.now()}catch(e){MAILS=MAILS||[]}return MAILS}
+  MAILS=a.slice(1).filter(r=>r.some(v=>v!=="")).map(r=>({dat:g(r,"datum"),van:(mailAdr(g(r,"van"))[0]||g(r,"van")),ond:g(r,"onderwerp"),txt:g(r,"tekst"),cat:g(r,"categorie"),link:g(r,"link"),gid:g(r,"id")}));MAILST=Date.now()}catch(e){MAILS=MAILS||[]}return MAILS}
 async function leesMail(r){$("leesBody").innerHTML=`<p class="gs">Mail ophalen…</p>`;$("dlgLees").querySelector(".dlgh b").textContent="Mail van "+(r.bedrijf||r.email||"");if(!$("dlgLees").open)$("dlgLees").showModal();
   const l=await laadMails(),adr=mailAdr(r.email),VRIJ=/^(gmail|googlemail|hotmail|outlook|live|msn|icloud|me|yahoo|ziggo|kpnmail|kpnplanet|planet|home|hetnet|xs4all|casema|chello|upcmail|telfort|tele2|online|zeelandnet|quicknet|caiway|solcon|gmx|proton|protonmail|aol|12move)\./;
   const dom=adr.map(e=>e.split("@")[1]).filter(d=>d&&!VRIJ.test(d));
   const m=l.filter(x=>adr.includes(x.van)||dom.includes(String(x.van).split("@")[1])).sort((a,b)=>b.dat.localeCompare(a.dat));LEESM=m;
   const fm=(r.log||[]).filter(g=>/^Websiteaanvraag binnengekomen \(mail offertetool\)/.test(g.t||"")&&g.n).map(g=>`<article class="lm"><div class="lmh"><b>Formulier website (offertetool)</b><span>${esc(String(g.d||"").slice(0,16).replace("T"," "))}</span></div><div class="lmt">${esc(g.n)}</div></article>`).join("");
-  $("leesBody").innerHTML=fm+(m.length?m.map(x=>`<article class="lm${/groen|green|afgehandeld|afgewerkt|afgerond|klaar|gedaan/i.test(x.cat)?" klaar":""}"><div class="lmh"><b>${esc(x.ond||"(geen onderwerp)")}</b><span>${esc(x.dat)} · ${esc(x.van)}${x.cat?` · <em>${esc(x.cat)}</em>`:""}</span></div><div class="lmt">${esc(x.txt||"(geen tekst)")}</div><div class="btns lmo"><button class="btn sm alt" type="button" data-lant="${m.indexOf(x)}">Antwoord opstellen</button>${x.link?`<a class="btn sm ghost" href="${esc(x.link)}" target="_blank" rel="noopener">Openen in Outlook</a>`:""}</div></article>`).join("")
-   +`<p class="gs">Mails van de laatste 3 weken aan info@. Afgehandeld? Geef de mail in Outlook de groene categorie; binnen 5 minuten verdwijnt de taak.</p><div class="btns"><a class="btn ghost" href="https://outlook.office.com/mail/info@basiq-cleaning.nl/" target="_blank" rel="noopener">Open info@ in Outlook</a><button class="btn ghost" type="button" data-lmail>Standaardmail sturen</button></div>`
+  $("leesBody").innerHTML=fm+(m.length?m.map(x=>`<article class="lm${/groen|green|afgehandeld|afgewerkt|afgerond|klaar|gedaan|gereed/i.test(x.cat)?" klaar":""}"><div class="lmh"><b>${esc(x.ond||"(geen onderwerp)")}</b><span>${esc(x.dat)} · ${esc(x.van)}${x.cat?` · <em>${esc(x.cat)}</em>`:""}</span></div><div class="lmt">${esc(x.txt||"(geen tekst)")}</div><div class="btns lmo"><button class="btn sm alt" type="button" data-lant="${m.indexOf(x)}">Antwoord opstellen</button>${x.link?`<a class="btn sm ghost" href="${esc(x.link)}" target="_blank" rel="noopener">Openen in Outlook</a>`:""}${x.gid?`<span class="lcat"><button class="btn sm ghost lc-l" type="button" data-lcat="${m.indexOf(x)}|lopend">Lopend</button><button class="btn sm ghost lc-k" type="button" data-lcat="${m.indexOf(x)}|klaar">Afgewerkt</button></span>`:""}</div></article>`).join("")
+   +`<p class="gs">Mails van de laatste 3 weken aan info@. Mee bezig? Klik op Lopend (rood in Outlook). Klaar? Klik op Afgewerkt (groen in Outlook); binnen 5 minuten verdwijnt de taak.</p><div class="btns"><a class="btn ghost" href="https://outlook.office.com/mail/info@basiq-cleaning.nl/" target="_blank" rel="noopener">Open info@ in Outlook</a><button class="btn ghost" type="button" data-lmail>Standaardmail sturen</button></div>`
    :fm?"":`<p class="gs">Geen mail van ${esc(r.email||"deze klant")} gevonden in de laatste 3 weken. Kijk in Outlook bij info@.</p>`);
   $("leesBody").dataset.id=r.id}
-$("dlgLees").addEventListener("click",e=>{const la=e.target.closest("[data-lant]");if(la){const r=rows.find(x=>x.id===$("leesBody").dataset.id);if(r)openAntw(r,LEESM[+la.dataset.lant]);return}if(e.target.closest("[data-lx]"))$("dlgLees").close();else if(e.target.closest("[data-lmail]")){const r=rows.find(x=>x.id===$("leesBody").dataset.id);$("dlgLees").close();if(r)openMail(r)}});
+$("dlgLees").addEventListener("click",async e=>{const lc=e.target.closest("[data-lcat]");if(lc){const[i,st]=lc.dataset.lcat.split("|"),x=LEESM[+i];if(!x)return;lc.disabled=true;
+    const ok=await outlookCat(x.gid,st);lc.disabled=false;if(ok){x.cat=OCAT[st];const art=lc.closest(".lm");if(art){art.classList.toggle("klaar",st==="klaar");const em=art.querySelector(".lmh em");if(em)em.textContent=OCAT[st];else art.querySelector(".lmh span").insertAdjacentHTML("beforeend",` · <em>${esc(OCAT[st])}</em>`)}
+      MAILS=null;toast(st==="klaar"?"Mail staat in Outlook op Afgewerkt (groen).":"Mail staat in Outlook op Lopend (rood).")}else toast("Status zetten in Outlook lukte niet. Heb je toestemming gegeven, en staat de mail nog in info@?");return}const la=e.target.closest("[data-lant]");if(la){const r=rows.find(x=>x.id===$("leesBody").dataset.id);if(r)openAntw(r,LEESM[+la.dataset.lant]);return}if(e.target.closest("[data-lx]"))$("dlgLees").close();else if(e.target.closest("[data-lmail]")){const r=rows.find(x=>x.id===$("leesBody").dataset.id);$("dlgLees").close();if(r)openMail(r)}});
 function pjKaartVol(r){const n=pjNu(r),t=today(),a=n.k.a;
   const knop=["uitkomst","bel","mail","calc","geen"].includes(a)?"":a==="mbfac"?`<a class="btn call" href="https://moneybird.com/${MBADM}/sales_invoices/${esc(n.k.x)}" target="_blank" rel="noopener">${esc(n.k.l)}</a>`:`<button class="btn call" type="button" data-pa="${a}">${esc(n.k.l)}</button>`;
   const wz=sbGroepen(r).filter(g=>g.datum>=t&&!g.hand).map(g=>`<button class="btn ghost mb" type="button" data-pa="wijzig" data-bco="${esc(g.key)}">Planning ${esc(fmtD(g.datum))} wijzigen</button>`).join("");

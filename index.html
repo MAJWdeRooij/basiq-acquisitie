@@ -3010,24 +3010,38 @@ function maakTekst(){const k=Object.assign({},rows.find(r=>isK(r,CALC.klantId))|
   const uniek=l=>{const z=new Set();return l.map(x=>zonderHaakjes(x)).filter(x=>{const k=x.toLowerCase().replace(/[.\s]+$/,"").replace(/\s+/g," ");if(!k||z.has(k))return false;z.add(k);return true})};
   const uits=uniek([...dn.flatMap(d=>lijn(T0(d).u)),...wk.flatMap(k=>lijn((OTXT[k]||{}).u))]);
   const kortN=x=>zonderHaakjes(String(x||"").replace(/\s*\(.*$/,"")).replace(/\s*\d+\s*(bar|mtr|ltr)\b.*$/i,m=>m).trim();
-  const blok=CALC.objecten.map((o,oi)=>{const rs=CALC.regels.filter(r=>r.obj===oi||(CALC.objecten.length===1&&r.obj==null&&!r.vast));
+  /* verdampers en condensors: één compact blok met alle onderdelen; de volledige werkwijze zit als bijlage bij de offerte */
+  const vObj=CALC.objecten.map((o,oi)=>[o,oi]).filter(([o])=>heeftVerd(o)),rObj=CALC.objecten.map((o,oi)=>[o,oi]).filter(([o])=>!heeftVerd(o));
+  const telV=o=>Object.entries(o.verd||{}).filter(([,n])=>num(n)>0);
+  const nV=vObj.reduce((x,[o])=>x+telV(o).filter(([k])=>k[0]!=="c").reduce((y,[,n])=>y+num(n),0),0),nC=vObj.reduce((x,[o])=>x+telV(o).filter(([k])=>k[0]==="c").reduce((y,[,n])=>y+num(n),0),0);
+  const stuk=(n,e,m)=>`${n} ${n===1?e:m}`;
+  const vBlok=vObj.length?[`HACCP-reiniging en desinfectie van ${[nV?stuk(nV,"verdamper","verdampers"):"",nC?stuk(nC,"condensor","condensors"):""].filter(Boolean).join(" en ")}, volgens de bijgevoegde werkwijze:`,
+    ...vObj.map(([o],i)=>{const d=telV(o).map(([k,n])=>{const[a,u]=k.split("|"),c=a[0]==="c",v=+(c?a.slice(1):a);return`${stuk(num(n),c?"condensor":"verdamper",c?"condensors":"verdampers")} met ${stuk(v,"ventilator","ventilatoren")}${u==="d"?", dubbele uitblaas":""}`}).join(", ");
+      return`- ${String(o.oms||"").replace(/\s+/g," ").trim()||"Onderdeel "+(i+1)}${d?" ("+d+")":""}`}),
+    "","Werkwijze in het kort: afdekken van de omgeving, demonteren van ventilatoren en lekbakken, nevelen met Sanosept Profi (reiniging en desinfectie), grondig spoelen, terugmonteren en voorzien van een reinigingssticker met HACCP-certificaat. De volledige werkwijze staat in de bijlage."].join("\n"):"";
+  const blok=[...(vBlok?[vBlok]:[]),...rObj.map(([o,oi],ri)=>{const rs=CALC.regels.filter(r=>r.obj===oi||(CALC.objecten.length===1&&r.obj==null&&!r.vast));
     const pers=rs.filter(r=>r.cat==="Personeel"&&regelQty(r)),mat=rs.filter(r=>r.cat==="Materiaal"&&regelQty(r)),prd=rs.filter(r=>r.cat==="Producten"&&regelQty(r));
     const p=Math.max(0,...pers.map(r=>num(r.pers)||0)),dg=Math.max(0,...pers.map(r=>num(r.dagen)||0));
-    const kop=`${CALC.objecten.length>1?(oi+1)+". ":""}${onderdeelNaam(o)}${o.oms?" – "+o.oms:""}${o.m2?` (circa ${o.m2} m²)`:""}`;
+    const kop=`${CALC.objecten.length>1&&rObj.length>1?(ri+1)+". ":""}${onderdeelNaam(o)}${o.oms?" – "+o.oms:""}${o.m2?` (circa ${o.m2} m²)`:""}`;
     const wsp=lijn((OTXT[o.dienst+"|"+(o.werk||"")]||{}).w),ww=uniek(wsp.length?wsp:lijn(T0(o.dienst).w));
     const inzet=[p?`${p} ${p===1?"medewerker":"medewerkers"}${dg?`, ${String(dg).replace(".",",")} ${dg===1?"dag":"dagen"}`:""}`:"",mat.length?"materieel: "+[...new Set(mat.map(r=>kortN(r.oms).toLowerCase()))].join(", "):"",prd.length?"middelen: "+[...new Set(prd.map(r=>kortN(r.oms)))].join(", "):""].filter(Boolean);
-    return[kop,...ww.map(x=>"- "+x)].join("\n")});
+    return[kop,...ww.map(x=>"- "+x)].join("\n")})];
   const pre=[naam?`Beste ${naam},`:"Beste heer/mevrouw,","",vulIn(T0("_inleiding").w||"Hierbij ontvangt u van ons de prijsopgave voor onderstaande diensten.",k),...(k.adres||k.plaats?["","Werklocatie: "+[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")]:[]),"","Werkzaamheden:",blok.join("\n\n"),...(uits.length?["","Uitsluitingen:",...uits.map(x=>"- "+x)]:[])].join("\n");
   CALC.offerte=Object.assign(CALC.offerte||{modus:"werk"},{pre,post:vulIn(T0("_slot").w||"We hopen u hiermee voldoende geïnformeerd te hebben.",k)});}
 /* naam van een onderdeel in de offerte: dienstnaam, of de gekozen werkzaamheid als die afwijkt van de standaard; nooit interne toelichting tussen haakjes (zoals "hogedruk/osmose") */
 const zonderHaakjes=w=>String(w||"").replace(/\s*\([^)]*\)/g,"").replace(/\s{2,}/g," ").trim();
 function onderdeelNaam(o){const ws=PR&&PR.normen?PR.normen.filter(n=>n.dienst===o.dienst):[],std=ws[0]&&ws[0].werk;return o.werk&&std&&o.werk!==std?zonderHaakjes(o.werk):tplById(o.dienst).n.split(" (")[0]}
 const heeftVerd=o=>o.dienst==="koel"&&Object.values(o.verd||{}).some(n=>num(n)>0);
+/* offerteregels voor verdampers en condensors: per onderdeel (bv. Expeditie, Hal 4) een eigen regel met aantal en prijs */
+function verdRegelsPerOnderdeel(){const uit=[],r2=x=>Math.round(x*100)/100,meer=CALC.objecten.filter(heeftVerd).length>1;
+  CALC.objecten.forEach((o,i)=>{if(!heeftVerd(o))return;const lab=String(o.oms||"").replace(/\s+/g," ").trim()||(meer?"Onderdeel "+(i+1):"");
+    Object.entries(o.verd||{}).filter(([,n])=>num(n)>0).sort(([a],[b])=>a.localeCompare(b,"nl",{numeric:true})).forEach(([k,n])=>{const pr=verdPrijs(k);if(!pr)return;const[a,u]=k.split("|"),c=a[0]==="c",ws=c?condOms(+a.slice(1),u):verdOms(+a,u);
+      uit.push({dienst:"koel",omschrijving:lab?`${lab} – ${ws.charAt(0).toLowerCase()+ws.slice(1)}`:ws,aantal:num(n),prijs:r2(pr)})})});return uit}
 function offerteRegels(){const u=offerteRegels0(),d0=(CALC.objecten.find(o=>!heeftVerd(o))||CALC.objecten[0]||{}).dienst||"";return u.map(x=>Object.assign(x,{dienst:x.dienst||d0}))}
 function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk",uit=[];const r2=x=>Math.round(x*100)/100;
-  if(m==="calc"){const pf=r=>CALC.objecten.length>1&&r.obj!=null&&CALC.objecten[r.obj]?onderdeelNaam(CALC.objecten[r.obj])+": ":"";CALC.regels.slice().sort((a,b)=>(a.obj??99)-(b.obj??99)).forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost)uit.push({dienst:r.obj!=null&&CALC.objecten[r.obj]?CALC.objecten[r.obj].dienst:"",omschrijving:pf(r)+r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
+  if(m==="calc"){const pf=r=>CALC.objecten.length>1&&r.obj!=null&&CALC.objecten[r.obj]?onderdeelNaam(CALC.objecten[r.obj])+": ":"";verdRegelsPerOnderdeel().forEach(r=>uit.push(r));CALC.regels.slice().sort((a,b)=>(a.obj??99)-(b.obj??99)).forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost&&!r.vast)uit.push({dienst:r.obj!=null&&CALC.objecten[r.obj]?CALC.objecten[r.obj].dienst:"",omschrijving:pf(r)+r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
-  else{const vast=CALC.regels.filter(r=>r.vast&&regelQty(r));vast.forEach(r=>uit.push({dienst:"koel",omschrijving:r.oms,aantal:r2(regelQty(r)),prijs:r2(num(r.prijs))}));
+  else{const vast=CALC.regels.filter(r=>r.vast&&regelQty(r));verdRegelsPerOnderdeel().forEach(r=>uit.push(r));
     const vastTot=vast.reduce((x,r)=>x+regelQty(r)*num(r.prijs),0),obj=CALC.objecten.filter(o=>!heeftVerd(o)),werkTot=t.aanb-t.rk-vastTot,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
     const naamO=o=>`${onderdeelNaam(o)}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`;
     const eigen=CALC.regels.some(r=>r.obj!=null&&!r.vast);
@@ -3035,7 +3049,8 @@ function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"wer
       const raw=[],zon=r=>!r.vast&&!r.alleenKost&&regelQty(r)>0,val=r=>regelQty(r)*num(r.prijs);
       obj.forEach(o=>{const oi=CALC.objecten.indexOf(o),rs=CALC.regels.filter(r=>r.obj===oi&&zon(r)),w=rs.filter(r=>r.cat!=="Materiaal").reduce((x,r)=>x+val(r),0);
         if(w)raw.push({dienst:o.dienst,omschrijving:naamO(o),aantal:1,prijs:w,werk:1});
-        rs.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:o.dienst,omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}))});
+        const lab=obj.length>1?(String(o.oms||"").replace(/\s+/g," ").trim()||onderdeelNaam(o))+" – ":"";
+        rs.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:o.dienst,omschrijving:lab+(lab?zonderHaakjes(r.oms).charAt(0).toLowerCase()+zonderHaakjes(r.oms).slice(1):zonderHaakjes(r.oms)),aantal:1,prijs:val(r)}))});
       const alg=CALC.regels.filter(r=>(r.obj==null||r.obj>=CALC.objecten.length)&&zon(r)),aw=alg.filter(r=>r.cat!=="Materiaal").reduce((x,r)=>x+val(r),0);
       if(aw)raw.push({dienst:"",omschrijving:"Overige werkzaamheden",aantal:1,prijs:aw,werk:1});alg.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:"",omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}));
       const som=raw.reduce((x,r)=>x+r.prijs,0),f=som?werkTot/som:0;raw.forEach(r=>{r.prijs=r2(r.prijs*f);rest=r2(rest-r.prijs)});
@@ -3360,7 +3375,12 @@ function sbOmsVol(r,cc){const c=cc&&cc.c,k=Object.assign({},r,(c&&c.klantData)||
 function openVan(r){if(!SBO||!SBO.open)return[];const kn=sbNorm(r.bedrijf);return SBO.open.filter(e=>isK(r,e.klant)||(kn&&kn.length>2&&(sbNorm(e.dienstNaam).includes(kn)||sbNorm(((e.oms||"").match(/Klant: ([^\n]+)/)||[])[1]||"")===kn))).sort((a,b)=>(a.datum+a.start).localeCompare(b.datum+b.start))}
 const openHtml=r=>openVan(r).filter(e=>e.datum>=today()).map(e=>`<div class="sbd sbopen2"><span><b>${esc(fmtD(e.datum))} ${esc(e.start)}–${esc(e.eind)}</b> · Open dienst${e.aantal>1?` (${e.aantal} plekken)`:""}${sbTeam(e.team)?` · ${esc(sbTeam(e.team))}`:""}<small>Nog niemand ingeroosterd. Vul in Shiftbase in of plan via Extra dag.</small></span></div>`).join("");
 const nbK=t=>String(t||"").toLowerCase().replace(/\b(b\.?v\.?|v\.?o\.?f\.?|holding|groep|nederland)\b/g,"").replace(/[^a-z0-9]/g,"");
-function hoortBij(r,e){const nb=nbK(r.bedrijf);if(nb.length<5)return false;const dn=nbK(e.dienstNaam),om=nbK(e.oms),nr=String(r.offerteNr||"").trim().toLowerCase();return!!((nr&&String(e.oms||"").toLowerCase().includes(nr))||om.includes(nb)||dn.includes(nb)||(dn.length>=5&&nb.includes(dn)))}
+/* hoort een handmatig ingeplande Shiftbase-dienst bij deze klant? offertenummer, bedrijfsnaam, naam in Moneybird of contact (voor- en achternaam), ook met een kleine tikfout */
+function lijkt(a,b){if(!a||!b)return 0;const bg=x=>{const m=new Map();for(let i=0;i<x.length-1;i++){const k=x.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};const A=bg(a),B=bg(b);let n=0;A.forEach((v,k)=>{n+=Math.min(v,B.get(k)||0)});return 2*n/Math.max(1,a.length+b.length-2)}
+function hoortBij(r,e){const nr=String(r.offerteNr||"").trim().toLowerCase();if(nr.length>4&&String(e.oms||"").toLowerCase().includes(nr))return true;
+  const dn=nbK(e.dienstNaam),om=nbK(e.oms),kl=nbK((String(e.oms||"").match(/Klant:\s*([^\n|]+)/)||[])[1]||"");
+  const namen=[nbK(r.bedrijf),nbK((r.mb||{}).naam)];if(String(r.contact||"").trim().split(/\s+/).length>=2)namen.push(nbK(r.contact));
+  return namen.filter(x=>x.length>=5).some(nb=>om.includes(nb)||dn.includes(nb)||(dn.length>=5&&nb.includes(dn))||(kl.length>=5&&(kl.includes(nb)||nb.includes(kl)))||[dn,kl].some(x=>x.length>=6&&lijkt(nb,x)>=0.8))}
 function sbGroepen(r){if(!SBO)return[];const m={};for(const e of SBO.rooster){let k="";if(e.bco&&isK(r,e.klant))k=e.bco+"|"+e.datum;else if(!e.bco&&e.oms!=="andere afdeling"&&["Akkoord","Ingepland","Uitgevoerd","Te factureren"].includes(r.status)&&hoortBij(r,e))k="hand|"+e.datum+"|"+e.start+"|"+e.eind;if(!k)continue;(m[k]=m[k]||[]).push(e)}
   return Object.entries(m).map(([key,l])=>({key,hand:key.startsWith("hand|"),bco:l[0].bco,datum:l[0].datum,start:l[0].start,eind:l[0].eind,pauze:l[0].pauze,team:l[0].team,dienst:l[0].dienst,oms:l[0].oms,mw:[...new Set(l.map(e=>e.mw))]})).sort((a,b)=>(a.datum+a.start).localeCompare(b.datum+b.start))}
 const sbNaam=id=>((SBO&&SBO.medewerkers.find(m=>m.id===id))||{}).naam||"";

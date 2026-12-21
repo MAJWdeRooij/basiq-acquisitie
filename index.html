@@ -3047,12 +3047,14 @@ function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"wer
     const eigen=CALC.regels.some(r=>r.obj!=null&&!r.vast);
     if(eigen&&obj.length){/* per onderdeel: één regel voor de werkzaamheid (personeel en producten erin verwerkt) en een aparte regel per materieel */
       const raw=[],zon=r=>!r.vast&&!r.alleenKost&&regelQty(r)>0,val=r=>regelQty(r)*num(r.prijs);
-      obj.forEach(o=>{const oi=CALC.objecten.indexOf(o),rs=CALC.regels.filter(r=>r.obj===oi&&zon(r)),w=rs.filter(r=>r.cat!=="Materiaal").reduce((x,r)=>x+val(r),0);
+      /* de bus (incl. hogedrukunit) is standaard bij elke reiniging: die zit in de reinigingsregel, niet als losse regel */
+      const inWerk=r=>r.cat!=="Materiaal"||/\bbus\b/i.test(r.oms||"");
+      obj.forEach(o=>{const oi=CALC.objecten.indexOf(o),rs=CALC.regels.filter(r=>r.obj===oi&&zon(r)),w=rs.filter(inWerk).reduce((x,r)=>x+val(r),0);
         if(w)raw.push({dienst:o.dienst,omschrijving:naamO(o),aantal:1,prijs:w,werk:1});
         const lab=obj.length>1?(String(o.oms||"").replace(/\s+/g," ").trim()||onderdeelNaam(o))+" – ":"";
-        rs.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:o.dienst,omschrijving:lab+(lab?zonderHaakjes(r.oms).charAt(0).toLowerCase()+zonderHaakjes(r.oms).slice(1):zonderHaakjes(r.oms)),aantal:1,prijs:val(r)}))});
-      const alg=CALC.regels.filter(r=>(r.obj==null||r.obj>=CALC.objecten.length)&&zon(r)),aw=alg.filter(r=>r.cat!=="Materiaal").reduce((x,r)=>x+val(r),0);
-      if(aw)raw.push({dienst:"",omschrijving:"Overige werkzaamheden",aantal:1,prijs:aw,werk:1});alg.filter(r=>r.cat==="Materiaal").forEach(r=>raw.push({dienst:"",omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}));
+        rs.filter(r=>!inWerk(r)).forEach(r=>raw.push({dienst:o.dienst,omschrijving:lab+(lab?zonderHaakjes(r.oms).charAt(0).toLowerCase()+zonderHaakjes(r.oms).slice(1):zonderHaakjes(r.oms)),aantal:1,prijs:val(r)}))});
+      const alg=CALC.regels.filter(r=>(r.obj==null||r.obj>=CALC.objecten.length)&&zon(r)),aw=alg.filter(inWerk).reduce((x,r)=>x+val(r),0);
+      if(aw)raw.push({dienst:"",omschrijving:"Overige werkzaamheden",aantal:1,prijs:aw,werk:1});alg.filter(r=>!inWerk(r)).forEach(r=>raw.push({dienst:"",omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}));
       const som=raw.reduce((x,r)=>x+r.prijs,0),f=som?werkTot/som:0;raw.forEach(r=>{r.prijs=r2(r.prijs*f);rest=r2(rest-r.prijs)});
       if(Math.abs(rest)>=0.01&&raw.length){const t0=raw.find(r=>r.werk)||raw[0];t0.prijs=r2(t0.prijs+rest)}
       raw.forEach(r=>{delete r.werk;uit.push(r)})}

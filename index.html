@@ -1623,6 +1623,7 @@ a{color:var(--bb2)}
 .chip.eigen{border-style:dashed;border-color:var(--bb);color:var(--bb2)}
 .rg.eigenr .ro input{width:100%;border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font:inherit;font-weight:600;color:var(--db)}
 @media(max-width:600px){.dlgsend{width:100vw;max-width:100vw;left:0;right:0}}
+.kkwarn{margin:8px 0;padding:8px 10px;border-left:3px solid #E8A33D;background:#FFF6E8;border-radius:6px;font-size:12.5px;line-height:1.45;color:var(--db)}
 </style>
 </head>
 <body>
@@ -3740,6 +3741,7 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
       ${ft.length?`<div class="kkfoto">${ft.map((p,i)=>`<button type="button" class="kkth" data-dsfoto="${esc(p)}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===5&&fotos.length>6?`<b>+${fotos.length-6}</b>`:""}</button>`).join("")}</div>`:`<p class="kkleeg">Nog geen foto's. Foto's uit mails van de klant komen hier vanzelf.</p>`}</section>
     <section class="kkb"><h5>Offerte &amp; factuur</h5>
       ${offAll.slice(0,3).map(o=>docRegel(o,"o")).join("")}${fact.map(f=>docRegel(f,"f")).join("")}
+      ${r.mb&&r.mb.plantwijfel?`<p class="kkwarn">Planning in Shiftbase (${esc(r.mb.plantwijfel)}) staat op klantnaam, en deze klant heeft meerdere projecten. Zet het offertenummer${r.offerteNr?" ("+esc(r.offerteNr)+")":""} in de omschrijving van de dienst in Shiftbase, of plan via de tool; dan koppelt hij aan het juiste project.</p>`:""}
       ${pl.slice(0,2).map(g=>`<div class="kkplan"><span>Ingepland</span><b>${esc(fmtD(g.datum))} ${esc(g.start)}–${esc(g.eind)}</b>${g.hand?"":`<button type="button" class="kklnk" data-pa="wijzig" data-bco="${esc(g.key)}">wijzigen</button>`}</div>`).join("")}
       ${!offAll.length&&!fact.length?`<p class="kkleeg">Nog geen offerte.</p><button type="button" class="kklnk" data-o="_calc">Calculatie maken</button>`:""}</section>
    </div>

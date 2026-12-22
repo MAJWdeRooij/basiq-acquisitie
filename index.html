@@ -1626,6 +1626,18 @@ a{color:var(--bb2)}
 .kkwarn{margin:8px 0;padding:8px 10px;border-left:3px solid #E8A33D;background:#FFF6E8;border-radius:6px;font-size:12.5px;line-height:1.45;color:var(--db)}
 .kkvoet .lnk.calon{color:var(--rood)!important}.kkvoet [data-dscal]:not(.calon){color:var(--rood)!important;opacity:.85}
 button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}button.nwcal i{font-style:normal;margin-left:4px;opacity:.8}button.nwcal:hover{filter:brightness(1.1)}
+.stukreis input{width:54px;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font:inherit;text-align:center}
+.stukchk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;margin:4px 0 8px}.stukchk b{margin-left:auto}
+/* foto's als PDF */
+.kkfp{float:right;font-size:12px!important}
+.fpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:42vh;overflow:auto;margin-bottom:10px}
+.fpit{position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--soft);cursor:pointer}
+.fpit img{width:100%;height:100%;object-fit:cover;display:block}.fpit input{position:absolute;top:6px;left:6px;width:18px;height:18px;accent-color:var(--bb)}
+.fpit:has(input:not(:checked)) img{opacity:.35}
+.fprij{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.fprij label{flex:1 1 220px;display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
+.fprij input{border:1px solid var(--line2);border-radius:6px;padding:8px;font:inherit;color:var(--db)}
+.fpk{margin:14px 0 6px;font-size:13px}.fpk2{display:flex;gap:6px}
+.sdbijl{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.sdbijl span{background:var(--soft);border-radius:6px;padding:4px 8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1853,6 +1865,7 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
  <input id="sOnd" class="sdond" placeholder="Onderwerp">
  <textarea id="sTxt" class="sdtxt" rows="12"></textarea>
  <div class="sdhand" id="sHand"></div>
+ <div class="sdbijl" id="sBijl" hidden></div>
 </div>
 <div class="sdvoet"><p class="sdmsg" id="sMsg" role="status"></p><a class="sdalt" id="sOut" href="#">Openen in Outlook</a><button class="btn ghost sdann" type="button" data-sx>Annuleren</button><button class="btn sdgo" type="button" id="sGo">Versturen</button></div></dialog>
 <dialog id="dlgAntw" class="dlg dlgantw" aria-label="Antwoord"><div class="dlgh"><b>Antwoord opstellen</b><button class="btn sm ghost" type="button" data-ax>Sluiten</button></div>
@@ -2105,6 +2118,28 @@ function openTerug(r){$("tgKop").textContent="Stap terugzetten";const i=FASEVOLG
    <div class="tgst">${TERUGST.filter(s=>s!==r.status).map(s=>`<button type="button" class="tgk${FASEVOLG.indexOf(s)<i?" terug":""}" data-tgst="${esc(s)}" data-id="${esc(r.id)}"><b>${esc(s)}</b><span>${esc(ACTIE[s]||"")}</span></button>`).join("")}</div>
    ${["Offerte verstuurd","Akkoord","Ingepland","Uitgevoerd","Te factureren","Klant"].includes(r.status)&&r.offerteNr?`<p class="tgw">Let op: de offerte staat ook in Moneybird. Wordt die daar (opnieuw) geaccepteerd of gefactureerd, dan zet de koppeling de stap weer vooruit. In Moneybird verandert hierdoor niets.</p>`:""}`;
   if(!$("dlgTerug").open)$("dlgTerug").showModal()}
+/* ---------- foto's als PDF in huisstijl: de koppeling maakt hem (binnen 5 minuten), daarna downloaden of mailen ---------- */
+const FPQ="Debiteuren (klanten)/Projecten/Basiq Cleaning Office/Wachtrij foto-pdf";let FPW=null;
+async function fotoLijst(r){const f=[...((r.mb&&r.mb.fotos)||[])];try{const cc=await calcVan(r);((cc&&cc.c.objecten)||[]).forEach(o=>(o.fotos||[]).forEach(x=>x.pad&&f.push(x.pad)))}catch(e){}return[...new Set(f)]}
+async function openFotoPdf(r){$("tgKop").textContent="Foto's als PDF";$("tgBody").innerHTML=`<p class="gs">Foto's ophalen…</p>`;if(!$("dlgTerug").open)$("dlgTerug").showModal();
+  const f=await fotoLijst(r),adr=[r.adres,[r.postcode,r.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");const kl=((r.mb&&r.mb.fotopdf)||[]).slice(-3).reverse();
+  $("tgBody").innerHTML=`<p class="tgu">Kies de foto's voor <b>${esc(r.bedrijf||"")}</b>. Je krijgt één PDF in de Basiq-huisstijl, klaar om te downloaden of naar de klant te mailen.</p>
+   ${f.length?`<div class="fpgrid">${f.map((p,i)=>`<label class="fpit"><input type="checkbox" value="${esc(p)}" checked><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}"></label>`).join("")}</div>
+   <div class="fprij"><label>Locatie<input id="fpLoc" value="${esc(adr)}"></label><button class="btn alt" type="button" data-fpmaak="${esc(r.id)}">PDF maken</button></div><p class="gs" id="fpMsg"></p>`:`<p class="kkleeg">Nog geen foto's bij deze klant.</p>`}
+   ${kl.length?`<h4 class="fpk">Eerder gemaakt</h4>${kl.map(x=>fpRegel(r,x)).join("")}`:""}`;laadThumbs()}
+function fpRegel(r,x){return`<div class="tgrij"><div><b>${esc(x.naam||"Foto's PDF")}</b><span>${esc(fmtD(String(x.d||"").slice(0,10)))}${x.bytes?" · "+Math.round(x.bytes/1024)+" kB":""}</span></div><span class="fpk2"><button class="btn sm ghost" type="button" data-fpdown="${esc(x.pad)}">Downloaden</button>${r.email?`<button class="btn sm alt" type="button" data-fpmail="${esc(x.pad)}" data-id="${esc(r.id)}">Mailen</button>`:""}</span></div>`}
+async function fpMaak(id){const r=rows.find(x=>x.id===id);if(!r||!GF)return;const sel=[...document.querySelectorAll(".fpit input:checked")].map(x=>x.value);if(!sel.length){$("fpMsg").textContent="Kies minstens één foto.";return}
+  const q={id:"fp"+Date.now().toString(36),status:"wachtrij",klantId:r.id,klant:r.bedrijf||"",locatie:$("fpLoc").value.trim(),fotos:sel,door:me(),aangevraagd:new Date().toISOString()};
+  try{await GF.write(`${FPQ}/${today()} ${veilig(r.bedrijf)} ${q.id.slice(-4)}.json`,new Blob([JSON.stringify(q,null,1)],{type:"application/json"}))}catch(e){$("fpMsg").textContent="Opslaan lukte niet: "+(e.message||e);return}
+  $("fpMsg").innerHTML=`<b>Wordt gemaakt…</b> De PDF staat hier binnen 5 minuten klaar; je kunt dit venster gerust sluiten.`;fpWacht(r.id,`${FPQ}/${today()} ${veilig(r.bedrijf)} ${q.id.slice(-4)}.json`)}
+function fpWacht(id,pad){clearInterval(FPW);let n=0;FPW=setInterval(async()=>{if(++n>40){clearInterval(FPW);return}try{const b=await GF.read(pad);if(!b)return;const q=JSON.parse(new TextDecoder().decode(b));
+    if(q.status==="fout"){clearInterval(FPW);const m=$("fpMsg");if(m)m.textContent="PDF maken lukte niet: "+(q.fout||"");return}
+    if(q.status!=="klaar")return;clearInterval(FPW);const r=rows.find(x=>x.id===id);if(!r)return;const x={pad:q.pdf,naam:q.pdf.split("/").pop(),bytes:q.bytes,d:q.klaar||new Date().toISOString()};
+    r.mb=Object.assign({},r.mb||{},{fotopdf:[...((r.mb&&r.mb.fotopdf)||[]),x].slice(-10)});logPush(r,"Foto-PDF gemaakt",x.naam);r.log[r.log.length-1].w=me();await persist();
+    if($("dlgTerug").open&&$("tgKop").textContent==="Foto's als PDF"){const m=$("fpMsg");if(m)m.insertAdjacentHTML("afterend",fpRegel(r,x));if(m)m.textContent="Klaar!"}else toast(`Foto-PDF voor ${r.bedrijf} staat klaar in de klantkaart.`)}catch(e){}},15000)}
+async function fpDown(pad){try{const b=await GF.read(pad);const u=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));const a=document.createElement("a");a.href=u;a.download=pad.split("/").pop();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){toast("Downloaden lukte niet.")}}
+function fpMail(id,pad){const r=rows.find(x=>x.id===id);if(!r)return;const x=((r.mb&&r.mb.fotopdf)||[]).find(y=>y.pad===pad)||{pad,naam:pad.split("/").pop()};if($("dlgTerug").open)$("dlgTerug").close();
+  openSend({r,aan:r.email||"",ond:`Foto's ${r.bedrijf||""} — Basiq Cleaning`,txt:`${aanhef(r.contact||"")},\n\nZoals gevraagd stuur ik u hierbij de foto's als PDF.`,bijlagen:[{naam:x.naam,pad:x.pad,bytes:x.bytes}],na:async rr=>{logPush(rr,"Foto-PDF gemaild",x.naam);rr.log[rr.log.length-1].w=me();await persist()}})}
 /* calamiteit zelf toekennen of afkeuren */
 function openGeenCal(r){$("tgKop").textContent="Geen calamiteit";
   $("tgBody").innerHTML=`<p class="tgu"><b>${esc(r.bedrijf||"")}</b> staat als calamiteit. Welke reiniging is het dan wel?</p><div class="tgst">${T.filter(t=>!["opvolg","offerte","opname","akkoordbev","calamiteit"].includes(t.id)).map(t=>`<button type="button" class="tgk" data-calnaar="${esc(t.id)}" data-id="${esc(r.id)}"><b>${esc(t.n)}</b></button>`).join("")}</div>`;
@@ -2123,6 +2158,9 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("[data-tgx]")){$("dlgTerug").close();return}
   const st=e.target.closest("[data-tgst]");if(st){await zetStap(st.dataset.id,st.dataset.tgst);return}
   const cn=e.target.closest("[data-calnaar]");if(cn){await zetCal(cn.dataset.id,cn.dataset.calnaar);return}
+  const fm=e.target.closest("[data-fpmaak]");if(fm){await fpMaak(fm.dataset.fpmaak);return}
+  const fd=e.target.closest("[data-fpdown]");if(fd){await fpDown(fd.dataset.fpdown);return}
+  const fl=e.target.closest("[data-fpmail]");if(fl){fpMail(fl.dataset.id,fl.dataset.fpmail);return}
   const gc=e.target.closest("[data-nwgeencal]");if(gc){e.stopPropagation();const r=rows.find(x=>x.id===gc.dataset.nwgeencal);if(r)openGeenCal(r);return}
   const pt=e.target.closest("[data-prulterug]");if(pt){await prulTerug(pt.dataset.prulterug);if($("dlgTerug").open)openPrul();return}
   if(e.target.closest("[data-prul]")){openPrul();return}});
@@ -2649,24 +2687,30 @@ async function laadPrijzen(force){
   const ins={},insTxt={};js("Instellingen").forEach(r=>{if(r.Instelling){ins[r.Instelling]=r.Waarde===""?null:num(r.Waarde);insTxt[r.Instelling]=String(r.Waarde??"").trim()}});
   const vr=js("Verdampers").map(r=>({vent:num(r.Ventilatoren),e:num(r["Enkele uitblaas"]),d:num(r["Dubbele uitblaas"])})).filter(r=>r.vent&&(r.e||r.d));
   if(!normen.some(n=>n.dienst==="zonnepanelen"))normen.push({dienst:"zonnepanelen",werk:"Zonnepanelen reinigen",licht:0,normaal:0,zwaar:0,pers:2,mach:[],prod:"",verbr:0});
+  const ar=js("Airsocks").map(r=>({len:num(r.Lengte??r["Lengte (m)"]),p:num(r.Prijs)})).filter(r=>r.len&&r.p);
   const cr=js("Condensors").map(r=>({vent:num(r.Ventilatoren),e:num(r["Enkele uitblaas"]??r.Prijs),d:num(r["Dubbele uitblaas"]??r.Prijs)})).filter(r=>r.vent&&(r.e||r.d));
-  PR={items,normen,ins,insTxt,verd:vr.length?vr:VERD_STD,verdBron:vr.length?"prijsbestand":"tarieven 2026",cond:cr.length?cr:(vr.length?vr:VERD_STD),condBron:cr.length?"prijsbestand":"zelfde tarieven als verdampers, zoals in offerte BC2026-0294"};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
+  PR={items,normen,ins,insTxt,verd:vr.length?vr:VERD_STD,verdBron:vr.length?"prijsbestand":"tarieven 2026",cond:cr.length?cr:(vr.length?vr:VERD_STD),condBron:cr.length?"prijsbestand":"zelfde tarieven als verdampers, zoals in offerte BC2026-0294",sock:ar.length?ar:SOCK_STD,sockBron:ar.length?"prijsbestand":"staffel 2026"};laadTeksten().then(()=>{if(CALC&&!CALC.offerte)renderOfferte()});return PR;
 }
 const itemBy=c=>PR.items.find(i=>i.code===c);
 /* verdampers: vaste prijs per verdamper naar aantal ventilatoren en enkele/dubbele uitblaas (Verdampers tarieven 2026).
    Aanpassen kan later met een tabblad "Verdampers" (Ventilatoren | Enkele uitblaas | Dubbele uitblaas) in het prijsbestand. */
+const SOCK_STD=[[5,75],[10,150],[15,225],[20,300],[25,375]].map(([len,p])=>({len,p}));   /* airsocks: staffel per lengte (feedback Roy, dec 2026) */
 const VERD_STD=[[1,265,290],[2,290,315],[3,315,340],[4,340,365],[5,390,415],[6,415,440],[8,515,540],[10,615,640],[12,715,740]].map(([vent,e,d])=>({vent,e,d}));
 /* alleen verdampers in deze calculatie: personeel, machines en producten zitten in de vaste prijs en tellen alleen als kostprijs (voor de marge) */
 function verdKost(){if(!CALC)return;const alleen=CALC.objecten.length&&CALC.objecten.every(o=>o.dienst==="koel")&&CALC.objecten.some(o=>Object.values(o.verd||{}).some(n=>num(n)>0));CALC.regels.forEach(r=>{if(!r.vast)r.alleenKost=alleen})}
 /* prijs bij een sleutel: "4|e" / "4|d" = verdamper, "c|4" = condensor (tabblad Condensors: Ventilatoren | Prijs) */
 /* sleutel: "4|e" / "4|d" = verdamper, "c4|e" / "c4|d" = condensor (tabblad Condensors: Ventilatoren | Enkele uitblaas | Dubbele uitblaas) */
-function verdPrijs(k){const[a,b]=k.split("|"),c=a[0]==="c",t=(c?PR.cond:PR.verd).find(x=>x.vent===+(c?a.slice(1):a));return t?(b==="d"?t.d:t.e):0}
+/* sleutels: "4|e"/"4|d" verdamper · "c4|e"/"c4|d" condensor · "a10|s" airsock van 10 meter */
+function verdSoort(k){const[a,u]=k.split("|");return a[0]==="c"?{s:"c",n:+a.slice(1),u}:a[0]==="a"?{s:"a",n:+a.slice(1),u}:{s:"v",n:+a,u}}
+function verdPrijs(k){const i=verdSoort(k);if(i.s==="a"){const t=(PR.sock||SOCK_STD).find(x=>x.len===i.n);return t?t.p:0}const t=(i.s==="c"?PR.cond:PR.verd).find(x=>x.vent===i.n);return t?(i.u==="d"?t.d:t.e):0}
+function verdNaam(k){const i=verdSoort(k);return i.s==="a"?`Reinigen airsock ${i.n} meter`:i.s==="c"?condOms(i.n,i.u):verdOms(i.n,i.u)}
+function verdKort(k,n){const i=verdSoort(k),st=(x,e,m)=>`${x} ${x===1?e:m}`;return i.s==="a"?`${st(num(n),"airsock","airsocks")} van ${i.n} meter`:`${st(num(n),i.s==="c"?"condensor":"verdamper",i.s==="c"?"condensors":"verdampers")} met ${st(i.n,"ventilator","ventilatoren")}${i.u==="d"?", dubbele uitblaas":""}`}
 function condOms(v,u){return`Reinigen en desinfecteren condensor ${v} ventilator${v>1?"en":""} (${u==="d"?"dubbele":"enkele"} uitblaas)`}
 function verdOms(v,u){return`Reinigen en desinfecteren verdamper ${v} ventilator${v>1?"en":""} (${u==="d"?"dubbele":"enkele"} uitblaas)`}
 function verdSync(){verdKost();const tel={};CALC.objecten.forEach(o=>{if(o.dienst!=="koel")return;Object.entries(o.verd||{}).forEach(([k,n])=>{if(num(n)>0)tel[k]=(tel[k]||0)+num(n)})});
   CALC.regels=CALC.regels.filter(r=>!r.vast||tel[r.code.slice(1)]);
-  Object.entries(tel).forEach(([k,n])=>{const[v,u]=k.split("|"),cond=v[0]==="c",prijs=verdPrijs(k);if(!prijs)return;const code="V"+k,r=CALC.regels.find(x=>x.code===code);
-    if(r)Object.assign(r,{pers:n,prijs});else CALC.regels.push({code,cat:"Verdampers",oms:cond?condOms(+v.slice(1),u):verdOms(+v,u),eenh:"stuk",prijs,kost:null,pers:n,dagen:1,uren:"",vast:true})});verdKost()}
+  Object.entries(tel).forEach(([k,n])=>{const prijs=verdPrijs(k);if(!prijs)return;const code="V"+k,r=CALC.regels.find(x=>x.code===code);
+    if(r)Object.assign(r,{pers:n,prijs});else CALC.regels.push({code,cat:"Verdampers",oms:verdNaam(k),eenh:"stuk",prijs,kost:null,pers:n,dagen:1,uren:"",vast:true})});verdKost()}
 const reistijd=()=>{if(!CALC)return 0;if(CALC.reistijdHand!=null&&CALC.reistijdHand!=="")return num(CALC.reistijdHand);if(CALC.reistijdAuto)return CALC.reistijdAuto;const v=PR&&num(PR.ins["Gemiddelde snelheid km/u"]);return v&&num(CALC.km)?Math.round(2*num(CALC.km)/v*4)/4:0};
 /* afstand en reistijd: adres via PDOK (Kadaster), route via OSRM; correctie voor zwaar beladen bus */
 const VERTREK_STD="Gasthuisstraat 14, 5061 PB Oisterwijk",CORR_STD=1.15;let VERTREK=null;
@@ -2687,7 +2731,10 @@ async function berekenAfstand(stil){readObjs();const k=Object.assign({},CALC.kla
     rmsg("");renderCalc()}
   catch(e){rmsg("Afstand berekenen lukte niet: "+(e.message||e)+". Vul de afstand en reistijd zelf in.",1)}
   finally{const b2=$("cRoute");if(b2){b2.disabled=false;b2.textContent="Bereken"}}}
-const ritDagen=()=>Math.max(1,...((CALC&&CALC.regels)||[]).filter(r=>r.cat==="Personeel").map(r=>num(r.dagen)));
+function reisStuk(c){const leeg={prijs:0,kost:0,uren:0};if(!c||!PR||c.reisDoor===false||!(c.regels||[]).some(r=>r.vast&&regelQty(r)))return leeg;
+  const d=num(c.werkdagen),p=num(c.werkpers||2),rt=(()=>{const b=CALC;CALC=c;try{return reistijd()}finally{CALC=b}})();if(!d||!p||!rt)return leeg;
+  const it=PR.items.find(x=>x.cat==="Personeel")||{},u=d*p*rt;return{prijs:Math.round(u*num(it.prijs)*100)/100,kost:Math.round(u*num(it.kost??0)*100)/100,uren:u,d,p,rt}}
+const ritDagen=()=>Math.max(1,num(CALC&&CALC.werkdagen),...((CALC&&CALC.regels)||[]).filter(r=>r.cat==="Personeel").map(r=>num(r.dagen)));
 const regelQty=r=>r.eenh==="uur"?num(r.pers)*num(r.dagen)*(num(r.uren)+(r.cat==="Personeel"&&num(r.uren)?reistijd():0)):r.eenh==="dag"?num(r.pers)*num(r.dagen):num(r.pers);
 /* foto's van de klant komen soms uit meerdere aanvragen (bv. 3 projecten): dan kies je per calculatie welke erbij horen */
 function fotoMappen(l){return[...new Set((l||[]).map(p=>String(p).replace(/\/[^/]*$/,"")))]}
@@ -2700,9 +2747,11 @@ function regelVan(code,extra){const i=itemBy(code);if(!i)return null;return Obje
 function totalen(c){
   const ins=PR.ins;let v=0,k=0,onb=0;c.regels.forEach(r=>{const q=regelQty(r);if(!r.alleenKost)v+=q*num(r.prijs);if(r.kost==null){if(q&&!r.vast)onb++}else k+=q*num(r.kost)});
   const rk=2*num(c.km)*ritDagen()*num(ins["Reiskosten per km €"]);v+=rk;
+  /* stukprijs (verdampers, condensors, airsocks): reistijd zit niet in een uurregel, dus apart: werkdagen × personen × reistijd × uurtarief */
+  const rs=reisStuk(c);v+=rs.prijs;k+=rs.kost;
   const min=num(ins["Minimale opdracht €"]),onderMin=min&&v<min;
   const aanb=num(c.scherp)||v,marge=aanb-k,pct=aanb?marge/aanb:0,btw=num(ins["Btw %"]??21);
-  return{v,k,rk,onb,min,onderMin,aanb,marge,pct,btw,incl:aanb*(1+btw/100),aanbet:aanb*(1+btw/100)*num(ins["Aanbetaling %"])/100,band:num(ins["Bandbreedte klantweergave %"]??10)};
+  return{v,k,rk,rs:rs.prijs,rsInfo:rs,onb,min,onderMin,aanb,marge,pct,btw,incl:aanb*(1+btw/100),aanbet:aanb*(1+btw/100)*num(ins["Aanbetaling %"])/100,band:num(ins["Bandbreedte klantweergave %"]??10)};
 }
 function regelHtml(r,i){const q=regelQty(r);
   if(r.eigen)return`<div class="rg eigenr" data-r="${i}"><div class="ro"><input data-q="oms" value="${esc(r.oms||"")}" placeholder="Omschrijving, bv. hoogwerker extern ingehuurd" aria-label="Omschrijving"><small>eigen regel · ${r.cat==="Materiaal"&&/steiger|hoogwerker/i.test(r.oms||"")?"steiger/hoogwerker: aparte regel in de offerte":"zit in de reinigingsregel van de offerte"}</small></div>
@@ -2730,8 +2779,10 @@ function renderCalc(){
      <table><thead><tr><th>Ventilatoren</th><th>Enkele uitblaas</th><th>Dubbele uitblaas</th></tr></thead><tbody>${PR.verd.map(t=>`<tr><td>${t.vent}</td><td><label><input data-vd="${t.vent}|e" inputmode="numeric" value="${esc((o.verd||{})[t.vent+"|e"]||"")}" placeholder="0"><span>× ${eur2(t.e)}</span></label></td><td><label><input data-vd="${t.vent}|d" inputmode="numeric" value="${esc((o.verd||{})[t.vent+"|d"]||"")}" placeholder="0"><span>× ${eur2(t.d)}</span></label></td></tr>`).join("")}</tbody></table>
      <div class="verdh cond"><b>Condensors</b><small>Vaste prijs per condensor (${esc(PR.condBron)}). Vul per type het aantal in.</small></div>
      <table><thead><tr><th>Ventilatoren</th><th>Enkele uitblaas</th><th>Dubbele uitblaas</th></tr></thead><tbody>${PR.cond.map(t=>`<tr><td>${t.vent}</td>${["e","d"].map(u=>`<td><label><input data-vd="c${t.vent}|${u}" inputmode="numeric" value="${esc((o.verd||{})["c"+t.vent+"|"+u]||"")}" placeholder="0"><span>× ${eur2(u==="d"?t.d:t.e)}</span></label></td>`).join("")}</tr>`).join("")}</tbody></table>
-     ${Object.values(o.verd||{}).some(n=>num(n)>0)?(()=>{const e=Object.entries(o.verd).filter(([,n])=>num(n)>0),nv=e.filter(([k])=>k[0]!=="c").reduce((x,[,n])=>x+num(n),0),nc=e.filter(([k])=>k[0]==="c").reduce((x,[,n])=>x+num(n),0);
-       return`<p class="verdt">${[nv?nv+" verdamper(s)":"",nc?nc+" condensor(s)":""].filter(Boolean).join(" + ")} · ${eur2(e.reduce((x,[k,n])=>x+num(n)*verdPrijs(k),0))} excl. btw</p>`})():""}</div>`:""}
+     <div class="verdh cond"><b>Airsocks</b><small>Vaste prijs per airsock naar lengte (${esc(PR.sockBron||"staffel 2026")}). Vul per lengte het aantal in.</small></div>
+     <table><thead><tr><th>Lengte</th><th>Aantal airsocks</th></tr></thead><tbody>${(PR.sock||SOCK_STD).map(t=>`<tr><td>${t.len} m</td><td><label><input data-vd="a${t.len}|s" inputmode="numeric" value="${esc((o.verd||{})["a"+t.len+"|s"]||"")}" placeholder="0"><span>× ${eur2(t.p)}</span></label></td></tr>`).join("")}</tbody></table>
+     ${Object.values(o.verd||{}).some(n=>num(n)>0)?(()=>{const e=Object.entries(o.verd).filter(([,n])=>num(n)>0),tl=s=>e.filter(([k])=>verdSoort(k).s===s).reduce((x,[,n])=>x+num(n),0),nv=tl("v"),nc=tl("c"),na=tl("a");
+       return`<p class="verdt">${[nv?nv+" verdamper(s)":"",nc?nc+" condensor(s)":"",na?na+" airsock(s)":""].filter(Boolean).join(" + ")} · ${eur2(e.reduce((x,[k,n])=>x+num(n)*verdPrijs(k),0))} excl. btw</p>`})():""}</div>`:""}
     <div class="fotos"><label class="btn ${nf?"ghost":"alt"} sm fbtn">${nf?"+ Meer foto's":"Foto's maken of kiezen"}<input type="file" accept="image/*" multiple data-foto="${i}" hidden></label>${CALC.klant||$("cKlant").value.trim()?"":'<span class="fst">Vul bovenaan eerst de klantnaam in, dan weet de app in welke map de foto\'s horen.</span>'}${st?`<span class="fst${st.fout?" fout":""}">${esc(st.t)}</span>`:""}${(()=>{const kr=rows.find(r=>isK(r,CALC.klantId));const al=new Set(CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)));const nw=((kr&&kr.mb&&kr.mb.fotos)||[]).filter(p=>!al.has(p));return nw.length?`<button class="btn sm ghost" type="button" data-afoto="${i}">+ ${nw.length} foto${nw.length>1?"'s":""} van de klant (uit de mail)${fotoMappen(nw).length>1?": kiezen":""}</button>`:""})()}${FPICK.oi===i?fotoKiezerHtml(i):""}<div class="thumbs">${thumbsHtml(o,i)}</div></div>
     ${CALC.objecten.length>1?`<button class="btn sm ghost odel" type="button" data-del="${i}">Verwijder onderdeel</button>`:""}</div>`}).join("");
   const cats=[...(CALC.regels.some(r=>r.vast)?["Verdampers"]:[]),"Personeel","Materiaal","Producten"];
@@ -2767,6 +2818,8 @@ function renderTot(){
    ${CALC.route?`<p class="hint2">Route vanaf ${esc((PR.insTxt&&PR.insTxt["Vertrekadres"])||VERTREK_STD)}: ${CALC.route.km} km, ca. ${Math.floor(CALC.route.min/60)} u ${CALC.route.min%60} min enkele reis (personenauto-route + ${Math.round(((num(PR.ins["Correctie reistijd beladen bus"])||CORR_STD)-1)*100)}% voor beladen bus).</p>`:""}
    <div class="tl"><span>Reistijd per dag <input id="cReis" inputmode="decimal" value="${esc(CALC.reistijdHand!=null&&CALC.reistijdHand!==""?CALC.reistijdHand:(reistijd()||""))}" placeholder="uur" aria-label="Reistijd per dag in uren"> uur</span><small>${CALC.reistijdHand!=null&&CALC.reistijdHand!==""?"handmatig":CALC.reistijdAuto||ins["Gemiddelde snelheid km/u"]?"berekend, heen en terug":"heen en terug"}</small></div>
    <p class="hint2">Reistijd telt per persoon per dag mee in de werkuren.</p>
+   ${CALC.regels.some(r=>r.vast&&regelQty(r))?`<div class="tl stukreis"><span>Stukprijs: werkdagen <input id="cWd" inputmode="decimal" value="${esc(CALC.werkdagen||"")}" placeholder="0"> · personen <input id="cWp" inputmode="decimal" value="${esc(CALC.werkpers||2)}"></span><small>voor reistijd en reiskosten</small></div>
+   <label class="chk stukchk"><input type="checkbox" id="cWr" ${CALC.reisDoor===false?"":"checked"}> Reistijd doorberekenen ${t.rsInfo&&t.rsInfo.uren?`<b>${eur2(t.rs)}</b> <small>(${t.rsInfo.d} dag × ${t.rsInfo.p} pers. × ${String(t.rsInfo.rt).replace(".",",")} uur)</small>`:"<small>vul werkdagen in</small>"}</label>`:""}
    <div class="tl"><span>Reiskosten</span><b>${ins["Reiskosten per km €"]?eur2(t.rk):"<small>tarief nog niet ingesteld</small>"}</b></div>
    <div class="tl big"><span>Prijs excl. btw</span><b>${eur2(t.v)}</b></div>
    ${t.onderMin?`<p class="warn2">Onder de minimale opdracht van ${eur2(t.min)}.</p>`:""}
@@ -2901,7 +2954,9 @@ $("cObjs").addEventListener("click",e=>{const eg=e.target.closest("[data-eigen]"
   const tg=e.target.closest("[data-tog]");if(tg){readObjs();const[oi,code]=tg.dataset.tog.split("|");const o=+oi,k=CALC.regels.findIndex(r=>r.obj===o&&r.code===code);if(k>=0){CALC.regels.splice(k,1)}else{const p=CALC.regels.find(r=>r.cat==="Personeel"&&r.obj===o)||CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(code,{obj:o});if(r){if(r.cat==="Personeel")Object.assign(r,{pers:p?1:2,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=1;CALC.regels.push(r)}}renderCalc();return}const rx=e.target.closest("[data-rx]");if(rx){CALC.regels.splice(+rx.dataset.rx,1);renderCalc()}});
 $("cRegels").addEventListener("click",e=>{const a=e.target.closest("[data-add]");if(a){const p=CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(a.dataset.add);if(r){if(r.cat==="Personeel")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=0;CALC.regels.push(r);renderCalc()}return}const x=e.target.closest("[data-rx]");if(x){CALC.regels.splice(+x.dataset.rx,1);renderCalc()}});
 $("cZoek").addEventListener("change",e=>{const code=e.target.value.split(" · ")[0].trim();const r=regelVan(code,CALC.objecten.length===1?{obj:0}:{});if(r){if(r.cat==="Personeel"){r.pers=2;r.uren=8}CALC.regels.push(r);e.target.value="";renderCalc()}});
-$("cTot").addEventListener("input",e=>{if(e.target.id==="cReis"){CALC.reistijdHand=e.target.value;const p=e.target.selectionStart;renderCalc();const n=$("cReis");n.focus();n.setSelectionRange(p,p);return}if(e.target.id==="cKm"){CALC.km=e.target.value;CALC.route=null;CALC.reistijdAuto=0;if(PR.ins["Gemiddelde snelheid km/u"]&&(CALC.reistijdHand==null||CALC.reistijdHand==="")){const p=e.target.selectionStart;renderCalc();const n=$("cKm");n.focus();n.setSelectionRange(p,p);return}const p=e.target.selectionStart;renderTot();const n=$("cKm");n.focus();n.setSelectionRange(p,p)}if(e.target.id==="cScherp"){CALC.scherp=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cScherp");n.focus();n.setSelectionRange(p,p)}});
+$("cTot").addEventListener("change",e=>{if(e.target.id==="cWr"){CALC.reisDoor=e.target.checked;renderCalc()}});
+$("cTot").addEventListener("input",e=>{if(e.target.id==="cWd"||e.target.id==="cWp"){CALC[e.target.id==="cWd"?"werkdagen":"werkpers"]=e.target.value;const id=e.target.id,p=e.target.selectionStart;renderCalc();const n=$(id);if(n){n.focus();n.setSelectionRange(p,p)}return}
+  if(e.target.id==="cReis"){CALC.reistijdHand=e.target.value;const p=e.target.selectionStart;renderCalc();const n=$("cReis");n.focus();n.setSelectionRange(p,p);return}if(e.target.id==="cKm"){CALC.km=e.target.value;CALC.route=null;CALC.reistijdAuto=0;if(PR.ins["Gemiddelde snelheid km/u"]&&(CALC.reistijdHand==null||CALC.reistijdHand==="")){const p=e.target.selectionStart;renderCalc();const n=$("cKm");n.focus();n.setSelectionRange(p,p);return}const p=e.target.selectionStart;renderTot();const n=$("cKm");n.focus();n.setSelectionRange(p,p)}if(e.target.id==="cScherp"){CALC.scherp=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cScherp");n.focus();n.setSelectionRange(p,p)}});
 $("cTot").addEventListener("click",e=>{if(e.target.closest("#cRoute")){berekenAfstand();return}if(e.target.id==="cSave")bewaarCalc();if(e.target.id==="cNaarMb")checkMb();if(e.target.id==="cKlantv")klantweergave();if(e.target.id==="cXls")calcXlsx()});
 document.querySelector('.tab[data-v=calc]').addEventListener("click",()=>openCalc(null));
 /* ---------- werkplek Opname & offerte: mappen, foto's, overzicht ---------- */
@@ -3044,10 +3099,11 @@ function maakTekst(){const k=Object.assign({},rows.find(r=>isK(r,CALC.klantId))|
   /* verdampers en condensors: één compact blok met alle onderdelen; de volledige werkwijze zit als bijlage bij de offerte */
   const vObj=CALC.objecten.map((o,oi)=>[o,oi]).filter(([o])=>heeftVerd(o)),rObj=CALC.objecten.map((o,oi)=>[o,oi]).filter(([o])=>!heeftVerd(o));
   const telV=o=>Object.entries(o.verd||{}).filter(([,n])=>num(n)>0);
-  const nV=vObj.reduce((x,[o])=>x+telV(o).filter(([k])=>k[0]!=="c").reduce((y,[,n])=>y+num(n),0),0),nC=vObj.reduce((x,[o])=>x+telV(o).filter(([k])=>k[0]==="c").reduce((y,[,n])=>y+num(n),0),0);
+  const tS=s=>vObj.reduce((x,[o])=>x+telV(o).filter(([k])=>verdSoort(k).s===s).reduce((y,[,n])=>y+num(n),0),0),nV=tS("v"),nC=tS("c"),nA=tS("a");
   const stuk=(n,e,m)=>`${n} ${n===1?e:m}`;
-  const vBlok=vObj.length?[`HACCP-reiniging en desinfectie van ${[nV?stuk(nV,"verdamper","verdampers"):"",nC?stuk(nC,"condensor","condensors"):""].filter(Boolean).join(" en ")}, volgens de bijgevoegde werkwijze:`,
-    ...vObj.map(([o],i)=>{const d=telV(o).map(([k,n])=>{const[a,u]=k.split("|"),c=a[0]==="c",v=+(c?a.slice(1):a);return`${stuk(num(n),c?"condensor":"verdamper",c?"condensors":"verdampers")} met ${stuk(v,"ventilator","ventilatoren")}${u==="d"?", dubbele uitblaas":""}`}).join(", ");
+  const vBlok=vObj.length?[...(nV||nC?[`HACCP-reiniging en desinfectie van ${(l=>l.length>1?l.slice(0,-1).join(", ")+" en "+l[l.length-1]:l[0]||"")([nV?stuk(nV,"verdamper","verdampers"):"",nC?stuk(nC,"condensor","condensors"):"",""].filter(Boolean))}, volgens de bijgevoegde werkwijze:`]:["Reiniging van airsocks:"]),
+    ...(nA?[`- Het reinigen van ${stuk(nA,"airsock","airsocks")} door middel van industriële wasmachines.`]:[]),
+    ...vObj.map(([o],i)=>{const d=telV(o).map(([k,n])=>verdKort(k,n)).join(", ");
       return`- ${String(o.oms||"").replace(/\s+/g," ").trim()||"Onderdeel "+(i+1)}${d?" ("+d+")":""}`}),
     "","Werkwijze in het kort: afdekken van de omgeving, demonteren van ventilatoren en lekbakken, nevelen met Sanosept Profi (reiniging en desinfectie), grondig spoelen, terugmonteren en voorzien van een reinigingssticker met HACCP-certificaat. De volledige werkwijze staat in de bijlage."].join("\n"):"";
   const blok=[...(vBlok?[vBlok]:[]),...rObj.map(([o,oi],ri)=>{const rs=CALC.regels.filter(r=>r.obj===oi||(CALC.objecten.length===1&&r.obj==null&&!r.vast));
@@ -3066,14 +3122,15 @@ const heeftVerd=o=>o.dienst==="koel"&&Object.values(o.verd||{}).some(n=>num(n)>0
 /* offerteregels voor verdampers en condensors: per onderdeel (bv. Expeditie, Hal 4) een eigen regel met aantal en prijs */
 function verdRegelsPerOnderdeel(){const uit=[],r2=x=>Math.round(x*100)/100,meer=CALC.objecten.filter(heeftVerd).length>1;
   CALC.objecten.forEach((o,i)=>{if(!heeftVerd(o))return;const lab=String(o.oms||"").replace(/\s+/g," ").trim()||(meer?"Onderdeel "+(i+1):"");
-    Object.entries(o.verd||{}).filter(([,n])=>num(n)>0).sort(([a],[b])=>a.localeCompare(b,"nl",{numeric:true})).forEach(([k,n])=>{const pr=verdPrijs(k);if(!pr)return;const[a,u]=k.split("|"),c=a[0]==="c",ws=c?condOms(+a.slice(1),u):verdOms(+a,u);
+    Object.entries(o.verd||{}).filter(([,n])=>num(n)>0).sort(([a],[b])=>a.localeCompare(b,"nl",{numeric:true})).forEach(([k,n])=>{const pr=verdPrijs(k);if(!pr)return;const ws=verdNaam(k);
       uit.push({dienst:"koel",omschrijving:lab?`${lab} – ${ws.charAt(0).toLowerCase()+ws.slice(1)}`:ws,aantal:num(n),prijs:r2(pr)})})});return uit}
 function offerteRegels(){const u=offerteRegels0(),d0=(CALC.objecten.find(o=>!heeftVerd(o))||CALC.objecten[0]||{}).dienst||"";return u.map(x=>Object.assign(x,{dienst:x.dienst||d0}))}
 function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk",uit=[];const r2=x=>Math.round(x*100)/100;
-  if(m==="calc"){const pf=r=>CALC.objecten.length>1&&r.obj!=null&&CALC.objecten[r.obj]?onderdeelNaam(CALC.objecten[r.obj])+": ":"";verdRegelsPerOnderdeel().forEach(r=>uit.push(r));CALC.regels.slice().sort((a,b)=>(a.obj??99)-(b.obj??99)).forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost&&!r.vast)uit.push({dienst:r.obj!=null&&CALC.objecten[r.obj]?CALC.objecten[r.obj].dienst:"",omschrijving:pf(r)+r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
+  if(m==="calc"){const pf=r=>CALC.objecten.length>1&&r.obj!=null&&CALC.objecten[r.obj]?onderdeelNaam(CALC.objecten[r.obj])+": ":"";verdRegelsPerOnderdeel().forEach(r=>uit.push(r));if(t.rs)uit.push({dienst:"koel",omschrijving:`Reistijd (${t.rsInfo.d} dag × ${t.rsInfo.p} pers. × ${t.rsInfo.rt} uur)`,aantal:1,prijs:Math.round(t.rs*100)/100});CALC.regels.slice().sort((a,b)=>(a.obj??99)-(b.obj??99)).forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost&&!r.vast)uit.push({dienst:r.obj!=null&&CALC.objecten[r.obj]?CALC.objecten[r.obj].dienst:"",omschrijving:pf(r)+r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
   else{const vast=CALC.regels.filter(r=>r.vast&&regelQty(r));verdRegelsPerOnderdeel().forEach(r=>uit.push(r));
-    const vastTot=vast.reduce((x,r)=>x+regelQty(r)*num(r.prijs),0),obj=CALC.objecten.filter(o=>!heeftVerd(o)),werkTot=t.aanb-t.rk-vastTot,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
+    if(t.rs)uit.push({dienst:"koel",omschrijving:`Reistijd (${t.rsInfo.d} ${t.rsInfo.d==1?"dag":"dagen"}, ${t.rsInfo.p} ${t.rsInfo.p==1?"medewerker":"medewerkers"})`,aantal:1,prijs:Math.round(t.rs*100)/100});
+    const vastTot=vast.reduce((x,r)=>x+regelQty(r)*num(r.prijs),0)+(t.rs||0),obj=CALC.objecten.filter(o=>!heeftVerd(o)),werkTot=t.aanb-t.rk-vastTot,tm=obj.reduce((x,o)=>x+num(o.m2),0);let rest=r2(werkTot);
     const naamO=o=>`${onderdeelNaam(o)}${o.m2?`, circa ${o.m2} m²`:""}${o.oms?" – "+o.oms:""}`;
     const eigen=CALC.regels.some(r=>r.obj!=null&&!r.vast);
     if(eigen&&obj.length){/* per onderdeel: één regel voor de werkzaamheid (personeel en producten erin verwerkt) en een aparte regel per materieel */
@@ -3751,7 +3808,7 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
     <section class="kkb"><h5>Aanvraag</h5>
       <div class="kktags">${dnm?`<span class="kktag">${esc(dnm)}</span>`:""}${binnen?`<span>binnen ${esc(fmtD(String(binnen).slice(0,10)))}</span>`:""}${r.bron?`<span>via ${esc(r.bron)}</span>`:""}</div>
       ${r.notitie?`<p class="kktxt">${esc(r.notitie)}</p>${r.notitie.length>220||r.notitie.split("\n").length>6?`<button type="button" class="kklnk" data-dshist="aanvraag">Hele aanvraag lezen</button>`:""}`:`<p class="kkleeg">Geen omschrijving bij deze aanvraag.</p>`}</section>
-    <section class="kkb"><h5>Foto's${fotos.length?` <i>${fotos.length}</i>`:""}</h5>
+    <section class="kkb"><h5>Foto's${fotos.length?` <i>${fotos.length}</i>`:""}<button type="button" class="kklnk kkfp" data-dsfotopdf>Als PDF</button></h5>
       ${ft.length?`<div class="kkfoto">${ft.map((p,i)=>`<button type="button" class="kkth" data-dsfoto="${esc(p)}"><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===5&&fotos.length>6?`<b>+${fotos.length-6}</b>`:""}</button>`).join("")}</div>`:`<p class="kkleeg">Nog geen foto's. Foto's uit mails van de klant komen hier vanzelf.</p>`}</section>
     <section class="kkb"><h5>Offerte &amp; factuur</h5>
       ${offAll.slice(0,3).map(o=>docRegel(o,"o")).join("")}${fact.map(f=>docRegel(f,"f")).join("")}
@@ -3799,6 +3856,7 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
   const fo=e.target.closest("[data-dsfoto]");if(fo){const f=(r.mb&&r.mb.fotos)||[];openDoc("Foto's van "+r.bedrijf,f.map(p=>({naam:p.split("/").pop(),pad:p,type:"image/jpeg"})),Math.max(0,f.indexOf(fo.dataset.dsfoto)));return}
   if(e.target.closest("[data-dsedit]")){editing=r.id;setForm(r);$("fTitle").textContent="Bewerk: "+r.bedrijf;$("save").textContent="Wijzigingen opslaan";view("nieuw");scrollTo({top:0});return}
   if(e.target.closest("[data-dsterug]")){openTerug(r);return}
+  if(e.target.closest("[data-dsfotopdf]")){openFotoPdf(r);return}
   if(e.target.closest("[data-dscal]")){if(r.dienst==="calamiteit")openGeenCal(r);else await zetCal(r.id,"calamiteit");return}
   const del=e.target.closest("[data-dsdel]");if(del){if(del.dataset.c!=="1"){del.dataset.c="1";del.textContent="Zeker weten? Klik nogmaals";setTimeout(()=>{del.dataset.c="";del.textContent="Verwijderen"},3000);return}DS.id="";await verwijderRij(r);return}
   const oc=e.target.closest("[data-o]");if(oc&&!oc.closest(".todo")){const k=oc.dataset.o;
@@ -3812,17 +3870,22 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
 let SEND=null;
 function handtekening(){return`\n\nMet vriendelijke groet,\n\n${me()||"Basiq Cleaning"}\nBasiq Cleaning\n013 88 99 029 · info@basiq-cleaning.nl · basiq-cleaning.nl`}
 function txtHtml(t){return`<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#12213D">${esc(t).replace(/\n/g,"<br>")}</div>`}
-function openSend(o){/* o: {r, aan, ond, txt, tpl (id), na(r) callback, citaat} */SEND=o;
+function openSend(o){/* o: {r, aan, ond, txt, tpl (id), na(r) callback, citaat, bijlagen:[{naam,pad,bytes}]} */SEND=o;
+  {const b=$("sBijl"),l=o.bijlagen||[];b.hidden=!l.length;b.innerHTML=l.map(x=>`<span>📎 ${esc(x.naam)}${x.bytes?` <small>${Math.round(x.bytes/1024)} kB</small>`:""}</span>`).join("")}
   $("sTplF").hidden=!o.tpl;if(o.tpl){$("sTpl").innerHTML=T.filter(t=>t.b).map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join("");$("sTpl").value=o.tpl;}$("sTxt").classList.remove("fout");
   $("sAan").value=o.aan||"";$("sOnd").value=o.ond||"";$("sTxt").value=o.txt||"";$("sMsg").textContent="";$("sMsg").style.color="";$("sGo").disabled=false;$("sGo").textContent="Versturen";
   try{$("sVan").value=localStorage.getItem("mail_van")||"mij"}catch(e){}vanSeg();
   $("sKop").textContent=o.r?(o.r.contact||o.r.bedrijf||"Mail"):"Mail versturen";$("sHand").textContent=handtekening().trim();sendLink();if(!$("dlgSend").open)$("dlgSend").showModal()}
 function vanSeg(){document.querySelectorAll("#sVanSeg [data-van]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.van===$("sVan").value))}
 function sendLink(){$("sOut").href="mailto:"+encodeURIComponent($("sAan").value)+"?subject="+encodeURIComponent($("sOnd").value)+"&body="+encodeURIComponent($("sTxt").value)}
-async function mailVerstuur(aan,ond,txt,van){if(!MAILTOKEN)throw new Error("Versturen kan alleen in de webapp (ingelogd met Microsoft).");
+async function mailBijlagen(l){const uit=[];let tot=0;for(const x of l||[]){const b=await GF.read(x.pad);if(!b)throw new Error("Bijlage niet gevonden: "+x.naam);tot+=b.byteLength;
+    if(tot>2.9*1024*1024)throw new Error("De bijlage is te groot om mee te sturen (max. 3 MB). Download de PDF en stuur hem via Outlook.");
+    let bin="";const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+    uit.push({"@odata.type":"#microsoft.graph.fileAttachment",name:x.naam,contentType:"application/pdf",contentBytes:btoa(bin)})}return uit}
+async function mailVerstuur(aan,ond,txt,van,bijl){if(!MAILTOKEN)throw new Error("Versturen kan alleen in de webapp (ingelogd met Microsoft).");
   const shared=van==="info",tk=await MAILTOKEN(shared?["Mail.Send.Shared"]:["Mail.Send"]);
   const url=shared?"https://graph.microsoft.com/v1.0/users/info@basiq-cleaning.nl/sendMail":"https://graph.microsoft.com/v1.0/me/sendMail";
-  const r=await fetch(url,{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({message:{subject:ond,body:{contentType:"HTML",content:txtHtml((()=>{const i=txt.indexOf("\n\n\n----- Op ");return i>=0?txt.slice(0,i)+handtekening()+txt.slice(i):txt+handtekening()})())},toRecipients:aan.split(/[;,\s]+/).filter(Boolean).map(a=>({emailAddress:{address:a}}))},saveToSentItems:true})});
+  const r=await fetch(url,{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({message:{subject:ond,body:{contentType:"HTML",content:txtHtml((()=>{const i=txt.indexOf("\n\n\n----- Op ");return i>=0?txt.slice(0,i)+handtekening()+txt.slice(i):txt+handtekening()})())},toRecipients:aan.split(/[;,\s]+/).filter(Boolean).map(a=>({emailAddress:{address:a}})),...(bijl&&bijl.length?{attachments:await mailBijlagen(bijl)}:{})},saveToSentItems:true})});
   if(r.status===202||r.ok)return true;let m="";try{m=(await r.json()).error.message}catch(e){}
   if(r.status===403&&shared)throw new Error("Je hebt (nog) geen recht om vanaf info@ te versturen. Kies bij Van 'Mijn adres', of vraag de beheerder om verzendrechten op info@.");
   if(r.status===403||r.status===401)throw new Error("Versturen is nog niet toegestaan. De toestemming 'Mail.Send' moet nog worden gegeven in Azure.");
@@ -3834,7 +3897,7 @@ $("dlgSend").addEventListener("click",async e=>{if(e.target.closest("[data-sx]")
   if(e.target.id!=="sGo"||!SEND)return;const aan=$("sAan").value.trim(),ond=$("sOnd").value.trim(),txt=$("sTxt").value.trim();
   if(!/@/.test(aan)){$("sMsg").textContent="Vul een e-mailadres in bij Aan.";return}if(/\[[^\]]{2,40}\]/.test(txt.split("\n\n\n----- Op ")[0])&&!$("sTxt").classList.contains("fout")){$("sTxt").classList.add("fout");$("sMsg").textContent="Vul eerst de [haakjes] in de tekst in. Klik nogmaals op Versturen om toch te versturen.";return}
   e.target.disabled=true;e.target.textContent="Bezig…";
-  try{await mailVerstuur(aan,ond,txt,$("sVan").value);$("sMsg").style.color="#1c7a43";$("sMsg").textContent="Verstuurd.";
+  try{await mailVerstuur(aan,ond,txt,$("sVan").value,SEND.bijlagen);$("sMsg").style.color="#1c7a43";$("sMsg").textContent="Verstuurd.";
     if(SEND.r){const r=rows.find(x=>x.id===SEND.r.id);if(r){if(SEND.na)await SEND.na(r);else{logPush(r,"Mail verstuurd: "+ond,txt.slice(0,300));r.log[r.log.length-1].w=me();await persist()}}}
     const gid=SEND.gid||(SEND.r&&((rows.find(x=>x.id===SEND.r.id)||SEND.r).mb||{}).gid);if(gid)outlookCat(gid,"lopend");
     toast("Mail verstuurd aan "+aan+".");setTimeout(()=>$("dlgSend").close(),600)}

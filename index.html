@@ -1624,6 +1624,8 @@ a{color:var(--bb2)}
 .rg.eigenr .ro input{width:100%;border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font:inherit;font-weight:600;color:var(--db)}
 @media(max-width:600px){.dlgsend{width:100vw;max-width:100vw;left:0;right:0}}
 .kkwarn{margin:8px 0;padding:8px 10px;border-left:3px solid #E8A33D;background:#FFF6E8;border-radius:6px;font-size:12.5px;line-height:1.45;color:var(--db)}
+.kkvoet .lnk.calon{color:var(--rood)!important}.kkvoet [data-dscal]:not(.calon){color:var(--rood)!important;opacity:.85}
+button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}button.nwcal i{font-style:normal;margin-left:4px;opacity:.8}button.nwcal:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
@@ -2103,6 +2105,16 @@ function openTerug(r){$("tgKop").textContent="Stap terugzetten";const i=FASEVOLG
    <div class="tgst">${TERUGST.filter(s=>s!==r.status).map(s=>`<button type="button" class="tgk${FASEVOLG.indexOf(s)<i?" terug":""}" data-tgst="${esc(s)}" data-id="${esc(r.id)}"><b>${esc(s)}</b><span>${esc(ACTIE[s]||"")}</span></button>`).join("")}</div>
    ${["Offerte verstuurd","Akkoord","Ingepland","Uitgevoerd","Te factureren","Klant"].includes(r.status)&&r.offerteNr?`<p class="tgw">Let op: de offerte staat ook in Moneybird. Wordt die daar (opnieuw) geaccepteerd of gefactureerd, dan zet de koppeling de stap weer vooruit. In Moneybird verandert hierdoor niets.</p>`:""}`;
   if(!$("dlgTerug").open)$("dlgTerug").showModal()}
+/* calamiteit zelf toekennen of afkeuren */
+function openGeenCal(r){$("tgKop").textContent="Geen calamiteit";
+  $("tgBody").innerHTML=`<p class="tgu"><b>${esc(r.bedrijf||"")}</b> staat als calamiteit. Welke reiniging is het dan wel?</p><div class="tgst">${T.filter(t=>!["opvolg","offerte","opname","akkoordbev","calamiteit"].includes(t.id)).map(t=>`<button type="button" class="tgk" data-calnaar="${esc(t.id)}" data-id="${esc(r.id)}"><b>${esc(t.n)}</b></button>`).join("")}</div>`;
+  if(!$("dlgTerug").open)$("dlgTerug").showModal()}
+async function zetCal(id,d){const r=rows.find(x=>x.id===id);if(!r)return;const foto={dienst:r.dienst,actie:r.actie,actieType:r.actieType},was=tplById(r.dienst).n;
+  r.dienst=d;if(d==="calamiteit"&&["Nieuw","Gemaild","Gebeld","Later opnieuw"].includes(r.status))Object.assign(r,{actie:today(),actieType:"SPOED calamiteit: vandaag oppakken"});
+  else if(foto.dienst==="calamiteit"&&/^SPOED calamiteit/.test(r.actieType||""))Object.assign(r,{actieType:ACTIE[r.status]||r.actieType});
+  const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:d==="calamiteit"?"Gemarkeerd als calamiteit":"Geen calamiteit: "+tplById(d).n,n:"was "+was,w:me()});r.log=log;r.updatedAt=new Date().toISOString();
+  if($("dlgTerug").open)$("dlgTerug").close();await persist();
+  toast(d==="calamiteit"?`${r.bedrijf}: staat nu als calamiteit.`:`${r.bedrijf}: geen calamiteit, nu ${tplById(d).n}.`,async()=>{const x=rows.find(y=>y.id===id);if(!x)return;Object.assign(x,foto);const l=x.log.slice();l.push({d:new Date().toISOString(),t:"Ongedaan gemaakt: soort reiniging",n:"",w:me()});x.log=l;x.updatedAt=new Date().toISOString();await persist();toast("Ongedaan gemaakt.")})}
 async function zetStap(id,s){const r=rows.find(x=>x.id===id);if(!r)return;const foto=stapFoto(r),was=r.status;
   Object.assign(r,{status:s,actie:ACTIE[s]?today():"",actieType:ACTIE[s]||"",pogingen:0});
   const log=Array.isArray(r.log)?r.log.slice():[];log.push({d:new Date().toISOString(),t:`Stap teruggezet naar ${s} (was ${was})`,n:"",w:me()});r.log=log;r.updatedAt=new Date().toISOString();
@@ -2110,6 +2122,8 @@ async function zetStap(id,s){const r=rows.find(x=>x.id===id);if(!r)return;const 
 document.addEventListener("click",async e=>{
   if(e.target.closest("[data-tgx]")){$("dlgTerug").close();return}
   const st=e.target.closest("[data-tgst]");if(st){await zetStap(st.dataset.id,st.dataset.tgst);return}
+  const cn=e.target.closest("[data-calnaar]");if(cn){await zetCal(cn.dataset.id,cn.dataset.calnaar);return}
+  const gc=e.target.closest("[data-nwgeencal]");if(gc){e.stopPropagation();const r=rows.find(x=>x.id===gc.dataset.nwgeencal);if(r)openGeenCal(r);return}
   const pt=e.target.closest("[data-prulterug]");if(pt){await prulTerug(pt.dataset.prulterug);if($("dlgTerug").open)openPrul();return}
   if(e.target.closest("[data-prul]")){openPrul();return}});
 async function applyOutcome(id,key,val,note){
@@ -3747,7 +3761,7 @@ async function renderDossier(){const el=$("dossier");if(!el)return;const r=DS.id
    </div>
    ${r.status==="Akkoord"?`<div class="plwkwrap" data-id="${esc(r.id)}">${planBalk(r)}</div>`:`<div class="todo dsact dsflow" data-id="${esc(r.id)}">${flowHtml(r)}</div>`}
    <div class="kkvoet"><button type="button" class="btn kkhist" data-dshist="alles">Notities &amp; historie <i id="dsHistN">${nlog}</i></button>
-    ${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail</button>`:""}${offAll.length?`<button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":"Calculatie"}</button>`:""}${klein.join("")}<button class="lnk" type="button" data-dsedit>Bewerken</button><button class="lnk" type="button" data-dsterug>Stap terugzetten</button><button class="lnk" type="button" data-dsdel>Verwijderen</button></div>
+    ${r.email||heeftMail(r)?`<button class="lnk" type="button" data-dsmail>Mail</button>`:""}${offAll.length?`<button class="lnk" type="button" data-o="_calc">${r.status==="Offerte verstuurd"?"Offerte aanpassen":"Calculatie"}</button>`:""}${klein.join("")}<button class="lnk" type="button" data-dsedit>Bewerken</button><button class="lnk" type="button" data-dsterug>Stap terugzetten</button><button class="lnk${r.dienst==="calamiteit"?" calon":""}" type="button" data-dscal>${r.dienst==="calamiteit"?"Geen calamiteit":"Calamiteit"}</button><button class="lnk" type="button" data-dsdel>Verwijderen</button></div>
    <div class="dsmailmenu" ${DS.mailmenu?"":"hidden"}></div>`;
   if(DS.mailmenu)dsMailMenu(r);laadThumbs();if(SAMST.includes(r.status))samVul(r);
   let mails=[];try{if(heeftMail(r)){const l=await laadMails(),adrs=mailAdr(r.email),dom=adrs.map(e=>e.split("@")[1]).filter(x=>x&&!VRIJ2.test(x));mails=l.filter(x=>adrs.includes(x.van)||dom.includes(String(x.van).split("@")[1])).sort((x,y)=>String(y.dat).localeCompare(String(x.dat)))}}catch(e){}
@@ -3785,6 +3799,7 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
   const fo=e.target.closest("[data-dsfoto]");if(fo){const f=(r.mb&&r.mb.fotos)||[];openDoc("Foto's van "+r.bedrijf,f.map(p=>({naam:p.split("/").pop(),pad:p,type:"image/jpeg"})),Math.max(0,f.indexOf(fo.dataset.dsfoto)));return}
   if(e.target.closest("[data-dsedit]")){editing=r.id;setForm(r);$("fTitle").textContent="Bewerk: "+r.bedrijf;$("save").textContent="Wijzigingen opslaan";view("nieuw");scrollTo({top:0});return}
   if(e.target.closest("[data-dsterug]")){openTerug(r);return}
+  if(e.target.closest("[data-dscal]")){if(r.dienst==="calamiteit")openGeenCal(r);else await zetCal(r.id,"calamiteit");return}
   const del=e.target.closest("[data-dsdel]");if(del){if(del.dataset.c!=="1"){del.dataset.c="1";del.textContent="Zeker weten? Klik nogmaals";setTimeout(()=>{del.dataset.c="";del.textContent="Verwijderen"},3000);return}DS.id="";await verwijderRij(r);return}
   const oc=e.target.closest("[data-o]");if(oc&&!oc.closest(".todo")){const k=oc.dataset.o;
     if(k==="_calc"){if(r.status==="Offerte verstuurd"&&GF){const l=(await laadOvz()).filter(c=>normB(String(c.Klant))===normB(r.bedrijf)).sort((a,c)=>String(c.Datum).localeCompare(String(a.Datum)));if(l.length){openBestaand(l[0].ID);toast("Pas de calculatie aan en kies Opnieuw naar Moneybird: er komt een nieuwe concept-offerte.");return}}openCalc(r);return}
@@ -4039,7 +4054,7 @@ function openBadge(r){const o=openTijd(r);return`<span class="opn ${o.c}" title=
 function nieuwKaart(r){const tel=dsTel(r),o=openTijd(r),cal=r.dienst==="calamiteit",op=DS.id===r.id,nw=r.status==="Nieuw";
   const txt=String(r.notitie||"").replace(/\s+/g," ").trim(),fo=(r.mb&&r.mb.fotos)||[],inf=aanvraagInfo(r);
   return`<div class="nwk${cal?" cal":""}${o.c==="rood"?" laat":""}${op?" open":""}" data-id="${esc(r.id)}">
-   <div class="nwkop">${openBadge(r)}${cal?`<span class="nwcal">Calamiteit</span>`:nw?"":`<span class="nwst">${esc(r.status)}</span>`}<span class="nwbron">${esc((r.bron||"").split(" /")[0])}</span></div>
+   <div class="nwkop">${openBadge(r)}${cal?`<button type="button" class="nwcal" data-nwgeencal="${esc(r.id)}" title="Geen calamiteit? Klik om de soort reiniging te kiezen">Calamiteit <i aria-hidden="true">×</i></button>`:nw?"":`<span class="nwst">${esc(r.status)}</span>`}<span class="nwbron">${esc((r.bron||"").split(" /")[0])}</span></div>
    <button type="button" class="nwnm" data-dsopen="${esc(r.id)}"><b>${esc(r.bedrijf||r.contact||r.email||"(zonder naam)")}</b><small>${esc([tplById(r.dienst).n,r.plaats].filter(Boolean).join(" · "))}</small></button>
    ${op?"":`${txt?`<p class="nwtxt">${esc(txt.slice(0,160))}${txt.length>160?"…":""}</p>`:""}
    ${fo.length?`<button type="button" class="nwfoto" data-dsopen="${esc(r.id)}">${fo.slice(0,4).map((p,i)=>`<span><img alt="" data-tp="${esc(p)}" src="${THUMBS[p]||""}">${i===3&&fo.length>4?`<b>+${fo.length-4}</b>`:""}</span>`).join("")}<em>${fo.length} foto${fo.length>1?"'s":""} gekoppeld · gaan mee in de offerte</em></button>`:""}

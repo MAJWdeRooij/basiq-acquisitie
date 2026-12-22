@@ -1614,6 +1614,15 @@ a{color:var(--bb2)}
 .lcat{display:inline-flex;gap:6px;margin-left:auto}
 .lcat .lc-l{border-color:var(--rood)!important;color:var(--rood)!important}.lcat .lc-k{border-color:var(--groen)!important;color:var(--groen)!important}
 .lcat .btn:hover{background:var(--soft)}
+/* mailvenster: altijd een zichtbare sluitknop, ook op de telefoon */
+.sdx{display:inline-flex;align-items:center;gap:6px;font-size:24px}.sdx span{font-size:13px;font-weight:600;letter-spacing:.04em}
+.sdann{min-height:44px}
+@media(max-width:600px){.dlgsend{height:100dvh;max-height:100dvh;margin:0;inset:0}.sdkop{position:sticky;top:0;z-index:2;padding-top:max(14px,env(safe-area-inset-top))}
+ .sdvoet{padding-bottom:max(12px,env(safe-area-inset-bottom))}.sdann{flex:1 1 40%}.sdgo{flex:1 1 55%}}
+/* eigen regel in de calculatie */
+.chip.eigen{border-style:dashed;border-color:var(--bb);color:var(--bb2)}
+.rg.eigenr .ro input{width:100%;border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font:inherit;font-weight:600;color:var(--db)}
+@media(max-width:600px){.dlgsend{width:100vw;max-width:100vw;left:0;right:0}}
 </style>
 </head>
 <body>
@@ -1833,7 +1842,7 @@ a{color:var(--bb2)}
 <dialog id="dlgDoc" class="dlg dlgdoc" aria-label="Document"><div class="dlgh"><b>Document</b><button class="btn sm ghost" type="button" data-dx>Sluiten</button></div><div class="doctabs" id="docTabs"></div><div class="docview" id="docView"></div><div class="btns"><a class="btn ghost sm" id="docNieuw" target="_blank" rel="noopener">Openen in nieuw tabblad</a><a class="btn ghost sm" id="docDown" download>Downloaden</a></div></dialog>
 <dialog id="dlgHist" class="dlgsend dlghist" aria-label="Notities en historie"><div class="sdkop"><div><span class="sdnu">Notities &amp; historie</span><h3 id="hKop">Klant</h3></div><button class="sdx" data-hx>×</button></div><div class="hbody" id="hBody"></div></dialog>
 <dialog id="dlgSend" class="dlgsend" aria-label="Mail versturen">
-<div class="sdkop"><div><span class="sdnu">Mail</span><h3 id="sKop">Mail versturen</h3></div><button class="sdx" type="button" data-sx aria-label="Sluiten">×</button></div>
+<div class="sdkop"><div><span class="sdnu">Mail</span><h3 id="sKop">Mail versturen</h3></div><button class="sdx" type="button" data-sx aria-label="Sluiten"><span>Sluiten</span> ×</button></div>
 <div class="sdbody">
  <div class="sdrij"><span class="sdl">Aan</span><input id="sAan" type="email" autocomplete="off" placeholder="e-mailadres"></div>
  <div class="sdrij"><span class="sdl">Van</span><div class="sdseg" id="sVanSeg"><button type="button" data-van="mij">Mijn adres</button><button type="button" data-van="info">info@basiq-cleaning.nl</button></div><input type="hidden" id="sVan" value="mij"></div>
@@ -1842,7 +1851,7 @@ a{color:var(--bb2)}
  <textarea id="sTxt" class="sdtxt" rows="12"></textarea>
  <div class="sdhand" id="sHand"></div>
 </div>
-<div class="sdvoet"><p class="sdmsg" id="sMsg" role="status"></p><a class="sdalt" id="sOut" href="#">Openen in Outlook</a><button class="btn sdgo" type="button" id="sGo">Versturen</button></div></dialog>
+<div class="sdvoet"><p class="sdmsg" id="sMsg" role="status"></p><a class="sdalt" id="sOut" href="#">Openen in Outlook</a><button class="btn ghost sdann" type="button" data-sx>Annuleren</button><button class="btn sdgo" type="button" id="sGo">Versturen</button></div></dialog>
 <dialog id="dlgAntw" class="dlg dlgantw" aria-label="Antwoord"><div class="dlgh"><b>Antwoord opstellen</b><button class="btn sm ghost" type="button" data-ax>Sluiten</button></div>
 <div class="f"><label for="aSit">Waar gaat de mail over?</label><select id="aSit"></select></div><p class="gs" id="aVraag"></p>
 <div class="f"><label for="aTxt">Antwoord (vul de [haakjes] aan)</label><textarea id="aTxt" rows="14"></textarea></div>
@@ -1892,6 +1901,7 @@ const T=[
 T.push(
 {id:"opvolg",n:"Opvolgmail (niet bereikt)",for:"Na 3× geen gehoor of 10 dagen na de eerste mail",s:"Even opvolgen: reiniging bij [Bedrijf]",b:"[Aanhef],\n\nIk heb u de afgelopen dagen een paar keer geprobeerd te bellen, maar we hebben elkaar nog niet gesproken.\n\nGeen probleem natuurlijk. Ik wil u alleen laten weten dat we graag een keer vrijblijvend bij [Bedrijf] komen kijken. Een opname kost u niets en geeft u direct een beeld van wat er nodig is en wat het kost.\n\nWanneer komt het u het beste uit? Een korte reactie met een dag of tijdstip is genoeg, dan bel ik u op dat moment."},
 {id:"opname",n:"Bevestiging opname",for:"Opname-afspraak gemaakt (telefonisch of per mail)",s:"Bevestiging opname [Datum] — Basiq Cleaning",b:"[Aanhef],\n\nBedankt voor uw reactie. Hierbij bevestig ik onze afspraak voor de opname bij [Bedrijf]:\n\nDatum: [Datum]\nTijd: [Tijd]\nAdres: [Adres]\n\nTijdens de opname bekijken we de situatie ter plekke, nemen we de maten en maken we foto's. Op basis daarvan ontvangt u van ons een offerte op maat.\n\nKomt de afspraak u toch niet uit? Laat het ons gerust weten, dan plannen we een ander moment."},
+{id:"akkoordbev",n:"Bevestiging akkoord",for:"Klant is akkoord met de offerte",s:"Bevestiging van uw akkoord — Basiq Cleaning",b:"[Aanhef],\n\nHartelijk dank voor uw akkoord op onze offerte. Fijn dat u voor Basiq Cleaning kiest.\n\nWij nemen binnenkort contact met u op om een datum voor de uitvoering in te plannen. Heeft u een voorkeur voor een dag of tijdstip? Laat het ons gerust weten."},
 {id:"offerte",n:"Opvolgmail offerte",for:"Offerte verstuurd, klant niet bereikt",s:"Uw offerte van Basiq Cleaning",b:"[Aanhef],\n\nOnlangs stuurde ik u onze offerte [Offerte]. Ik heb u net geprobeerd te bellen om hem kort met u door te nemen.\n\nHeeft u nog vragen, of wilt u iets aangepast zien? Dan hoor ik het graag. Bij akkoord kunt u de offerte online ondertekenen, en plannen we het werk direct in.\n\nIk bel u binnenkort nog even."}
 );
 const BRANCHES=["Horeca","Retail en winkels","Food, koel- en vriesopslag","Logistiek en transport","Industrie en productie","Bouw en vastgoed","VvE en woningcorporatie","Gemeente en overheid","Zorg en onderwijs","Agrarisch","Recreatie en sport","Particulier","Overig"];
@@ -1906,8 +1916,8 @@ const PS="\n\nPS: We love the job you hate.";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const opts=(el,arr,first)=>{el.innerHTML=(first?`<option value="">${esc(first)}</option>`:"")+arr.map(a=>typeof a==="string"?`<option>${esc(a)}</option>`:`<option value="${a.id}">${esc(a.n)}</option>`).join("")};
-opts($("branche"),BRANCHES,"Kies branche");opts($("bron"),BRONNEN,"Kies");opts($("status"),STATUS);opts($("dienst"),T.filter(t=>!["opvolg","offerte","opname"].includes(t.id)),"Kies reiniging");opts($("tplSel"),T);
-opts($("fStatus"),STATUS,"Alle statussen");opts($("fDienst"),T.filter(t=>!["opvolg","offerte","opname"].includes(t.id)),"Alle reinigingen");
+opts($("branche"),BRANCHES,"Kies branche");opts($("bron"),BRONNEN,"Kies");opts($("status"),STATUS);opts($("dienst"),T.filter(t=>!["opvolg","offerte","opname","akkoordbev"].includes(t.id)),"Kies reiniging");opts($("tplSel"),T);
+opts($("fStatus"),STATUS,"Alle statussen");opts($("fDienst"),T.filter(t=>!["opvolg","offerte","opname","akkoordbev"].includes(t.id)),"Alle reinigingen");
 let USER="";const me=()=>USER||($("wie").value||"").trim();
 try{$("wie").value=localStorage.getItem("acq_wie")||""}catch(e){}
 
@@ -2200,7 +2210,7 @@ const todayClick=async e=>{
   if(b.dataset.o==="_klant"){openKlant(r);return}
   if(b.dataset.o==="_opdf"){const o=MBOFF.find(x=>String(x.id||"")===b.dataset.oid||String(x.nummer||"")===b.dataset.oid);if(o)openDoc("Offerte "+o.nummer+" · "+r.bedrijf,docLijst(o,"o"));return}
   if(b.dataset.o==="_calc"){if($("dlg").open)$("dlg").close();if(r.status==="Offerte verstuurd"&&GF){const l=(await laadOvz()).filter(c=>normB(String(c.Klant))===normB(r.bedrijf)).sort((a,c)=>String(c.Datum).localeCompare(String(a.Datum)));if(l.length){openBestaand(l[0].ID);toast("Pas de calculatie aan en kies Opnieuw naar Moneybird: er komt een nieuwe concept-offerte.");return}}openCalc(r);return}
-  if(b.dataset.o==="_mail"){const tid=r.status==="Offerte verstuurd"?"offerte":(r.actieType||"").startsWith("Opvolgmail")?"opvolg":r.dienst;openMail(r,tid);return}
+  if(b.dataset.o==="_mail"){const tid=["Akkoord","Ingepland"].includes(r.status)?"akkoordbev":r.status==="Offerte verstuurd"?"offerte":(r.actieType||"").startsWith("Opvolgmail")?"opvolg":r.dienst;openMail(r,tid);return}
   if(b.dataset.go){const k=b.dataset.go;const inp=ask.querySelector("input,select");let v=inp?inp.value.trim():"";if(OUT[k].need==="terug"&&v){const tm=ask.querySelector(".tt");v+="|"+(tm&&tm.value||"")}if(OUT[k].need&&!v){inp.focus();return}await applyOutcome(id,k,v,note);if(k==="afspraak"){const rr=rows.find(x=>x.id===id);if(rr&&rr.email&&confirm(`Opname vastgelegd op ${fmtD(v)}. Bevestigingsmail aan ${rr.contact||rr.bedrijf} klaarzetten?`))openMail(rr,"opname")}return}
   if(b.dataset.x){ask.hidden=true;return}
   const k=b.dataset.o,o=OUT[k];if(!o)return;
@@ -2679,7 +2689,10 @@ function totalen(c){
   const aanb=num(c.scherp)||v,marge=aanb-k,pct=aanb?marge/aanb:0,btw=num(ins["Btw %"]??21);
   return{v,k,rk,onb,min,onderMin,aanb,marge,pct,btw,incl:aanb*(1+btw/100),aanbet:aanb*(1+btw/100)*num(ins["Aanbetaling %"])/100,band:num(ins["Bandbreedte klantweergave %"]??10)};
 }
-function regelHtml(r,i){const q=regelQty(r);if(r.vast)return`<div class="rg vast" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b><small>${eur2(r.prijs)} per stuk · vaste prijs, aantal aanpassen bij het onderdeel hierboven</small></div><div class="rq"><span class="vq">${num(r.pers)} ×</span></div><div class="rt"><b>${eur2(q*num(r.prijs))}</b></div></div>`;return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b>${r.schat?'<span class="schat">schatting, controleer</span>':""}<small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
+function regelHtml(r,i){const q=regelQty(r);
+  if(r.eigen)return`<div class="rg eigenr" data-r="${i}"><div class="ro"><input data-q="oms" value="${esc(r.oms||"")}" placeholder="Omschrijving, bv. hoogwerker extern ingehuurd" aria-label="Omschrijving"><small>eigen regel · ${r.cat==="Materiaal"&&/steiger|hoogwerker/i.test(r.oms||"")?"steiger/hoogwerker: aparte regel in de offerte":"zit in de reinigingsregel van de offerte"}</small></div>
+      <div class="rq"><label>Aantal<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Prijs p/st<input data-q="prijs" inputmode="decimal" value="${esc(r.prijs??"")}" placeholder="verkoop"></label><label>Kostprijs<input data-q="kost" inputmode="decimal" value="${esc(r.kost??"")}" placeholder="inkoop"></label></div>
+      <div class="rt"><b>${eur2(q*num(r.prijs))}</b><small>${r.kost==null||r.kost===""?'<span class="nk">kostprijs onbekend</span>':""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`;if(r.vast)return`<div class="rg vast" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b><small>${eur2(r.prijs)} per stuk · vaste prijs, aantal aanpassen bij het onderdeel hierboven</small></div><div class="rq"><span class="vq">${num(r.pers)} ×</span></div><div class="rt"><b>${eur2(q*num(r.prijs))}</b></div></div>`;return`<div class="rg" data-r="${i}"><div class="ro"><b>${esc(r.oms)}</b>${r.schat?'<span class="schat">schatting, controleer</span>':""}<small>${eur2(r.prijs)} per ${esc(r.eenh)}${r.kost==null?' · <span class="nk">kostprijs onbekend</span>':""}</small></div>
       <div class="rq">${r.eenh==="uur"?`<label>Pers.<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label><label>Uur/dag<input data-q="uren" inputmode="decimal" value="${esc(r.uren)}"></label>`:r.eenh==="dag"?`<label>Aantal<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label><label>Dagen<input data-q="dagen" inputmode="decimal" value="${esc(r.dagen)}"></label>`:`<label>${esc(r.eenh)}<input data-q="pers" inputmode="decimal" value="${esc(r.pers)}"></label>`}</div>
       <div class="rt"><b${r.alleenKost?' class="ak"':""}>${eur2(q*num(r.prijs))}</b><small>${r.alleenKost?"alleen kostprijs · ":""}${r.eenh==="uur"?q+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small></div><button class="rx" type="button" data-rx="${i}" aria-label="Regel verwijderen">×</button></div>`}
 function renderCalc(){
@@ -2716,7 +2729,8 @@ function renderCalc(){
     const chip=x=>`<button type="button" class="chip${al.has(x.code)?" on":""}" data-tog="${oi}|${esc(x.code)}" aria-pressed="${al.has(x.code)}">${al.has(x.code)?"✓ ":""}${esc(x.oms.replace(/ \(.*\)$/,""))}</button>`;
     const aan=it.filter(x=>al.has(x.code)),uit=it.filter(x=>!al.has(x.code));
     const keuze=cat==="Producten"?`${aan.map(chip).join("")}${uit.length?`<details class="okies"><summary>+ ${CN[cat]} kiezen</summary><div class="chips">${uit.map(chip).join("")}</div></details>`:""}`:it.map(chip).join("");
-    return`<div class="ocat"><div class="ocatk"><b>${CN[cat]}</b><div class="chips">${keuze}</div></div>${l.map(([r,i])=>regelHtml(r,i)).join("")}</div>`};
+    const eig=cat!=="Personeel"?`<button type="button" class="chip eigen" data-eigen="${oi}|${cat}">+ Eigen regel${cat==="Materiaal"?" (bv. inhuur)":""}</button>`:"";
+    return`<div class="ocat"><div class="ocatk"><b>${CN[cat]}</b><div class="chips">${keuze}${eig}</div></div>${l.map(([r,i])=>regelHtml(r,i)).join("")}</div>`};
   CALC.objecten.forEach((o,oi)=>{const el=$("cObjs").querySelector(`[data-oreg="${oi}"]`),rs=alle.filter(([r])=>r.obj===oi);if(!el)return;
     el.innerHTML=o.dienst==="koel"&&!rs.length?"":["Personeel","Materiaal","Producten"].map(c=>ocat(oi,c,rs)).join("");
     const sb=$("cObjs").querySelector(`[data-osub="${oi}"]`);if(sb){const v=rs.reduce((x,[r])=>x+regelQty(r)*num(r.prijs),0);sb.textContent=v?eur2(v):""}});
@@ -2865,9 +2879,11 @@ $("cObjs").addEventListener("click",e=>{const l=e.target.closest(".fbtn");if(!l|
   if(!CALC.klant){e.preventDefault();const el=l.parentElement.querySelector(".fst")||document.createElement("span");el.className="fst fout";el.textContent="Vul bovenaan eerst de klantnaam in.";l.after(el);$("cKlant").focus()}},true);
 $("cObjs").addEventListener("change",e=>{const f=e.target.closest("[data-foto]");if(f&&f.files.length){fotosToevoegen(+f.dataset.foto,[...f.files]);f.value=""}});
 $("cObjs").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const[i,j]=x.dataset.fx.split(":").map(Number);readObjs();CALC.objecten[i].fotos.splice(j,1);renderCalc();return}const d=e.target.closest("[data-del]");if(d){readObjs();const di=+d.dataset.del;CALC.regels=CALC.regels.filter(r=>r.obj!==di).map(r=>r.obj>di?Object.assign(r,{obj:r.obj-1}):r);CALC.objecten.splice(di,1);if(PR.verd)verdSync();renderCalc()}});
-[$("cRegels"),$("cObjs")].forEach(EL=>EL.addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=e.target.value;if(CALC.regels[i].schat){CALC.regels[i].schat=false;const b=e.target.closest(".rg").querySelector(".schat");if(b)b.remove()}const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small>`;renderTot();const o=e.target.closest(".obj");if(o){const oi=+o.dataset.i,sb=o.querySelector("[data-osub]");if(sb)sb.textContent=eur2(CALC.regels.filter(r=>r.obj===oi).reduce((x,r)=>x+regelQty(r)*num(r.prijs),0))}}));
+[$("cRegels"),$("cObjs")].forEach(EL=>EL.addEventListener("input",e=>{const q=e.target.dataset.q;if(!q)return;const i=+e.target.closest(".rg").dataset.r;CALC.regels[i][q]=q==="kost"&&e.target.value.trim()===""?null:e.target.value;if(CALC.regels[i].schat){CALC.regels[i].schat=false;const b=e.target.closest(".rg").querySelector(".schat");if(b)b.remove()}const r=CALC.regels[i],el=e.target.closest(".rg").querySelector(".rt");el.innerHTML=`<b>${eur2(regelQty(r)*num(r.prijs))}</b><small>${r.eenh==="uur"?regelQty(r)+" uur":""}${r.cat==="Personeel"&&reistijd()&&num(r.uren)?` · incl. ${reistijd()} u reistijd/dag`:""}</small>`;renderTot();const o=e.target.closest(".obj");if(o){const oi=+o.dataset.i,sb=o.querySelector("[data-osub]");if(sb)sb.textContent=eur2(CALC.regels.filter(r=>r.obj===oi).reduce((x,r)=>x+regelQty(r)*num(r.prijs),0))}}));
 $("cRegels").addEventListener("change",e=>{const sl=e.target.closest(".radd");if(!sl||!sl.value)return;const oi=+sl.dataset.obj,p=CALC.regels.find(r=>r.cat==="Personeel"&&r.obj===oi)||CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(sl.value,{obj:oi});if(!r)return;if(r.cat==="Personeel")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=1;CALC.regels.push(r);renderCalc()});
-$("cObjs").addEventListener("click",e=>{const tg=e.target.closest("[data-tog]");if(tg){readObjs();const[oi,code]=tg.dataset.tog.split("|");const o=+oi,k=CALC.regels.findIndex(r=>r.obj===o&&r.code===code);if(k>=0){CALC.regels.splice(k,1)}else{const p=CALC.regels.find(r=>r.cat==="Personeel"&&r.obj===o)||CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(code,{obj:o});if(r){if(r.cat==="Personeel")Object.assign(r,{pers:p?1:2,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=1;CALC.regels.push(r)}}renderCalc();return}const rx=e.target.closest("[data-rx]");if(rx){CALC.regels.splice(+rx.dataset.rx,1);renderCalc()}});
+$("cObjs").addEventListener("click",e=>{const eg=e.target.closest("[data-eigen]");if(eg){readObjs();const[oi,cat]=eg.dataset.eigen.split("|");CALC.regels.push({code:"E"+Date.now().toString(36),cat,oms:"",eenh:"stuk",prijs:"",kost:null,pers:1,dagen:1,uren:"",obj:+oi,eigen:true});renderCalc();
+    setTimeout(()=>{const l=[...$("cObjs").querySelectorAll(".eigenr input[data-q=oms]")].pop();if(l)l.focus()},30);return}
+  const tg=e.target.closest("[data-tog]");if(tg){readObjs();const[oi,code]=tg.dataset.tog.split("|");const o=+oi,k=CALC.regels.findIndex(r=>r.obj===o&&r.code===code);if(k>=0){CALC.regels.splice(k,1)}else{const p=CALC.regels.find(r=>r.cat==="Personeel"&&r.obj===o)||CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(code,{obj:o});if(r){if(r.cat==="Personeel")Object.assign(r,{pers:p?1:2,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=1;CALC.regels.push(r)}}renderCalc();return}const rx=e.target.closest("[data-rx]");if(rx){CALC.regels.splice(+rx.dataset.rx,1);renderCalc()}});
 $("cRegels").addEventListener("click",e=>{const a=e.target.closest("[data-add]");if(a){const p=CALC.regels.find(r=>r.cat==="Personeel");const r=regelVan(a.dataset.add);if(r){if(r.cat==="Personeel")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="uur")Object.assign(r,{pers:1,dagen:p?p.dagen:1,uren:p?p.uren:8});else if(r.eenh==="dag")Object.assign(r,{pers:1,dagen:p?p.dagen:1});else r.pers=0;CALC.regels.push(r);renderCalc()}return}const x=e.target.closest("[data-rx]");if(x){CALC.regels.splice(+x.dataset.rx,1);renderCalc()}});
 $("cZoek").addEventListener("change",e=>{const code=e.target.value.split(" · ")[0].trim();const r=regelVan(code,CALC.objecten.length===1?{obj:0}:{});if(r){if(r.cat==="Personeel"){r.pers=2;r.uren=8}CALC.regels.push(r);e.target.value="";renderCalc()}});
 $("cTot").addEventListener("input",e=>{if(e.target.id==="cReis"){CALC.reistijdHand=e.target.value;const p=e.target.selectionStart;renderCalc();const n=$("cReis");n.focus();n.setSelectionRange(p,p);return}if(e.target.id==="cKm"){CALC.km=e.target.value;CALC.route=null;CALC.reistijdAuto=0;if(PR.ins["Gemiddelde snelheid km/u"]&&(CALC.reistijdHand==null||CALC.reistijdHand==="")){const p=e.target.selectionStart;renderCalc();const n=$("cKm");n.focus();n.setSelectionRange(p,p);return}const p=e.target.selectionStart;renderTot();const n=$("cKm");n.focus();n.setSelectionRange(p,p)}if(e.target.id==="cScherp"){CALC.scherp=e.target.value;const p=e.target.selectionStart;renderTot();const n=$("cScherp");n.focus();n.setSelectionRange(p,p)}});
@@ -3047,12 +3063,12 @@ function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"wer
     const eigen=CALC.regels.some(r=>r.obj!=null&&!r.vast);
     if(eigen&&obj.length){/* per onderdeel: één regel voor de werkzaamheid (personeel en producten erin verwerkt) en een aparte regel per materieel */
       const raw=[],zon=r=>!r.vast&&!r.alleenKost&&regelQty(r)>0,val=r=>regelQty(r)*num(r.prijs);
-      /* de bus (incl. hogedrukunit) is standaard bij elke reiniging: die zit in de reinigingsregel, niet als losse regel */
-      const inWerk=r=>r.cat!=="Materiaal"||/\bbus\b/i.test(r.oms||"");
+      /* materieel zit in de reinigingsregel; alleen steiger en hoogwerker (ook als eigen regel ingehuurd) staan apart in de offerte */
+      const apartMat=r=>r.cat==="Materiaal"&&/steiger|hoogwerker/i.test(r.oms||""),inWerk=r=>!apartMat(r);
       obj.forEach(o=>{const oi=CALC.objecten.indexOf(o),rs=CALC.regels.filter(r=>r.obj===oi&&zon(r)),w=rs.filter(inWerk).reduce((x,r)=>x+val(r),0);
         if(w)raw.push({dienst:o.dienst,omschrijving:naamO(o),aantal:1,prijs:w,werk:1});
         const lab=obj.length>1?(String(o.oms||"").replace(/\s+/g," ").trim()||onderdeelNaam(o))+" – ":"";
-        rs.filter(r=>!inWerk(r)).forEach(r=>raw.push({dienst:o.dienst,omschrijving:lab+(lab?zonderHaakjes(r.oms).charAt(0).toLowerCase()+zonderHaakjes(r.oms).slice(1):zonderHaakjes(r.oms)),aantal:1,prijs:val(r)}))});
+        rs.filter(r=>!inWerk(r)).forEach(r=>{const nm=zonderHaakjes(r.oms||"Extra materieel");raw.push({dienst:o.dienst,omschrijving:lab+(lab?nm.charAt(0).toLowerCase()+nm.slice(1):nm),aantal:1,prijs:val(r)})})});
       const alg=CALC.regels.filter(r=>(r.obj==null||r.obj>=CALC.objecten.length)&&zon(r)),aw=alg.filter(inWerk).reduce((x,r)=>x+val(r),0);
       if(aw)raw.push({dienst:"",omschrijving:"Overige werkzaamheden",aantal:1,prijs:aw,werk:1});alg.filter(r=>!inWerk(r)).forEach(r=>raw.push({dienst:"",omschrijving:zonderHaakjes(r.oms),aantal:1,prijs:val(r)}));
       const som=raw.reduce((x,r)=>x+r.prijs,0),f=som?werkTot/som:0;raw.forEach(r=>{r.prijs=r2(r.prijs*f);rest=r2(rest-r.prijs)});
@@ -3081,7 +3097,7 @@ function mbVoorbeeld(rg,tot){const el=$("oRegels");if(!el||!CALC)return;rg=rg||o
   const dt=x=>x.toLocaleDateString("nl-NL",{day:"2-digit",month:"2-digit",year:"numeric"});const tx=t=>esc(t||"").replace(/\n/g,"<br>");
   const fa=k.fAdres||k.fPlaats?[k.fAdres,[k.fPostcode,k.fPlaats].filter(Boolean).join(" ")]:[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")];
   el.innerHTML=`<div class="mbp"><div class="mbadr">${[part?"":CALC.klant,k.contact?(part?k.contact:"T.a.v. "+k.contact):"",...fa].filter(Boolean).map(esc).join("<br>")}</div>
-   <div class="mbkop"><div><h3>Offerte <em>Concept</em></h3><table><tr><td>Kenmerk:</td><td>${esc(dienstenTxt(CALC)+" – "+CALC.klant)}</td></tr></table></div><table class="mbdat"><tr><td>Offertedatum:</td><td>${dt(d)}</td></tr><tr><td>Vervaldatum:</td><td>${dt(v)}</td></tr></table></div>
+   <div class="mbkop"><div><h3>Offerte <em>Concept</em></h3><table><tr><td>Kenmerk:</td><td>${esc(dienstenTxt(CALC))}</td></tr></table></div><table class="mbdat"><tr><td>Offertedatum:</td><td>${dt(d)}</td></tr><tr><td>Vervaldatum:</td><td>${dt(v)}</td></tr></table></div>
    <div class="mbtxt">${tx($("oPre").value)}</div>
    <table class="mbreg"><thead><tr><th></th><th>Omschrijving</th><th class="num">Bedrag</th><th class="num">Totaal</th><th class="num">Btw</th></tr></thead><tbody>${rg.map(r=>`<tr><td>${String(r.aantal).replace(".",",")} x</td><td>${esc(r.omschrijving)}</td><td class="num">${eur2(r.prijs)}</td><td class="num">${eur2(r.aantal*r.prijs)}</td><td class="num">${verl?"verlegd":btw+"%"}</td></tr>`).join("")}</tbody></table>
    <table class="mbsom"><tr><td>Subtotaal</td><td class="num">${eur2(tot)}</td></tr><tr><td>${verl?"Btw verlegd":btw+"% btw"}</td><td class="num">${eur2(bt)}</td></tr><tr class="tot"><td>Totaal</td><td class="num">${eur2(tot+bt)}</td></tr></table>
@@ -3098,7 +3114,7 @@ async function conceptMoneybird(){readObjs();const o=CALC.offerte||{};o.pre=$("o
   const zelfde=$("kZelfde").checked&&!(k.fAdres||k.fPlaats);const fa=zelfde?{adres:k.adres||"",postcode:k.postcode||"",plaats:k.plaats||""}:{adres:k.fAdres||"",postcode:k.fPostcode||"",plaats:k.fPlaats||""};
   const req={id:CALC.id+"-"+Date.now().toString(36),aangevraagd:new Date().toISOString(),door:me(),klant:{bedrijf:CALC.klant,contact:k.contact||"",email:k.email||"",telefoon:k.tel||"",adres:fa.adres,postcode:fa.postcode,plaats:fa.plaats,particulier:part,kvk:part?"":(k.kvk||""),btwNummer:part?"":(k.btw||""),factuurEmail:k.fEmail||"",mbContactId:CALC.mbContactId||((rows.find(r=>isK(r,CALC.klantId))||{}).mb||{}).c||"",contactPersoonId:CALC.contactPersoonId||"",werkadres:[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ")},
     btwVerlegd:verl,po:part?"":(k.po||""),
-    referentie:`${dienstenTxt(CALC)} – ${CALC.klant}`,pre_text:o.pre,post_text:o.post,btw:num(PR.ins["Btw %"]??21),regels:offerteRegels(),fotos:CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)),
+    referentie:dienstenTxt(CALC),pre_text:o.pre,post_text:o.post,btw:num(PR.ins["Btw %"]??21),regels:offerteRegels(),fotos:CALC.objecten.flatMap(x=>(x.fotos||[]).map(f=>f.pad)),
     diensten:[...new Set(CALC.objecten.map(x=>tplById(x.dienst).n))],school:SCHOOLRE.test(CALC.klant||"")||rapportType(rows.find(r=>isK(r,CALC.klantId)))==="school",
     calculatie:`${CALCMAP}/${CALC.map}/${CALC.bestand}.xlsx`,calculatieData:`${CALCMAP}/${CALC.map}/${CALC.bestand} (app-gegevens).json`,klantId:CALC.klantId,vervangt:(()=>{const kr=rows.find(r=>isK(r,CALC.klantId));return kr&&kr.offerteNr&&["Offerte verstuurd","Akkoord"].includes(kr.status)?kr.offerteNr:""})(),status:"wachtrij"};
   try{await GF.write(`${WACHTRIJ}/${naam}`,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}));
@@ -3770,7 +3786,7 @@ async function dsKlik(e){const el=$("dossier");const r=DS.id&&rows.find(x=>x.id=
   const del=e.target.closest("[data-dsdel]");if(del){if(del.dataset.c!=="1"){del.dataset.c="1";del.textContent="Zeker weten? Klik nogmaals";setTimeout(()=>{del.dataset.c="";del.textContent="Verwijderen"},3000);return}DS.id="";await verwijderRij(r);return}
   const oc=e.target.closest("[data-o]");if(oc&&!oc.closest(".todo")){const k=oc.dataset.o;
     if(k==="_calc"){if(r.status==="Offerte verstuurd"&&GF){const l=(await laadOvz()).filter(c=>normB(String(c.Klant))===normB(r.bedrijf)).sort((a,c)=>String(c.Datum).localeCompare(String(a.Datum)));if(l.length){openBestaand(l[0].ID);toast("Pas de calculatie aan en kies Opnieuw naar Moneybird: er komt een nieuwe concept-offerte.");return}}openCalc(r);return}
-    if(k==="_mail"){const tid=r.status==="Offerte verstuurd"?"offerte":(r.actieType||"").startsWith("Opvolgmail")?"opvolg":r.dienst;openMail(r,tid);return}}
+    if(k==="_mail"){const tid=["Akkoord","Ingepland"].includes(r.status)?"akkoordbev":r.status==="Offerte verstuurd"?"offerte":(r.actieType||"").startsWith("Opvolgmail")?"opvolg":r.dienst;openMail(r,tid);return}}
   const om=e.target.closest(".dsmailmenu [data-o=_mail]");if(om){const tid=r.status==="Offerte verstuurd"?"offerte":(r.actieType||"").startsWith("Opvolgmail")?"opvolg":r.dienst;openMail(r,tid);return}
   await todayClick(e);await pjActie(e)}
 

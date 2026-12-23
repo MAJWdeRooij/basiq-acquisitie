@@ -1665,7 +1665,7 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
   <nav id="stappen" class="pjtabs" role="tablist" aria-label="Stappen"></nav>
 </header>
 <div class="accent"></div>
-<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
+<div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm ghost acc" id="uitBtn" type="button" hidden>Afmelden</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <div id="terug" class="terug" hidden><button class="btn ghost sm" type="button" id="terugBtn"></button></div>
   <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn" type="button" id="pjLos" hidden title="Calculatie zonder aanvraag, bijvoorbeeld voor een prijsindicatie of een bestaande klant">+ Losse calculatie</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
@@ -2457,6 +2457,8 @@ function fromXlsx(buf){
 }
 function planJson(){const t=today(),wk=addDays(7);return JSON.stringify({gemaakt:new Date().toISOString(),voor:"Bobby van Haaren",items:rows.filter(r=>r.actie&&r.status!=="Geen interesse"||r.actie&&r.actie<=wk).sort((a,b)=>a.actie.localeCompare(b.actie)).map(r=>({wanneer:r.actie,teLaat:r.actie<t,vandaag:r.actie===t,actie:r.actieType||"",bedrijf:r.bedrijf,contact:r.contact,telefoon:r.tel||"",email:r.email||"",reiniging:tplById(r.dienst).n,status:r.status,offerte:r.offerteNr||""}))},null,1)}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(rows))}catch(e){}}
+/* lokale kopie van klantdata op dit apparaat wissen (bij afmelden, ander account of verlopen login) */
+function wisLokaal(){try{[LS,"acq_seen","acq_prul","aanv_recent","acq_user"].forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}}
 function merge(a,b){const m=new Map();[...a,...b].forEach(r=>{const o=m.get(r.id);if(!o){m.set(r.id,r);return}const w=(r.updatedAt||"")>(o.updatedAt||"")?r:o,v=w===r?o:r;
   /* niets kwijtraken als app en koppeling tegelijk schrijven: foto's en historie van beide versies bewaren */
@@ -2650,8 +2652,11 @@ async function webStart(){
   webLogin=async()=>{schoonMsal();try{await pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})}catch(e){bar("Inloggen starten lukte niet: "+(e.errorCode||e.message||e)+". Ververs de pagina met Ctrl+F5 en probeer opnieuw.",true,"Opnieuw inloggen")}};
   let acc=null;try{const res=await pca.handleRedirectPromise();acc=res&&res.account}catch(e){schoonMsal();bar("Inloggen lukte niet: "+(e.errorCode?e.errorCode+" – ":"")+(e.errorMessage||e.message||e),true,"Opnieuw inloggen");return}
   acc=acc||pca.getAllAccounts()[0];
-  if(!acc){bar("Log één keer in met je Basiq-account. Daarna blijf je ingelogd.",true,"Inloggen met Microsoft");return}
-  pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";$("accBtn").hidden=false;$("accBtn").onclick=async()=>{try{await pca.clearCache()}catch(e){}pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})};
+  if(!acc){wisLokaal();rows=[];render();bar("Log in met je Basiq-account om de klantgegevens te zien.",true,"Inloggen met Microsoft");return}
+  {const wie=String(acc.username||"").toLowerCase();let vorig="";try{vorig=localStorage.getItem("acq_user")||""}catch(e){}
+   if(vorig&&vorig!==wie)wisLokaal();try{localStorage.setItem("acq_user",wie)}catch(e){}rows=loadLocal();sortRows();render()}
+  pca.setActiveAccount(acc);USER=(acc.name||acc.username||"").trim();$("wie").value=USER;$("wie").readOnly=true;$("who").textContent=USER?"Ingelogd als "+USER:"";$("accBtn").hidden=false;$("accBtn").onclick=async()=>{wisLokaal();try{await pca.clearCache()}catch(e){}pca.loginRedirect({scopes:SCOPES,prompt:"select_account"})};
+  $("uitBtn").hidden=false;$("uitBtn").onclick=async()=>{if(!confirm("Afmelden? De klantgegevens worden van dit apparaat gewist; ze blijven gewoon in SharePoint staan."))return;wisLokaal();try{await pca.logoutRedirect({account:acc,postLogoutRedirectUri:location.origin+location.pathname})}catch(e){try{await pca.clearCache()}catch(x){}location.reload()}};
   const token=async()=>{try{return(await pca.acquireTokenSilent({scopes:SCOPES,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError){await pca.acquireTokenRedirect({scopes:SCOPES,account:acc});return new Promise(()=>{})}throw e}};
   MAILTOKEN=async sc=>{try{return(await pca.acquireTokenSilent({scopes:sc,account:acc})).accessToken}catch(e){if(e instanceof msal.InteractionRequiredAuthError||/consent|interaction/i.test(e.errorCode||e.message||"")){return(await pca.acquireTokenPopup({scopes:sc,account:acc})).accessToken}throw e}};
   const item=n=>"https://graph.microsoft.com/v1.0/drives/"+CFG.drive+"/root:/"+(ACQMAP+"/"+n).split("/").map(encodeURIComponent).join("/");
@@ -3214,7 +3219,9 @@ document.querySelector(".cadr").addEventListener("input",e=>{if(!CALC)return;if(
   const k=e.target.dataset.kk;if(!k)return;CALC.klantData[k]=kkVal(e.target);toonFact();if(["contact","plaats","adres","postcode"].includes(k))renderOfferte()});
 $("kType").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!CALC)return;CALC.klantData=CALC.klantData||{};CALC.klantData.klanttype=b.dataset.t;if(b.dataset.t==="Particulier")CALC.klantData.verlegd="";toonFact();renderOfferte()});
 
-rows=loadLocal();sortRows();showMail();render();
+/* privacy: in de webapp pas klantdata tonen na inloggen; zonder geldige login wordt de lokale kopie gewist */
+const ALLEEN_NA_LOGIN=!!(window.ACQ_CONFIG&&/^https?:$/.test(location.protocol));
+rows=ALLEEN_NA_LOGIN?[]:loadLocal();sortRows();showMail();render();
 document.querySelectorAll(".wp button").forEach(b=>b.addEventListener("click",()=>werkplek(b.dataset.w)));
 {const h=(location.hash||"").slice(1);if(VIEWS.includes(h))view(h);else werkplek(WERK)}
 /* ---------- rapporten bij uitvoering: inspectie verdampers en visuele controle school ---------- */

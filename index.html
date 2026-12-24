@@ -1659,6 +1659,14 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
 
 .fpseg{margin:0 0 10px}
 .pjrow .pjof small{display:block;color:var(--mut);font-size:12px}
+
+.lfkies{display:inline-flex;cursor:pointer;margin:4px 0 6px}
+.lfvelden{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.lfvelden label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;color:var(--db)}
+.lfvelden small{font-weight:400;color:var(--mut)}
+.lfvelden input,.lfvelden select{font:inherit;font-weight:400;padding:8px 10px;border:1.5px solid var(--line2);border-radius:var(--rs)}
+.lfn{align-self:center;color:var(--mut);font-style:normal;font-size:13px}
+@media (max-width:640px){.lfvelden{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1689,7 +1697,7 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
 <div id="sync" class="sync"><span class="dot" aria-hidden="true"></span><span id="syncTxt">Lijst wordt geladen…</span><span id="who" class="who"></span><button class="btn sm ghost acc" id="accBtn" type="button" hidden>Ander account</button><button class="btn sm ghost acc" id="uitBtn" type="button" hidden>Afmelden</button><button class="btn sm alt" id="syncBtn" type="button" hidden>Toegang geven tot de lijst</button></div>
 <main>
   <div id="terug" class="terug" hidden><button class="btn ghost sm" type="button" id="terugBtn"></button></div>
-  <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn" type="button" id="pjLos" hidden title="Calculatie zonder aanvraag, bijvoorbeeld voor een prijsindicatie of een bestaande klant">+ Losse calculatie</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
+  <section class="view" id="v-projecten" hidden><div class="pjtop"><button class="btn alt" type="button" id="pjNieuw">+ Nieuwe aanvraag</button><button class="btn" type="button" id="pjLos" hidden title="Calculatie zonder aanvraag, bijvoorbeeld voor een prijsindicatie of een bestaande klant">+ Losse calculatie</button><button class="btn ghost" type="button" id="pjCalcs">Calculaties</button><button class="btn ghost" type="button" id="pjFotoPdf" title="Losse foto's in de Basiq-huisstijl als PDF, los van klanten of statussen">Foto's naar PDF</button></div><div id="pjTel"></div><div id="pjBord"></div></section>
   <section class="view" id="v-project" hidden><div id="project"></div></section>
   <section class="view" id="v-vandaag" hidden>
     <div class="focus" aria-live="polite">
@@ -2160,6 +2168,41 @@ async function fpMaak(id){const r=rows.find(x=>x.id===id);if(!r||!GF)return;cons
   const q={id:"fp"+Date.now().toString(36),status:"wachtrij",klantId:r.id,klant:r.bedrijf||"",locatie:$("fpLoc").value.trim(),fotos:sel,soort:FPSOORT,door:me(),aangevraagd:new Date().toISOString()};
   try{await GF.write(`${FPQ}/${today()} ${veilig(r.bedrijf)} ${q.id.slice(-4)}.json`,new Blob([JSON.stringify(q,null,1)],{type:"application/json"}))}catch(e){$("fpMsg").textContent="Opslaan lukte niet: "+(e.message||e);return}
   $("fpMsg").innerHTML=`<b>Wordt gemaakt…</b> De PDF staat hier binnen 5 minuten klaar; je kunt dit venster gerust sluiten.`;fpWacht(r.id,`${FPQ}/${today()} ${veilig(r.bedrijf)} ${q.id.slice(-4)}.json`)}
+
+/* ---------- losse foto's naar PDF in huisstijl: los van klanten en statussen (klant, locatie en werkzaamheid optioneel) ---------- */
+const LFMAP="Debiteuren (klanten)/Projecten/Basiq Cleaning Office/Foto-pdf/Losse foto's";let LF={fotos:[]},LFW=null;
+function openLosFoto(){LF={fotos:[]};$("tgKop").textContent="Foto's naar PDF";
+  const kl=[...new Set(rows.map(r=>r.bedrijf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"nl"));
+  const dn=[...new Set(T.filter(t=>t.n&&!["zomer","algemeen"].includes(t.id)).map(t=>String(t.n).split(" (")[0]))];
+  $("tgBody").innerHTML=`<p class="tgu">Zet losse foto's in één PDF in de Basiq-huisstijl, bijvoorbeeld om naar een klant te sturen. Klant, locatie en werkzaamheid zijn optioneel.</p>
+   <label class="btn alt lfkies"><input type="file" id="lfIn" accept="image/*" multiple hidden>Foto's kiezen of maken</label><div class="oplfotos" id="lfFotos"></div>
+   <div class="lfvelden"><label><span>Klant <small>(optioneel)</small></span><input id="lfKlant" list="lfKl" autocomplete="off"><datalist id="lfKl">${kl.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></label>
+    <label><span>Locatie <small>(optioneel)</small></span><input id="lfLoc" autocomplete="off"></label>
+    <label><span>Werkzaamheid <small>(optioneel, komt onder de foto's)</small></span><input id="lfWerk" list="lfDn" autocomplete="off"><datalist id="lfDn">${dn.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></label>
+    <label><span>Soort</span><select id="lfSoort"><option value="los">Foto's</option><option value="opname">Opname (voor)</option><option value="na">Resultaat (na)</option></select></label></div>
+   <div class="btns"><button class="btn alt" type="button" data-lfmaak>PDF maken</button><button class="btn ghost" type="button" data-tgx>Sluiten</button></div><p class="gs" id="lfMsg"></p>`;
+  if(!$("dlgTerug").open)$("dlgTerug").showModal()}
+function lfToon(){$("lfFotos").innerHTML=LF.fotos.map((b,i)=>`<span><img src="${URL.createObjectURL(b)}" alt=""><button type="button" data-lfx="${i}" aria-label="Verwijderen">×</button></span>`).join("")+(LF.fotos.length?`<em class="lfn">${LF.fotos.length} foto${LF.fotos.length>1?"'s":""}</em>`:"")}
+document.addEventListener("change",async e=>{if(e.target.id!=="lfIn")return;const m=$("lfMsg");m.textContent="Foto's verkleinen…";
+  for(const f of [...e.target.files].slice(0,60-LF.fotos.length)){try{LF.fotos.push(await oplVerklein(f))}catch(x){}}e.target.value="";m.textContent="";lfToon()});
+async function lfMaak(){const m=$("lfMsg");if(!GF){m.textContent="Log eerst in.";return}if(!LF.fotos.length){m.textContent="Kies eerst één of meer foto's.";return}
+  const b=document.querySelector("[data-lfmaak]");b.disabled=true;b.textContent="Bezig…";
+  const id="lf"+Date.now().toString(36),klant=$("lfKlant").value.trim(),werk=$("lfWerk").value.trim(),soort=$("lfSoort").value,dir=`${LFMAP}/${today()} ${id.slice(-4)}`;
+  const stam=veilig(werk||(soort==="na"?"Resultaat":soort==="opname"?"Opname":"Foto"));const fotos=[];
+  try{for(let i=0;i<LF.fotos.length;i++){m.textContent=`Foto ${i+1} van ${LF.fotos.length} opslaan…`;const p=`${dir}/${stam} ${String(i+1).padStart(2,"0")}.jpg`;await GF.write(p,LF.fotos[i]);fotos.push(p)}
+    const r=klant&&rows.find(x=>normB(x.bedrijf)===normB(klant));
+    const q={id,status:"wachtrij",klantId:r?r.id:"",klant,locatie:$("lfLoc").value.trim(),werk,fotos,soort,door:me(),aangevraagd:new Date().toISOString()};
+    const pad=`${FPQ}/${today()} ${veilig(klant||"Losse foto's")} ${id.slice(-4)}.json`;await GF.write(pad,new Blob([JSON.stringify(q,null,1)],{type:"application/json"}));
+    m.innerHTML=`<b>Wordt gemaakt…</b> De PDF staat hier binnen 5 minuten klaar; je kunt dit venster gerust sluiten.`;lfWacht(pad,r&&r.id)}
+  catch(err){b.disabled=false;b.textContent="PDF maken";m.textContent="Opslaan lukte niet: "+(err.message||err)}}
+function lfWacht(pad,rid){clearInterval(LFW);let n=0;LFW=setInterval(async()=>{if(++n>40){clearInterval(LFW);return}try{const b=await GF.read(pad);if(!b)return;const q=JSON.parse(new TextDecoder().decode(b));
+  if(q.status==="wachtrij")return;clearInterval(LFW);const m=$("lfMsg");
+  if(q.status==="fout"){if(m)m.textContent="PDF maken lukte niet: "+(q.fout||"onbekende fout");return}
+  const r=rid&&rows.find(x=>x.id===rid);if(r){r.mb=Object.assign({},r.mb,{fotopdf:[...((r.mb&&r.mb.fotopdf)||[]),{pad:q.pdf,naam:q.pdf.split("/").pop(),bytes:q.bytes,d:new Date().toISOString()}].slice(-10)});await persist()}
+  LF.pdf={pad:q.pdf,bytes:q.bytes,klant:q.klant,rid};
+  if(m&&$("dlgTerug").open)m.innerHTML=`<b>PDF klaar.</b> <button class="btn sm ghost" type="button" data-fpdown="${esc(q.pdf)}">Downloaden</button> <button class="btn sm alt" type="button" data-lfmail="${esc(q.pdf)}">Mailen</button> <button class="btn sm ghost" type="button" data-lfnieuw>Nieuwe PDF</button>`}catch(e){}},15000)}
+function lfMailen(pad){const r=LF.pdf&&LF.pdf.rid&&rows.find(x=>x.id===LF.pdf.rid);$("dlgTerug").close();
+  openSend({r:r||null,aan:(r&&r.email)||"",ond:`Foto's${LF.pdf&&LF.pdf.klant?" "+LF.pdf.klant:""} — Basiq Cleaning`,txt:`${r?aanhef(r.contact||""):"Geachte heer/mevrouw"},\n\nHierbij stuur ik u de foto's als PDF.`,bijlagen:[{naam:pad.split("/").pop(),pad,bytes:LF.pdf&&LF.pdf.bytes}]})}
 function fpWacht(id,pad){clearInterval(FPW);let n=0;FPW=setInterval(async()=>{if(++n>40){clearInterval(FPW);return}try{const b=await GF.read(pad);if(!b)return;const q=JSON.parse(new TextDecoder().decode(b));
     if(q.status==="fout"){clearInterval(FPW);const m=$("fpMsg");if(m)m.textContent="PDF maken lukte niet: "+(q.fout||"");return}
     if(q.status!=="klaar")return;clearInterval(FPW);const r=rows.find(x=>x.id===id);if(!r)return;const x={pad:q.pdf,naam:q.pdf.split("/").pop(),bytes:q.bytes,d:q.klaar||new Date().toISOString()};
@@ -2186,6 +2229,10 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("[data-tgx]")){$("dlgTerug").close();return}
   const st=e.target.closest("[data-tgst]");if(st){await zetStap(st.dataset.id,st.dataset.tgst);return}
   const cn=e.target.closest("[data-calnaar]");if(cn){await zetCal(cn.dataset.id,cn.dataset.calnaar);return}
+  if(e.target.closest("[data-lfmaak]")){await lfMaak();return}
+  if(e.target.closest("[data-lfnieuw]")){openLosFoto();return}
+  const lx=e.target.closest("[data-lfx]");if(lx){LF.fotos.splice(+lx.dataset.lfx,1);lfToon();return}
+  const lm=e.target.closest("[data-lfmail]");if(lm){lfMailen(lm.dataset.lfmail);return}
   const fs=e.target.closest("[data-fpsoort]");if(fs){const r=rows.find(x=>x.id===fs.dataset.id);if(r)openFotoPdf(r,fs.dataset.fpsoort);return}
   const fm=e.target.closest("[data-fpmaak]");if(fm){await fpMaak(fm.dataset.fpmaak);return}
   const fd=e.target.closest("[data-fpdown]");if(fd){await fpDown(fd.dataset.fpdown);return}
@@ -2400,7 +2447,7 @@ document.querySelectorAll(".tab").forEach(t=>t.hidden=t.dataset.w!==WERK);
 $("terugBtn").addEventListener("click",()=>{const v=((document.querySelector(".view:not([hidden])")||{}).id||"").slice(2);const pr=PJTERUG&&v!=="project"&&rows.find(x=>x.id===PJTERUG);if(pr){PJ=pr.id;view("project")}else view(OUDER[v]||"projecten")});
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{PJTERUG=""}),true);
 $("lNieuw").addEventListener("click",()=>{if(typeof resetForm==="function")resetForm();view("nieuw")});$("lMails").addEventListener("click",()=>view("mails"));
-$("offNieuw").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjLos").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjCalcs").addEventListener("click",()=>view("offertes"));$("offOpen").addEventListener("click",()=>view("calc"));
+$("offNieuw").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjLos").addEventListener("click",()=>{view("calc");$("cNieuw").click()});$("pjCalcs").addEventListener("click",()=>view("offertes"));$("pjFotoPdf").addEventListener("click",()=>openLosFoto());$("offOpen").addEventListener("click",()=>view("calc"));
 
 
 /* ---------- lijst ---------- */

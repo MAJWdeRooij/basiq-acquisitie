@@ -1658,6 +1658,7 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
 @media (max-width:640px){.dlgopl{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.dlgopl .row2{grid-template-columns:1fr}}
 
 .fpseg{margin:0 0 10px}
+.pjrow .pjof small{display:block;color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
@@ -2559,13 +2560,7 @@ async function runImports(){
   {const cf=await readText("Moneybird-contacten.json");if(cf){try{MBC=(JSON.parse(await cf.text()).contacten||[]).filter(c=>c.bedrijf||c.contact)}catch(e){}}}
   const mf=await readText(MB);
   if(mf){try{const data=JSON.parse(await mf.text());const list=Array.isArray(data)?data:(data.offertes||[]);MBOFF=list;
-    /* koppelen en nieuwe offertes als klant toevoegen doet de koppeling (zelfde bestand, elke 5 min): de app volgt alleen de stap van de eigen offerte */
-    for(const o of list){const nr=String(o.nummer||"").trim();if(!nr)continue;const st=String(o.status||"").toLowerCase();const r=rows.find(x=>nrGelijk(x.offerteNr,nr));
-      if(r){if(o.bedragExcl!=null&&o.bedragExcl!==""&&eur(r.bedrag)!==num(o.bedragExcl))r.bedrag=String(o.bedragExcl);
-        if(st==="accepted"&&["Offerte maken","Offerte verstuurd","Gemaild","Gebeld","Afspraak opname","Later opnieuw","Nieuw"].includes(r.status)){Object.assign(r,{status:"Akkoord",actie:today(),actieType:"Inplannen in Shiftbase",pogingen:0});logPush(r,"Akkoord (getekend in Moneybird)");mbAk++}
-        else if(st==="rejected"&&r.status==="Offerte verstuurd"){Object.assign(r,{status:"Geen interesse",actie:today(),actieType:"Nabellen: reden afwijzing vragen",reden:r.reden||"Afgewezen in Moneybird"});logPush(r,"Afgewezen in Moneybird");mbAf++}
-        else if(st==="billed"&&!["Klant","Geen interesse"].includes(r.status)){Object.assign(r,{status:"Klant",actie:seizoen(r.dienst),actieType:"Vervolgvoorstel / onderhoud"});logPush(r,"Gefactureerd in Moneybird")}
-        else if(st==="open"&&r.status==="Offerte maken"){Object.assign(r,{status:"Offerte verstuurd",offerteDatum:o.datum||today(),pogingen:0},offerteNext({offerteDatum:o.datum||today()},0));logPush(r,"Offerte verstuurd (Moneybird)")}}}
+    /* status en bedrag volgen uit Moneybird doet alleen de koppeling (elke 5 min, ook concept-facturen en Shiftbase): zo spreken app en koppeling elkaar nooit tegen */
     /* eenmalig (nov 2026): alle verlopen offertes, ook ouder dan 30 dagen, 2 per werkdag nabellen */
     const oud=list.filter(o=>String(o.status||"").toLowerCase()==="late"&&String(o.nummer||"").trim()&&!seen.has("L"+String(o.nummer).trim())&&!rows.some(x=>(x.offerteNr||"").trim()===String(o.nummer).trim()))
       .sort((a,b)=>parseFloat(b.bedrag||0)-parseFloat(a.bedrag||0));
@@ -4107,7 +4102,8 @@ function pjFilter(l){const q=PJZOEK.trim().toLowerCase();if(q)l=l.filter(r=>[r.b
   const sp=x=>x.mb&&x.mb.regie&&["Akkoord","Ingepland"].includes(x.status)?0:1;const srt={actie:(a,b)=>sp(a)-sp(b)||(a.actie||"9").localeCompare(b.actie||"9"),bedrag:(a,b)=>(eur(b.bedrag)||0)-(eur(a.bedrag)||0),naam:(a,b)=>String(a.bedrijf||"").localeCompare(String(b.bedrijf||""),"nl"),nieuw:(a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))}[PJSORT];return l.slice().sort(srt)}
 /* ---------- compacte lijst: één regel per klant, details (de volledige tegel) klappen open ---------- */
 function pjKey(r){return(r.mb&&r.mb.c)?"c"+r.mb.c:"n"+(normB(r.bedrijf)||r.id)}
-function pjGroepen(l){const m=new Map();l.forEach(r=>{const k=pjKey(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return[...m.entries()].map(([key,rs])=>({key,rs}))}
+/* per project een eigen regel: zelfde klant met verschillende offertes = aparte regels; alleen dubbele aanvragen zonder offerte worden samengenomen */
+function pjGroepen(l){const m=new Map();l.forEach(r=>{const k=pjKey(r)+"|"+String(r.offerteNr||"").trim().toUpperCase();if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return[...m.entries()].map(([key,rs])=>({key,rs}))}
 function pjCompact(l){return`<div class="pjlist">${pjGroepen(l).map(g=>pjRij(g)).join("")}</div>`}
 function vdOnderwerpen(){const t=today(),due=r=>r.actie&&r.actie<=t,act=pjFilter(rows.filter(r=>faseVan(r)&&(due(r)||r.status==="Nieuw")));const gebruikt=new Set();
   const mo=r=>MBOFF.find(x=>r.offerteNr&&String(x.nummer||"").trim()===String(r.offerteNr).trim());
@@ -4271,13 +4267,13 @@ function pjRij(g,info,opt){const r=g.rs[0],t=today(),n=pjNu(r);
   const nrs=[...new Set(g.rs.map(x=>(x.offerteNr||"").trim()).filter(Boolean))];
   const som=g.rs.reduce((x,y)=>x+(eur(y.bedrag)||0),0);
   const mo=MBOFF.find(o=>nrs.includes(String(o.nummer||"").trim()));
-  const st=mo?(OST[mo.status]||mo.status):r.status;
+  const st=r.status==="Te factureren"?"Te factureren":mo?(OST[mo.status]||mo.status):r.status;
   const tel=dsTel(r),laat=r.actie&&r.actie<t;const sp=r.mb&&r.mb.regie&&r.dienst==="calamiteit";
   const hoofd=r.dienst==="calamiteit"&&!(r.mb&&r.mb.regie)&&["Nieuw","Gebeld","Gemaild","Later opnieuw"].includes(r.status)?{a:"calregie",l:"Calamiteit aannemen",c:"call2"}:n&&n.k&&!["bel","mail"].includes(n.k.a)?{a:n.k.a==="uitkomst"?"_uitk":n.k.a,l:n.k.a!=="uitkomst"?n.k.l:/^(Reactie op mail|Akkoord per mail|Opname-afspraak per mail)/.test(r.actieType||"")?"Mail beantwoorden":r.status==="Offerte verstuurd"?"Nabellen":"Opvolgen",c:"alt"}:null;
   const lt=opt&&opt.open?openTijd(r).c==="rood":laat;
   return`<div class="pjrow${lt?" laat":""}${sp?" spoed":""}${DS.id&&g.rs.some(x=>x.id===DS.id)?" sel open":""}" data-id="${esc(r.id)}" data-ids="${esc(g.rs.map(x=>x.id).join(","))}">
    <button type="button" class="pjr1" data-dsopen="${esc(r.id)}"><span class="pjnm"><b>${esc(r.bedrijf||r.contact||r.email||"(zonder naam)")}</b><small>${esc([r.plaats,r.contact].filter(Boolean).join(" · "))}</small></span>
-    <span class="pjof">${info!=null?info:nrs.length>1?nrs.length+" offertes":nrs[0]?esc(nrs[0]):esc(tplById(r.dienst).n)}</span>
+    <span class="pjof">${info!=null?info:nrs.length>1?nrs.length+" offertes":nrs[0]?`${esc(nrs[0])}<small>${esc(String((mo&&mo.kenmerk)||tplById(r.dienst).n||"").split(/\s[–-]\s/)[0].slice(0,40))}</small>`:esc(tplById(r.dienst).n)}</span>
     <span class="pjbd">${som?fmtE(som):""}</span><span class="mbst2 s-${esc(mo?mo.status:"x")}">${esc(sp?"SPOED":st)}</span>
     ${opt&&opt.open?`<span class="pjac pjac2">${esc(String(r.actieType||ACTIE[r.status]||"").replace(/\s*\(dag \d+\)/,""))}${openBadge(r)}</span>`:`<span class="pjac${laat?" red":""}">${esc(r.actieType||ACTIE[r.status]||"")}${r.actie?` · ${esc(fmtD(r.actie))}`:""}</span>`}</button>
    <span class="pjbt">${tel?`<a class="btn sm call" href="tel:${esc(tel)}" aria-label="Bellen">${ICON.tel}</a>`:""}${hoofd&&!(DS.id&&g.rs.some(x=>x.id===DS.id))?`<button type="button" class="btn sm ${hoofd.c}" data-pjgo="${esc(hoofd.a)}">${esc(hoofd.l)}</button>`:""}<span class="pjchev" aria-hidden="true">${DS.id&&g.rs.some(x=>x.id===DS.id)?"▴":"▾"}</span></span>

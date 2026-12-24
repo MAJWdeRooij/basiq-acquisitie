@@ -1638,6 +1638,24 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
 .fprij input{border:1px solid var(--line2);border-radius:6px;padding:8px;font:inherit;color:var(--db)}
 .fpk{margin:14px 0 6px;font-size:13px}.fpk2{display:flex;gap:6px}
 .sdbijl{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.sdbijl span{background:var(--soft);border-radius:6px;padding:4px 8px;font-size:13px}
+
+.dlgopl{width:min(640px,96vw)}
+.dlgopl #oplBody{padding:4px 18px 18px}
+.dlgopl .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oplverkl{background:#F2F8FD;border-left:3px solid #52BCF7;padding:10px 12px;margin:10px 0;font-size:.92rem;color:#12213D}
+.oplsig{position:relative;border:1.5px dashed #B2B2B2;border-radius:10px;background:#fff;height:170px;touch-action:none}
+.oplsig canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.oplsig .oplsigl{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#B2B2B2;pointer-events:none;font-size:.9rem}
+.oplsig.vol .oplsigl{display:none}
+.oplsig #oplWis{position:absolute;right:6px;top:6px}
+.oplfotob{display:inline-flex;cursor:pointer}
+.oplfotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.oplfotos span{position:relative}
+.oplfotos img{width:72px;height:72px;object-fit:cover;border-radius:6px;display:block}
+.oplfotos button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#D64545;color:#fff;font-weight:700;line-height:1}
+.hint2.fout{color:#D64545}
+.lnk{background:none;border:0;padding:0;color:#12213D;text-decoration:underline;cursor:pointer;font:inherit}
+@media (max-width:640px){.dlgopl{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.dlgopl .row2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1882,6 +1900,7 @@ button.nwcal{border:0;cursor:pointer;font-family:inherit;line-height:inherit}but
   <textarea id="fbTekst" rows="5" placeholder="Wat ging er mis of wat zou je willen? Hoe concreter, hoe beter."></textarea>
   <p class="gs" id="fbCtx"></p><div class="btns"><button class="btn alt" type="button" id="fbGo">Versturen</button></div><p class="gs" id="fbMsg"></p></div>
  <div id="fbLijst" hidden></div></dialog>
+<dialog id="dlgOpl" class="dlg dlgopl" aria-label="Oplevering"><div class="dlgh"><b id="oplKop">Oplevering</b><button class="btn sm ghost" type="button" data-oplx>Sluiten</button></div><div id="oplBody"></div></dialog>
 <dialog id="dlgTerug" class="dlg dlgterug" aria-label="Terugzetten"><div class="dlgh"><b id="tgKop">Stap terugzetten</b><button class="btn sm ghost" type="button" data-tgx>Sluiten</button></div><div id="tgBody"></div></dialog>
 <dialog id="dlg" class="dlg" aria-label="Uitkomst vastleggen"><div class="dlgh"><b>Uitkomst vastleggen</b><button class="btn sm ghost" id="dlgX" type="button">Sluiten</button></div><p class="gs">Ook als de geplande actie pas later is: wat je hier vastlegt, vervangt de geplande actie.</p><div id="dlgBody"></div></dialog>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -2737,7 +2756,7 @@ async function berekenAfstand(stil){readObjs();const k=Object.assign({},CALC.kla
   catch(e){rmsg("Afstand berekenen lukte niet: "+(e.message||e)+". Vul de afstand en reistijd zelf in.",1)}
   finally{const b2=$("cRoute");if(b2){b2.disabled=false;b2.textContent="Bereken"}}}
 function reisStuk(c){const leeg={prijs:0,kost:0,uren:0};if(!c||!PR||c.reisDoor===false||!(c.regels||[]).some(r=>r.vast&&regelQty(r)))return leeg;
-  const d=num(c.werkdagen),p=num(c.werkpers||2),rt=(()=>{const b=CALC;CALC=c;try{return reistijd()}finally{CALC=b}})();if(!d||!p||!rt)return leeg;
+  const d=Math.max(1,num(c.werkdagen)),p=num(c.werkpers||2),rt=(()=>{const b=CALC;CALC=c;try{return reistijd()}finally{CALC=b}})();if(!d||!p||!rt)return leeg;
   const it=PR.items.find(x=>x.cat==="Personeel")||{},u=d*p*rt;return{prijs:Math.round(u*num(it.prijs)*100)/100,kost:Math.round(u*num(it.kost??0)*100)/100,uren:u,d,p,rt}}
 const ritDagen=()=>Math.max(1,num(CALC&&CALC.werkdagen),...((CALC&&CALC.regels)||[]).filter(r=>r.cat==="Personeel").map(r=>num(r.dagen)));
 const regelQty=r=>r.eenh==="uur"?num(r.pers)*num(r.dagen)*(num(r.uren)+(r.cat==="Personeel"&&num(r.uren)?reistijd():0)):r.eenh==="dag"?num(r.pers)*num(r.dagen):num(r.pers);
@@ -2822,9 +2841,11 @@ function renderTot(){
    <p class="hint2 rmsg${ROUTEMSG.startsWith("!")?" fout":""}" id="cRouteMsg">${esc(ROUTEMSG.replace(/^!/,""))}</p>
    ${CALC.route?`<p class="hint2">Route vanaf ${esc((PR.insTxt&&PR.insTxt["Vertrekadres"])||VERTREK_STD)}: ${CALC.route.km} km, ca. ${Math.floor(CALC.route.min/60)} u ${CALC.route.min%60} min enkele reis (personenauto-route + ${Math.round(((num(PR.ins["Correctie reistijd beladen bus"])||CORR_STD)-1)*100)}% voor beladen bus).</p>`:""}
    <div class="tl"><span>Reistijd per dag <input id="cReis" inputmode="decimal" value="${esc(CALC.reistijdHand!=null&&CALC.reistijdHand!==""?CALC.reistijdHand:(reistijd()||""))}" placeholder="uur" aria-label="Reistijd per dag in uren"> uur</span><small>${CALC.reistijdHand!=null&&CALC.reistijdHand!==""?"handmatig":CALC.reistijdAuto||ins["Gemiddelde snelheid km/u"]?"berekend, heen en terug":"heen en terug"}</small></div>
+   <div class="tl"><span>Aantal dagen werk <input id="cWd" inputmode="decimal" value="${esc(CALC.werkdagen||"")}" placeholder="1" aria-label="Aantal dagen werk (optioneel)"></span><small>optioneel · reistijd en reiskosten per dag</small></div>
+   ${(()=>{const wd=num(CALC.werkdagen),pd=Math.max(0,...CALC.regels.filter(r=>r.cat==="Personeel"&&r.eenh==="uur").map(r=>num(r.dagen)));return wd>1&&pd&&pd<wd&&!CALC.regels.some(r=>r.vast&&regelQty(r))?`<p class="warn2">Je rekent ${String(wd).replace(".",",")} dagen werk, maar de personeelsregels staan op ${String(pd).replace(".",",")} dag${pd==1?"":"en"}. Pas daar de dagen aan, anders telt de reistijd in de werkuren te weinig mee.</p>`:""})()}
    <p class="hint2">Reistijd telt per persoon per dag mee in de werkuren.</p>
-   ${CALC.regels.some(r=>r.vast&&regelQty(r))?`<div class="tl stukreis"><span>Stukprijs: werkdagen <input id="cWd" inputmode="decimal" value="${esc(CALC.werkdagen||"")}" placeholder="0"> · personen <input id="cWp" inputmode="decimal" value="${esc(CALC.werkpers||2)}"></span><small>voor reistijd en reiskosten</small></div>
-   <label class="chk stukchk"><input type="checkbox" id="cWr" ${CALC.reisDoor===false?"":"checked"}> Reistijd doorberekenen ${t.rsInfo&&t.rsInfo.uren?`<b>${eur2(t.rs)}</b> <small>(${t.rsInfo.d} dag × ${t.rsInfo.p} pers. × ${String(t.rsInfo.rt).replace(".",",")} uur)</small>`:"<small>vul werkdagen in</small>"}</label>`:""}
+   ${CALC.regels.some(r=>r.vast&&regelQty(r))?`<div class="tl stukreis"><span>Stukprijs: personen <input id="cWp" inputmode="decimal" value="${esc(CALC.werkpers||2)}"></span><small>voor de reistijd van ${String(Math.max(1,num(CALC.werkdagen))).replace(".",",")} dag${Math.max(1,num(CALC.werkdagen))==1?"":"en"}</small></div>
+   <label class="chk stukchk"><input type="checkbox" id="cWr" ${CALC.reisDoor===false?"":"checked"}> Reistijd doorberekenen ${t.rsInfo&&t.rsInfo.uren?`<b>${eur2(t.rs)}</b> <small>(${String(t.rsInfo.d).replace(".",",")} ${t.rsInfo.d==1?"dag":"dagen"} × ${t.rsInfo.p} pers. × ${String(t.rsInfo.rt).replace(".",",")} uur)</small>`:"<small>vul reistijd per dag in</small>"}</label>`:""}
    <div class="tl"><span>Reiskosten</span><b>${ins["Reiskosten per km €"]?eur2(t.rk):"<small>tarief nog niet ingesteld</small>"}</b></div>
    <div class="tl big"><span>Prijs excl. btw</span><b>${eur2(t.v)}</b></div>
    ${t.onderMin?`<p class="warn2">Onder de minimale opdracht van ${eur2(t.min)}.</p>`:""}
@@ -3131,7 +3152,7 @@ function verdRegelsPerOnderdeel(){const uit=[],r2=x=>Math.round(x*100)/100,meer=
       uit.push({dienst:"koel",omschrijving:lab?`${lab} – ${ws.charAt(0).toLowerCase()+ws.slice(1)}`:ws,aantal:num(n),prijs:r2(pr)})})});return uit}
 function offerteRegels(){const u=offerteRegels0(),d0=(CALC.objecten.find(o=>!heeftVerd(o))||CALC.objecten[0]||{}).dienst||"";return u.map(x=>Object.assign(x,{dienst:x.dienst||d0}))}
 function offerteRegels0(){const t=totalen(CALC),m=(CALC.offerte||{}).modus||"werk",uit=[];const r2=x=>Math.round(x*100)/100;
-  if(m==="calc"){const pf=r=>CALC.objecten.length>1&&r.obj!=null&&CALC.objecten[r.obj]?onderdeelNaam(CALC.objecten[r.obj])+": ":"";verdRegelsPerOnderdeel().forEach(r=>uit.push(r));if(t.rs)uit.push({dienst:"koel",omschrijving:`Reistijd (${t.rsInfo.d} dag × ${t.rsInfo.p} pers. × ${t.rsInfo.rt} uur)`,aantal:1,prijs:Math.round(t.rs*100)/100});CALC.regels.slice().sort((a,b)=>(a.obj??99)-(b.obj??99)).forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost&&!r.vast)uit.push({dienst:r.obj!=null&&CALC.objecten[r.obj]?CALC.objecten[r.obj].dienst:"",omschrijving:pf(r)+r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
+  if(m==="calc"){const pf=r=>CALC.objecten.length>1&&r.obj!=null&&CALC.objecten[r.obj]?onderdeelNaam(CALC.objecten[r.obj])+": ":"";verdRegelsPerOnderdeel().forEach(r=>uit.push(r));if(t.rs)uit.push({dienst:"koel",omschrijving:`Reistijd (${String(t.rsInfo.d).replace(".",",")} ${t.rsInfo.d==1?"dag":"dagen"} × ${t.rsInfo.p} pers. × ${t.rsInfo.rt} uur)`,aantal:1,prijs:Math.round(t.rs*100)/100});CALC.regels.slice().sort((a,b)=>(a.obj??99)-(b.obj??99)).forEach(r=>{const q=regelQty(r);if(q&&!r.alleenKost&&!r.vast)uit.push({dienst:r.obj!=null&&CALC.objecten[r.obj]?CALC.objecten[r.obj].dienst:"",omschrijving:pf(r)+r.oms+(r.eenh==="uur"?` (${num(r.pers)} pers. × ${num(r.dagen)} dag × ${num(r.uren)+(r.cat==="Personeel"?reistijd():0)} uur${r.cat==="Personeel"&&reistijd()?", incl. reistijd":""})`:""),aantal:r2(q),prijs:r2(num(r.prijs))})});
     if(t.rk)uit.push({omschrijving:"Reiskosten",aantal:1,prijs:r2(t.rk)});if(num(CALC.scherp)&&r2(t.aanb-t.v))uit.push({omschrijving:"Projectkorting",aantal:1,prijs:r2(t.aanb-t.v)})}
   else{const vast=CALC.regels.filter(r=>r.vast&&regelQty(r));verdRegelsPerOnderdeel().forEach(r=>uit.push(r));
     if(t.rs)uit.push({dienst:"koel",omschrijving:`Reistijd (${t.rsInfo.d} ${t.rsInfo.d==1?"dag":"dagen"}, ${t.rsInfo.p} ${t.rsInfo.p==1?"medewerker":"medewerkers"})`,aantal:1,prijs:Math.round(t.rs*100)/100});
@@ -3409,7 +3430,7 @@ async function regieAfronden(r){try{await laadPrijzen()}catch(e){}const p01=PR&&
    <div class="chips">${extra.length?`<span>+ Toevoegen:</span>${extra.map(i=>`<button type="button" class="chip" data-rra="${esc(i.code)}">${esc(i.oms.replace(/ \(.*\)$/,""))}</button>`).join("")}`:""}<button type="button" class="chip" data-rra="">+ Eigen regel</button></div>
    <p class="tl big"><span>Totaal</span><b id="regieSom"></b></p>
    <div class="f"><label for="fNot">Opmerkingen voor Mariska</label><textarea id="fNot" rows="3" placeholder="Bijv. 40 kg absorptiekorrels verbruikt, wachttijd op locatie 1 uur"></textarea></div>
-   <ul class="mbchk"><li class="ok">Er wordt een concept-factuur klaargezet met deze regels. Mariska controleert en verstuurt; er gaat niets automatisch naar de klant.</li></ul>
+   <ul class="mbchk"><li class="ok">Oplevering: ${esc(oplStand(r).t)}</li><li class="ok">Er wordt een concept-factuur klaargezet met deze regels. Mariska controleert en verstuurt; er gaat niets automatisch naar de klant.</li></ul>
    <div class="btns"><button class="btn alt" type="button" id="fGoRegie">Project afgerond</button><button class="btn ghost" type="button" id="mbTerug">Annuleren</button></div>`;
   $("mbBody").dataset.fac=r.id;$("dlgMb").querySelector(".dlgh b").textContent=vast?"Afronden (vaste prijs)":cal?"Calamiteit afronden (regie)":"Afronden (regie)";$("dlgMb").showModal();regieTot()}
 $("mbBody").addEventListener("input",e=>{if(e.target.closest("#regieT"))regieTot()});
@@ -3421,16 +3442,18 @@ $("mbBody").addEventListener("click",async e=>{const x=e.target.closest("[data-r
   e.target.disabled=true;e.target.textContent="Bezig…";const not=$("fNot").value.trim(),id="f"+Date.now().toString(36);
   const req={id,klantId:r.id,klant:r.bedrijf,regie:true,soort:r.mb&&r.mb.vast?"vast":r.dienst==="calamiteit"?"calamiteit":"regie",dienst:tplById(r.dienst).n,dienstId:r.dienst,regels,locatie:[r.adres,r.plaats].filter(Boolean).join(", "),btwVerlegd:r.verlegd==="ja",
     klant:{bedrijf:r.bedrijf,contact:r.contact||"",email:r.email||"",telefoon:r.tel||"",adres:r.adres||"",postcode:r.postcode||"",plaats:r.plaats||"",mbContactId:(r.mb&&r.mb.c)||"",particulier:r.klanttype==="Particulier",kvk:r.kvk||"",btwNummer:r.btw||"",factuurEmail:r.fEmail||""},
-    uitgevoerd:r.uitvoer||today(),notitie:not,bijlagen:[],door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
+    uitgevoerd:r.uitvoer||today(),notitie:not,bijlagen:(()=>{const o=oplStand(r).o;return o&&o.pdf?[o.pdf]:[]})(),oplevering:oplStand(r).t,door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
   try{await GF.write(`${FACQ}/${today()} ${veilig(r.bedrijf)} ${id.slice(-4)}.json`,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}))}
   catch(err){$("mbBody").innerHTML=`<ul class="mbchk"><li class="x">Afronden lukte niet: ${esc(err.message||err)}</li></ul><div class="btns"><button class="btn alt" type="button" id="mbTerug">Sluiten</button></div>`;return}
   const tot=regels.reduce((x,g)=>x+g.aantal*g.prijs,0);logPush(r,"Calamiteit afgerond, naar facturatie (regie)",`${regels.length} regel(s) · ${eur2(tot)} excl. btw${not?" · "+not:""}`);r.log[r.log.length-1].w=me();r.bedrag=String(Math.round(tot*100)/100).replace(".",",");
   Object.assign(r,{status:"Te factureren",actie:today(),actieType:"Mariska: concept-factuur (regie) controleren en versturen"});await persist();
   $("mbBody").innerHTML=`<ul class="mbchk"><li class="ok">Afgerond. Binnen 5 minuten staat er een concept-factuur in Moneybird met ${regels.length} regel(s), ${eur2(tot)} excl. btw. Mariska ziet het project onder Factuur.</li></ul><div class="btns"><button class="btn alt" type="button" id="mbTerug">Sluiten</button></div>`});
-async function afrondDialoog(r){if(r.mb&&r.mb.regie)return regieAfronden(r);const st=rapportStand(r);const rap=await projectRapporten(r);const pdfs=rap.map(x=>x.pdf);
+async function afrondDialoog(r,door){if(!door){await oplVernieuw(r);const os=oplStand(r);if(!os.ok)return oplPoort(r,os)}
+  if(r.mb&&r.mb.regie)return regieAfronden(r);const st=rapportStand(r);const rap=await projectRapporten(r);const os=oplStand(r);const pdfs=rap.map(x=>x.pdf).concat(os.o&&os.o.pdf?[os.o.pdf]:[]);
   $("mbBody").innerHTML=`<div class="mbsum"><div><span>Klant</span><b>${esc(r.bedrijf)}</b><small>${esc([r.contact,r.plaats].filter(Boolean).join(" · "))}</small></div>
     <div><span>Offerte</span><b>${esc(r.offerteNr||"nummer onbekend")}</b><small>${eur(r.bedrag)?fmtE(eur(r.bedrag))+" excl. btw":""}</small></div>
     <div><span>Uitgevoerd</span><b>${esc(r.uitvoer?fmtD(r.uitvoer):"-")}</b></div>
+    <div><span>Oplevering</span><b>${esc(os.t)}</b>${os.o&&os.o.pdf?`<small>opleverdocument gaat mee als bijlage</small>`:""}</div>
     <div><span>Bijlagen</span><b>${rap.length?rap.map(x=>esc(x.naam.replace(".pdf",""))+(x.klaar?"":" <small>(PDF wordt nog gemaakt; gaat mee zodra hij klaar is)</small>")).join("<br>"):"geen rapport"}</b></div></div>
     <ul class="mbchk">${st.nodig&&!st.klaar?`<li class="w">${esc(st.naam)} is nog niet afgerond. Rond eerst het rapport af, dan gaat het mee met de factuur.</li>`:""}${!r.offerteNr?`<li class="w">Geen offertenummer bekend: Mariska koppelt de factuur zelf aan de juiste offerte.</li>`:""}<li class="ok">Er wordt een concept-factuur klaargezet met de regels van de offerte. Mariska controleert en verstuurt.</li></ul>
     <div class="f"><label for="fNot">Meerwerk, minderwerk of opmerkingen voor Mariska</label><textarea id="fNot" rows="4" placeholder="Bijv. 2 extra verdampers gereinigd, 3 uur meerwerk; hoogwerker 1 dag extra"></textarea></div>
@@ -3439,13 +3462,116 @@ async function afrondDialoog(r){if(r.mb&&r.mb.regie)return regieAfronden(r);cons
 $("mbBody").addEventListener("click",async e=>{if(e.target.id!=="fGo")return;const r=rows.find(x=>x.id===$("mbBody").dataset.fac);if(!r)return;e.target.disabled=true;e.target.textContent="Bezig…";
   const st=rapportStand(r);if(st.nodig&&!JSON.parse($("mbBody").dataset.pdfs||"[]").length&&!confirm(`${st.naam} is nog niet afgerond, dus er gaat geen rapport mee met de factuur. Toch afronden?`)){e.target.disabled=false;e.target.textContent="Project afgerond";return}
   const not=$("fNot").value.trim(),id="f"+Date.now().toString(36);
-  const req={id,klantId:r.id,klant:r.bedrijf,offerteNr:r.offerteNr||"",bedrag:r.bedrag||"",uitgevoerd:r.uitvoer||today(),notitie:not,bijlagen:JSON.parse($("mbBody").dataset.pdfs||"[]"),door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
+  const req={id,klantId:r.id,klant:r.bedrijf,offerteNr:r.offerteNr||"",bedrag:r.bedrag||"",uitgevoerd:r.uitvoer||today(),notitie:not,bijlagen:JSON.parse($("mbBody").dataset.pdfs||"[]"),oplevering:oplStand(r).t,door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
   try{await GF.write(`${FACQ}/${today()} ${veilig(r.bedrijf)} ${id.slice(-4)}.json`,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}))}
   catch(err){$("mbBody").innerHTML=`<ul class="mbchk"><li class="x">Afronden lukte niet: ${esc(err.message||err)}</li></ul><div class="btns"><button class="btn alt" type="button" id="mbTerug">Sluiten</button></div>`;return}
   logPush(r,"Project afgerond, naar facturatie",not);r.log[r.log.length-1].w=me();Object.assign(r,{status:"Te factureren",actie:today(),actieType:"Mariska: concept-factuur controleren en versturen"});await persist();
   $("mbBody").innerHTML=`<ul class="mbchk"><li class="ok">Afgerond. Binnen een kwartier staat er een concept-factuur in Moneybird${req.bijlagen.length?" met het rapport als bijlage":""}. Mariska ziet het project onder Factureren.</li></ul><div class="btns"><button class="btn alt" type="button" id="mbTerug">Sluiten</button></div>`;
   if(!$("v-factureren").hidden)renderFactureren()});
-$("dlgMb").addEventListener("close",()=>{$("dlgMb").querySelector(".dlgh b").textContent="Offerte naar Moneybird";delete $("mbBody").dataset.fac});
+$("dlgMb").addEventListener("close",()=>{$("dlgMb").querySelector(".dlgh b").textContent="Offerte naar Moneybird";delete $("mbBody").dataset.fac;delete $("mbBody").dataset.opl});
+/* ---------- oplevering: de klant tekent voor akkoord, pas daarna factureren ---------- */
+const OPLQ="Debiteuren (klanten)/Projecten/Basiq Cleaning Office/Wachtrij oplevering",OPLFOTO="Debiteuren (klanten)/Projecten/Basiq Cleaning Office/Opleveringen/Foto's";
+let OPL=null,OPLW=null;
+function plusWd(d,n){const x=new Date(d+"T12:00:00");while(n>0){x.setDate(x.getDate()+1);const w=x.getDay();if(w&&w<6)n--}return x.toISOString().slice(0,10)}
+function oplStand(r){const o=r.mb&&r.mb.oplevering;if(!o)return{ok:false,k:"geen",t:"Nog niet opgeleverd"};
+  if(o.soort==="geen")return{ok:true,k:"zonder",t:"Afgerond zonder oplevering"+(o.reden?": "+o.reden:""),o};
+  if(o.status==="fout")return{ok:false,k:"fout",t:"Opleverdocument maken mislukt"+(o.fout?": "+o.fout:""),o};
+  if(!o.pdf)return{ok:false,k:"wacht",t:"Opleverdocument wordt gemaakt (binnen 5 minuten)",o};
+  if(o.soort==="getekend")return{ok:true,k:"ok",t:`Getekend door ${o.naam||"opdrachtgever"} op ${fmtD(o.datum)}`,o};
+  if(o.akkoord)return{ok:true,k:"ok",t:`Klant akkoord per mail (${fmtD(o.akkoord)})`,o};
+  if(!o.verstuurd)return{ok:false,k:"mail",t:"Opleverdocument klaar, nog niet naar de klant gemaild",o};
+  const re=(r.log||[]).filter(l=>/^Mail ontvangen van/.test(l.t||"")&&String(l.d||"")>String(o.verstuurdTs||o.verstuurd)).pop();
+  if(re)return{ok:false,k:"reactie",t:`Klant reageerde op ${fmtD(String(re.d).slice(0,10))} na de oplevermail: ${re.t.replace(/^Mail ontvangen van [^:]*:?\s*/,"")||"lees de mail"}`,o};
+  const dl=plusWd(o.verstuurd,5);return today()>dl?{ok:true,k:"ok",t:`Stilzwijgend akkoord: gemaild op ${fmtD(o.verstuurd)}, geen reactie binnen 5 werkdagen`,o}:{ok:false,k:"loopt",t:`Gemaild op ${fmtD(o.verstuurd)}. Zonder reactie akkoord na ${fmtD(dl)}.`,o}}
+async function oplVernieuw(r){const o=r.mb&&r.mb.oplevering;if(!o||o.pdf||!o.pad||!GF)return;try{const b=await GF.read(o.pad);if(!b)return;const q=JSON.parse(new TextDecoder().decode(b));
+  if(q.status==="klaar"){Object.assign(o,{pdf:q.pdf,bytes:q.bytes,status:"klaar"});await persist()}else if(q.status==="fout"){Object.assign(o,{status:"fout",fout:q.fout||""});await persist()}}catch(e){}}
+function oplPoort(r,s){const knop=(a,t,c)=>`<button class="btn ${c||"ghost"}" type="button" data-opl="${a}">${t}</button>`;
+  const doe={geen:knop("teken","Nu opleveren: klant tekent","alt")+knop("mail","Klant niet aanwezig: per mail"),fout:knop("teken","Opnieuw opleveren","alt"),
+    wacht:knop("ververs","Vernieuwen","alt"),mail:knop("mailen","Opleverdocument mailen","alt")+knop("pdf","PDF bekijken"),
+    loopt:knop("akkoord","Klant heeft akkoord gegeven","alt")+knop("pdf","PDF bekijken"),reactie:knop("akkoord","Klant is akkoord","alt")+knop("teken","Restpunten: opnieuw opleveren")}[s.k]||"";
+  $("mbBody").innerHTML=`<div class="mbsum"><div><span>Klant</span><b>${esc(r.bedrijf)}</b><small>${esc([r.contact,r.plaats].filter(Boolean).join(" · "))}</small></div>
+    <div><span>Offerte</span><b>${esc(r.offerteNr||"nummer onbekend")}</b></div><div><span>Uitgevoerd</span><b>${esc(r.uitvoer?fmtD(r.uitvoer):"-")}</b></div></div>
+    <ul class="mbchk"><li class="${s.k==="reactie"||s.k==="fout"?"x":"w"}">${esc(s.t)}</li><li class="ok">Eerst opleveren, dan factureren. De klant tekent op je telefoon voor akkoord. Is de klant er niet, dan mail je het opleverdocument: zonder reactie binnen 5 werkdagen geldt het werk als goedgekeurd.</li></ul>
+    <div class="btns">${doe}<button class="btn ghost" type="button" id="mbTerug">Annuleren</button></div>
+    <p class="hint2"><button type="button" class="lnk" data-opl="zonder">Zonder oplevering afronden</button> (alleen als het echt niet anders kan; Mariska ziet de reden)</p>`;
+  $("mbBody").dataset.opl=r.id;$("dlgMb").querySelector(".dlgh b").textContent="Oplevering";if(!$("dlgMb").open)$("dlgMb").showModal()}
+$("mbBody").addEventListener("click",async e=>{const b=e.target.closest("[data-opl]");if(!b)return;const r=rows.find(x=>x.id===$("mbBody").dataset.opl);if(!r)return;const a=b.dataset.opl,o=r.mb&&r.mb.oplevering;
+  if(a==="teken"||a==="mail"){$("dlgMb").close();openOplevering(r,a);return}
+  if(a==="ververs"){b.disabled=true;await oplVernieuw(r);const s=oplStand(r);if(s.ok){afrondDialoog(r,true)}else oplPoort(r,s);return}
+  if(a==="pdf"&&o&&o.pdf){fpDown(o.pdf);return}
+  if(a==="mailen"){$("dlgMb").close();oplMailen(r);return}
+  if(a==="akkoord"&&o){if(!confirm("Heeft de klant (per mail of telefonisch) akkoord gegeven op de oplevering?"))return;o.akkoord=today();logPush(r,"Oplevering akkoord (bevestigd door klant)","");r.log[r.log.length-1].w=me();await persist();afrondDialoog(r,true);return}
+  if(a==="zonder"){const reden=(prompt("Waarom wordt er zonder oplevering afgerond? (Mariska ziet dit bij de factuur)")||"").trim();if(!reden)return;
+    r.mb=Object.assign({},r.mb,{oplevering:{soort:"geen",reden,datum:today(),door:me()}});logPush(r,"Afgerond zonder oplevering",reden);r.log[r.log.length-1].w=me();await persist();afrondDialoog(r,true)}});
+function oplWerk(r,cc){const c=cc&&cc.c;if(c&&(c.objecten||[]).length)return c.objecten.map(o=>{let n="";try{n=onderdeelNaam(o)}catch(e){n=o.werk||tplById(o.dienst).n}return`- ${n}${o.m2?` · ${o.m2} m²`:""}`}).join("\n");
+  return"- "+((tplById(r.dienst)||{}).n||"Reinigingswerkzaamheden").split(" (")[0]}
+async function openOplevering(r,soort){const mail=soort==="mail";let cc=null;try{cc=await calcVan(r)}catch(e){}const k=Object.assign({},r,(cc&&cc.c&&cc.c.klantData)||{});
+  const loc=[k.adres,[k.postcode,k.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  OPL={id:r.id,soort,loc,fotos:[],teken:false};
+  $("oplKop").textContent=mail?"Oplevering per mail":"Oplevering: klant tekent";
+  $("oplBody").innerHTML=`<div class="mbsum"><div><span>Klant</span><b>${esc(r.bedrijf)}</b><small>${esc(loc)}</small></div><div><span>Offerte</span><b>${esc(r.offerteNr||"-")}</b></div></div>
+   <div class="f"><label for="oplDat">Werkzaamheden afgerond op</label><input type="date" id="oplDat" value="${esc(r.uitvoer&&r.uitvoer<=today()?r.uitvoer:today())}" max="${today()}"></div>
+   <div class="f"><label for="oplWerk">Uitgevoerde werkzaamheden</label><textarea id="oplWerk" rows="4">${esc(oplWerk(r,cc))}</textarea></div>
+   <div class="f"><label for="oplRest">Opmerkingen of restpunten <small>(optioneel)</small></label><textarea id="oplRest" rows="2" placeholder="Geen"></textarea></div>
+   <div class="f"><label>Foto's van het resultaat <small>(optioneel, max. 6)</small></label><label class="btn ghost sm oplfotob"><input type="file" id="oplFoto" accept="image/*" multiple hidden>Foto's maken of kiezen</label><div class="oplfotos" id="oplFotos"></div></div>
+   <div class="row2"><div class="f"><label for="oplNaam">Naam opdrachtgever${mail?"":" <i>*</i>"}</label><input id="oplNaam" value="${esc(r.contact||"")}" autocomplete="off"></div>
+   <div class="f"><label for="oplFunc">Functie <small>(optioneel)</small></label><input id="oplFunc" autocomplete="off"></div></div>
+   <div class="f"><label for="oplMail">E-mail klant${mail?" <i>*</i>":" <small>(voor een kopie)</small>"}</label><input id="oplMail" type="email" value="${esc(r.email||"")}"></div>
+   ${mail?`<p class="hint2">De klant krijgt het opleverdocument per mail. Reageert hij niet binnen 5 werkdagen, dan geldt het werk als goedgekeurd en mag er gefactureerd worden.</p>`:
+   `<div class="oplverkl">De opdrachtgever verklaart dat de hierboven genoemde werkzaamheden zijn uitgevoerd en accepteert het opgeleverde resultaat${"<span id=oplMet hidden>, met inachtneming van de genoemde restpunten</span>"}.</div>
+   <div class="f"><label>Handtekening opdrachtgever <i>*</i></label><div class="oplsig"><canvas id="oplSig"></canvas><button type="button" class="btn sm ghost" id="oplWis">Wissen</button><span class="oplsigl">Teken hier met je vinger</span></div></div>`}
+   <p class="hint2 fout" id="oplMsg"></p>
+   <div class="btns"><button class="btn alt" type="button" id="oplGo">${mail?"Opleverdocument maken":"Akkoord en ondertekenen"}</button><button class="btn ghost" type="button" data-oplx>Annuleren</button></div>`;
+  $("dlgOpl").showModal();if(!mail)oplSigInit()}
+function oplSigInit(){const c=$("oplSig"),x=c.getContext("2d"),dpr=Math.max(1,window.devicePixelRatio||1);const b=c.getBoundingClientRect();c.width=Math.round(b.width*dpr);c.height=Math.round(b.height*dpr);
+  x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#12213D";let aan=false,lx=0,ly=0;
+  const pos=e=>{const q=c.getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top]};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);aan=true;[lx,ly]=pos(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fillStyle="#12213D";x.fill()};
+  c.onpointermove=e=>{if(!aan)return;e.preventDefault();const[nx,ny]=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny;OPL.teken=true;c.parentNode.classList.add("vol")};
+  c.onpointerup=c.onpointercancel=()=>{aan=false};
+  $("oplWis").onclick=()=>{x.clearRect(0,0,c.width,c.height);OPL.teken=false;c.parentNode.classList.remove("vol")}}
+async function oplVerklein(f){const bm=await createImageBitmap(f,{imageOrientation:"from-image"});const sc=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+  c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(res,"image/jpeg",.82))}
+$("dlgOpl").addEventListener("change",async e=>{if(e.target.id==="oplFoto"){for(const f of [...e.target.files].slice(0,6-OPL.fotos.length)){try{OPL.fotos.push(await oplVerklein(f))}catch(x){}}e.target.value="";
+  $("oplFotos").innerHTML=OPL.fotos.map((b,i)=>`<span><img src="${URL.createObjectURL(b)}" alt=""><button type="button" data-oplfx="${i}" aria-label="Verwijderen">×</button></span>`).join("")}});
+$("dlgOpl").addEventListener("input",e=>{if(e.target.id==="oplRest"&&$("oplMet"))$("oplMet").hidden=!e.target.value.trim()});
+$("dlgOpl").addEventListener("click",async e=>{if(e.target.closest("[data-oplx]")){$("dlgOpl").close();return}
+  const fx=e.target.closest("[data-oplfx]");if(fx){OPL.fotos.splice(+fx.dataset.oplfx,1);fx.parentNode.remove();return}
+  const dl=e.target.closest("[data-opldown]");if(dl){fpDown(dl.dataset.opldown);return}
+  if(e.target.closest("[data-oplmail]")){const r=rows.find(x=>x.id===OPL.id);$("dlgOpl").close();if(r)oplMailen(r);return}
+  if(e.target.closest("[data-oplverder]")){const r=rows.find(x=>x.id===OPL.id);$("dlgOpl").close();if(r)afrondDialoog(r);return}
+  if(e.target.id!=="oplGo")return;const r=rows.find(x=>x.id===OPL.id);if(!r||!GF)return;const mail=OPL.soort==="mail",m=$("oplMsg");
+  const naam=$("oplNaam").value.trim(),email=$("oplMail").value.trim(),werk=$("oplWerk").value.trim();
+  if(!werk){m.textContent="Vul de uitgevoerde werkzaamheden in.";return}
+  if(!mail&&!naam){m.textContent="Vul de naam van de opdrachtgever in.";$("oplNaam").focus();return}
+  if(!mail&&!OPL.teken){m.textContent="De opdrachtgever moet nog tekenen.";return}
+  if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent="Vul een geldig e-mailadres van de klant in.";$("oplMail").focus();return}
+  e.target.disabled=true;e.target.textContent="Bezig…";m.textContent="";
+  const id="o"+Date.now().toString(36),nm=`${today()} ${veilig(r.bedrijf)} ${id.slice(-4)}`,fotos=[];
+  try{for(let i=0;i<OPL.fotos.length;i++){const p=`${OPLFOTO}/${nm} ${i+1}.jpg`;await GF.write(p,OPL.fotos[i]);fotos.push(p)}
+    const req={id,klantId:r.id,klant:r.bedrijf,locatie:OPL.loc,offerteNr:r.offerteNr||"",uitgevoerd:$("oplDat").value||today(),datum:today(),werk,rest:$("oplRest").value.trim(),
+      naam,functie:$("oplFunc").value.trim(),email,soort:mail?"mail":"getekend",handtekening:mail?null:$("oplSig").toDataURL("image/png"),fotos,door:me(),aangevraagd:new Date().toISOString(),status:"wachtrij"};
+    const pad=`${OPLQ}/${nm}.json`;await GF.write(pad,new Blob([JSON.stringify(req,null,1)],{type:"application/json"}));
+    r.mb=Object.assign({},r.mb,{oplevering:{id,soort:req.soort,naam,email,datum:today(),uitgevoerd:req.uitgevoerd,pad,status:"wachtrij"}});
+    logPush(r,mail?"Oplevering per mail klaargezet":`Opgeleverd: getekend door ${naam}`,req.rest?"Restpunten: "+req.rest:"");r.log[r.log.length-1].w=me();
+    if(r.status==="Ingepland")Object.assign(r,{status:"Uitgevoerd",uitvoer:req.uitgevoerd});await persist();
+    $("oplBody").innerHTML=`<ul class="mbchk"><li class="ok">${mail?"Het opleverdocument wordt gemaakt.":`Getekend door ${esc(naam)}. Het opleverdocument wordt gemaakt.`} Dat duurt maximaal 5 minuten; je kunt dit venster gerust sluiten.</li></ul><p class="hint2" id="oplWacht">Wachten op de PDF…</p>
+     <div class="btns" id="oplNa"><button class="btn ghost" type="button" data-oplx>Sluiten</button></div>`;
+    oplWacht(r.id,pad)}
+  catch(err){e.target.disabled=false;e.target.textContent=mail?"Opleverdocument maken":"Akkoord en ondertekenen";m.textContent="Opslaan lukte niet: "+(err.message||err)}});
+function oplWacht(id,pad){clearInterval(OPLW);let n=0;OPLW=setInterval(async()=>{if(++n>40){clearInterval(OPLW);return}const r=rows.find(x=>x.id===id);if(!r)return;await oplVernieuw(r);const o=r.mb&&r.mb.oplevering;if(!o||(!o.pdf&&o.status!=="fout"))return;
+  clearInterval(OPLW);if(!$("dlgOpl").open||!$("oplNa"))return;
+  if(o.status==="fout"){$("oplWacht").textContent="Het opleverdocument maken lukte niet: "+(o.fout||"onbekende fout");return}
+  $("oplWacht").textContent="Opleverdocument klaar.";
+  $("oplNa").innerHTML=`<button class="btn alt" type="button" data-oplmail>${o.soort==="mail"?"Mailen naar klant":"Kopie mailen naar klant"}</button><button class="btn ghost" type="button" data-opldown="${esc(o.pdf)}">PDF bekijken</button>${o.soort==="getekend"?`<button class="btn ghost" type="button" data-oplverder>Verder: afronden</button>`:""}<button class="btn ghost" type="button" data-oplx>Sluiten</button>`},15000)}
+function oplMailen(r){const o=r.mb&&r.mb.oplevering;if(!o||!o.pdf){toast("Het opleverdocument is nog niet klaar.");return}const mail=o.soort==="mail",d=fmtD(o.uitgevoerd||o.datum);
+  const txt=mail?`${aanhef(r.contact||o.naam||"")},\n\nOp ${d} hebben wij de werkzaamheden bij u afgerond. In de bijlage vindt u het opleverdocument.\n\nWilt u het resultaat controleren? Bent u akkoord, dan hoeft u niets te doen. Heeft u opmerkingen, laat het ons dan binnen 5 werkdagen weten door op deze mail te reageren. Zonder reactie beschouwen wij het werk als opgeleverd en goedgekeurd.`
+    :`${aanhef(r.contact||o.naam||"")},\n\nBedankt voor de prettige samenwerking. In de bijlage vindt u het getekende opleverdocument van de werkzaamheden op ${d}.\n\nDe factuur ontvangt u binnenkort apart.`;
+  openSend({r,aan:o.email||r.email||"",ond:`Oplevering werkzaamheden ${r.bedrijf||""} — Basiq Cleaning`,txt,bijlagen:[{naam:o.pdf.split("/").pop(),pad:o.pdf,bytes:o.bytes}],
+    na:async r2=>{const o2=r2.mb&&r2.mb.oplevering;logPush(r2,mail?"Opleverdocument gemaild (akkoord na 5 werkdagen zonder reactie)":"Kopie opleverdocument gemaild",o2&&o2.email||"");r2.log[r2.log.length-1].w=me();
+      if(o2&&mail&&!o2.verstuurd){o2.verstuurd=today();o2.verstuurdTs=new Date().toISOString()}await persist()}});
+  if(mail)toast("Verstuur bij voorkeur vanaf info@, dan herkent de tool een reactie van de klant automatisch.")}
+
 /* ---------- inplannen via Shiftbase: klapt open onder de kaart (geen pop-up) ---------- */
 const SBQ=CALCMAP+"/Wachtrij inplannen";let SBO=null,SBT=0,SBEDIT="";
 async function sbLaad(){if(SBO&&Date.now()-SBT<5*60e3)return SBO;try{SBO=JSON.parse(new TextDecoder().decode(await GF.read(CALCMAP+"/Shiftbase-rooster.json")));SBT=Date.now()}catch(e){SBO=null}return SBO}
@@ -3765,7 +3891,7 @@ function flowStap(r){const s=r.status,at=r.actieType||"",tel=dsTel(r),o=MBOFF.fi
     case"Offerte verstuurd":return{t:at||"Bel de offerte na",u:`Vraag of de offerte${r.offerteNr?" "+r.offerteNr:""} duidelijk is en of de klant akkoord gaat.${o&&o.geldigTot?" Geldig tot "+fmtD(o.geldigTot)+".":""}`,doe:[bel,o&&o.pdf?{html:`<button class="btn ghost big" type="button" data-dsdoc="o|${esc(o.id||o.nummer)}|0">Offerte bekijken</button>`}:null],v:"Wat zegt de klant?",k:["akkoord","besprek","nogehoor","afgewezen"],extra:`<button class="lnk" type="button" data-o="_calc">Klant wil een aanpassing: offerte aanpassen</button>`};
     case"Akkoord":return{t:"Plan het werk in",u:"Kies dag, bus en ploeg. De diensten komen vanzelf in Shiftbase. Bevestig de datum daarna aan de klant.",doe:[pa("plan","Inplannen")],v:"Of:",k:["verzet"]};
     case"Ingepland":return at.startsWith("Morgen")?{t:"Morgen uitvoering",u:"Check of de ploeg en het materieel klaarstaan.",doe:[],v:"",k:["check","verzet"]}:{t:`Uitvoering ${r.uitvoer?"op "+fmtD(r.uitvoer):""}`,u:"Is het werk klaar? Rond het project dan af, zodat de factuur klaarkomt voor Mariska.",doe:[pa("afronden","Werk is klaar: afronden")],v:"Of:",k:["verzet"]};
-    case"Uitgevoerd":return{t:"Rond het project af",u:"Vul zo nodig het rapport in. Daarna zet de app de factuur klaar voor Mariska.",doe:[pa("afronden","Project afronden")],v:"",k:[]};
+    case"Uitgevoerd":return{t:"Opleveren en afronden",u:"Laat de klant tekenen voor de oplevering en vul zo nodig het rapport in. Daarna zet de app de factuur klaar voor Mariska.",doe:[pa("afronden","Opleveren en afronden")],v:"",k:[]};
     case"Te factureren":return{t:"Factuur",u:"Mariska controleert de concept-factuur in Moneybird en verstuurt hem.",doe:[],v:"",k:["verstuurd"]};
     case"Klant":return{t:"Vaste klant",u:"Het project is klaar. Benader de klant op het juiste moment voor een vervolgopdracht.",doe:[bel],v:"Wat is er gebeurd?",k:["contact","afspraak","terug","later","stop"]};
     case"Geen interesse":return{t:"Geen interesse",u:"Probeer het later nog eens als het moment beter is.",doe:[bel],v:"Wat is er gebeurd?",k:["afspraak","terug","later","stop"]};
@@ -4248,8 +4374,8 @@ function pjNu(r){const f=faseOud(r)||{},st=rapportStand(r),tel=(r.tel||"").repla
     case 5:return{t:"Wachten op akkoord",u:`Offerte ${r.offerteNr||""} staat bij de klant. Een akkoord in Moneybird komt hier vanzelf binnen; bel na als de klant niet reageert.`,k:b("Uitkomst vastleggen","uitkomst"),e:[tel&&b("Nabellen","bel"),r.email&&b("Mail sturen","mail")]};
     case 6:return{t:"Inplannen",u:"Kies dag, bus en ploeg. De diensten komen vanzelf in Shiftbase; bevestig de datum daarna aan de klant.",k:b("Inplannen in Shiftbase","plan"),e:[tel&&b("Bellen","bel")]};
     case 7:{if(st.nodig&&!st.klaar)return{t:`${st.naam} invullen`,u:"Vul het rapport in tijdens of na de reiniging. Het gaat later mee met de factuur.",k:b(`${st.naam} invullen`,"rapport"),e:[b("Planning wijzigen","wijzig"),tel&&b("Bellen","bel"),b("Route","route")]};
-      if(r.status==="Ingepland")return{t:"Uitvoeren",u:`Ingepland op ${r.uitvoer?fmtD(r.uitvoer):"de geplande dag"}. Is het werk klaar? Rond het project af, dan komt de factuur klaar voor Mariska.`,k:b("Project afronden","afronden"),e:[b("Planning wijzigen","wijzig"),b("Extra dag","plan"),b("Route","route")]};
-      return{t:"Project afronden",u:"Noteer meerwerk of afwijkingen. De app zet een concept-factuur klaar voor Mariska; er wordt niets verstuurd.",k:b("Project afronden","afronden"),e:[st.nodig?b("Rapport bekijken","rapport"):null]}}
+      if(r.status==="Ingepland")return{t:"Uitvoeren",u:`Ingepland op ${r.uitvoer?fmtD(r.uitvoer):"de geplande dag"}. Is het werk klaar? Laat de klant tekenen voor de oplevering, dan komt de factuur klaar voor Mariska.`,k:b("Opleveren en afronden","afronden"),e:[b("Planning wijzigen","wijzig"),b("Extra dag","plan"),b("Route","route")]};
+      return{t:"Opleveren en afronden",u:"Eerst tekent de klant voor de oplevering. Daarna zet de app een concept-factuur klaar voor Mariska; er wordt niets verstuurd.",k:b("Opleveren en afronden","afronden"),e:[st.nodig?b("Rapport bekijken","rapport"):null]}}
     case 8:{const l=laatsteLog(r,/^Concept-factuur staat in Moneybird/),id=l&&(l.n||"").match(/factuur (\d+)/);return{t:"Factuur controleren en versturen",u:"Mariska controleert het concept in Moneybird, vult meerwerk aan en verstuurt. Daarna is het project klaar.",k:id?b("Open concept in Moneybird","mbfac",id[1]):b("Concept wordt klaargezet","geen"),e:[b("Factuur is verstuurd","verstuurd")]}}
     default:if(r.status==="Klant"&&factuurOpen(r)){const fl=factuurLaat(r),fo=fl||facturenVan(r).find(f=>f.st!=="paid"&&f.st!=="draft");return fl?{t:"Factuur te laat: betaling navragen",u:"De vervaldatum is verstreken. Bel of mail de klant over de betaling. Zodra hij betaald is in Moneybird, verdwijnt het project hier vanzelf.",k:b("Open factuur in Moneybird","mbfac",fo.id),e:[tel&&b("Bellen","bel"),r.email&&b("Mail sturen","mail")]}:{t:"Wacht op betaling",u:"De factuur is verstuurd vanuit Moneybird. Zodra hij betaald is, verdwijnt het project hier vanzelf.",k:b("Open factuur in Moneybird","mbfac",fo.id),e:[]}}
       return{t:r.status==="Klant"?"Afgerond":"Afgevallen",u:r.status==="Klant"?"Het project is gefactureerd. Plan een vervolg of onderhoud op het juiste moment.":"Deze klant doet nu niet mee. Hij komt terug als er een nieuwe actie gepland is.",k:b("Uitkomst vastleggen","uitkomst"),e:[]}}}
